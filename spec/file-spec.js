@@ -1,13 +1,12 @@
 
 var File = require('./../src/ruby-nice/file.js');
-const Os = require("os");
+const { useTmpDir } = require('./helpers/tmp-dir.js');
 
 describe('File', function () {
-    beforeEach(function () {
-    });
+    const tmp = useTmpDir();
     describe('getAbsolutePath()', function () {
         it('get absolute path without dir_string', function () {
-            const tmp_dir = Os.tmpdir();
+            const tmp_dir = tmp.path;
             process.chdir(tmp_dir);
             expect(File.getAbsolutePath(File.expandPath('/user/document1.txt'))).toEqual(File.expandPath(tmp_dir) + File.expandPath('/user/document1.txt'));
         });

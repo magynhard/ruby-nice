@@ -27,7 +27,7 @@ Guiding idea: *a Ruby developer should be able to guess the API.* Behaviour shou
 | `src/esm/ruby-nice.js` | ESM entry point. A thin wrapper that imports the CJS files and re-exports them as named exports. |
 | `spec/*-spec.js` | Vitest unit tests, one per source file. |
 | `spec/imports/` | Isolated consumer project (`file:../..`) that tests real `require`/`import` resolution via `node --test` (`.cjs`, `.mjs`). |
-| `vitest.config.mjs` | Vitest configuration (`pool: 'forks'`, `fileParallelism: false`, `isolate: true`). |
+| `vitest.config.mjs` | Vitest configuration (`pool: 'forks'`, `isolate: true`). |
 | `eslint.config.mjs` | ESLint 9 flat config (`no-undef`, `no-unused-vars`). |
 | `.editorconfig` | Formatting defaults (UTF-8, LF, 4 spaces; 2 spaces for JSON/YAML). |
 | `.nvmrc` | Recommended Node.js version for development (`22`). |
@@ -36,7 +36,7 @@ Guiding idea: *a Ruby developer should be able to guess the API.* Behaviour shou
 | `scripts/doc.js` | Generates `doc/*.jsdoc.md` from JSDoc. |
 | `doc/*.jsdoc.md` | **Generated**. Do not edit by hand. `doc/developer.md` is hand-written. |
 | `dist/` | **Generated** release artefacts, committed. |
-| `tmp/` | Scratch directory for tests, wiped by `spec/helpers/global-setup.mjs`. Git-ignored. |
+| `spec/helpers/tmp-dir.js` | `useTmpDir()`: per-test temp dir in `os.tmpdir()`, restores `process.cwd()` afterwards. |
 
 ## 3. Architectural principles
 
@@ -181,9 +181,10 @@ Testing rules:
 - Every new or changed public method needs a spec in the matching `spec/<name>-spec.js`.
 - Specs `require` the source from `../src/ruby-nice/...` (inside `beforeEach` for patches). Each spec file runs in a
   fresh process (`isolate: true` in `vitest.config.mjs`), which catches missing `require(...)` calls.
-- Spec files run sequentially (`fileParallelism: false`) in forks (`pool: 'forks'`, required for `process.chdir()`).
-  File-system tests use the git-ignored `tmp/`, which `spec/helpers/global-setup.mjs` wipes before each run. Clean up
-  behind yourself and never write outside `tmp/` or `os.tmpdir()`.
+- Spec files run in forks (`pool: 'forks'`, required for `process.chdir()`).
+  File-system specs must use `useTmpDir()` from `spec/helpers/tmp-dir.js` and never write to fixed shared paths;
+  `process.chdir()` is only allowed inside a test that uses `useTmpDir()` (cwd is restored automatically). Never write
+  outside the helper's temp directory.
 - The import specs only work on real Linux (not Windows or WSL) because of the `file:` dependency.
 - Behaviour must hold on Linux, macOS and Windows paths. Do not use platform-specific assumptions in `File`/`Dir`.
 
@@ -209,9 +210,7 @@ These open items are known and tracked for future cleanup. They are not intentio
    `map`/`select` pass the real values. Decide whether to keep deep-cloning or switch to shallow semantics (breaking).
 2. **Legacy `console.warn` in core patches**: existing patches warn and continue on invalid receiver/callback types.
    Kept for compatibility until 1.0; new code must follow the §3.3 error policy.
-3. **Test isolation**: specs call `process.chdir()` and rely on shared `tmp/` (hence `pool: 'forks'` and
-   `fileParallelism: false`). Prefer per-test temp dirs (`fs.mkdtempSync`) when touching those specs.
-4. **Cross-OS CI**: `.github/workflows/test.yml` currently runs only on `ubuntu-latest`. Add macOS/Windows jobs (skipping
+3. **Cross-OS CI**: `.github/workflows/test.yml` currently runs only on `ubuntu-latest`. Add macOS/Windows jobs (skipping
    the Linux-only import tests there) to catch path regressions.
 
 ## 7. Workflow: porting Ruby behaviour
