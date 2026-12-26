@@ -48,6 +48,7 @@ in `camelCase`:
 | Getters are ported to getMethod `getMethod`                                                                                                                                                            | `File.basename`                               | `File.getBasename()`                            | 
 | Verbs and transformation methods starting with 'to' are only ported to `camelCase`                                                                                                                     | `MyClass.destroy_object`<br>`MyClass.to_hash` | `MyClass.destroyObject()`<br>`MyClass.toHash()` | 
 | Loops should start with `for`, but they would collide with java script methods, e.g. forEach()<br>In cases of collissions, the orignal ruby name remains if possible. Some other cases have new names. | `[].each` / `[].each_with_index`              | `[1,2,3].eachWithIndex()`                       | 
+| Bang methods mutating in place (`Array` and plain `Object` only) | `[1, nil].compact!` | `[1, null].compactBang()` |
 
 ### Usage example
 
@@ -78,10 +79,19 @@ import File from 'ruby-nice/file'; // load this ported ruby class only
 
 "a1b2".scan(/\d/) // match pattern in a string
 // => ['1', '2']
+
+"  hello  ".strip() // strip ASCII whitespace
+// => "hello"
         
     
 [1,2,3].getSample() // get random element of an Array
 // => 3
+
+[1, null, 2, 1].compact().uniq() // remove null/undefined and deduplicate
+// => [1, 2]
+
+{ a: 1, b: null, c: 3 }.compactObject().sliceObject('a', 'c') // compact and slice plain object
+// => { a: 1, c: 3 }
 
         
 // iterate array       
@@ -189,6 +199,7 @@ If you prefer minified builds, use the `*.min.js` version. Be aware that they do
     * [Object](doc/object.jsdoc.md)
     * [String](doc/string.jsdoc.md)
     * [System](doc/system.jsdoc.md)
+* [Ruby 4.0 Coverage Matrix](doc/coverage/README.md)
 
 <a name="contributing"></a>
 
