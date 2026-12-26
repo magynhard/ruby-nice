@@ -1,20 +1,18 @@
 /**
  * release build script
  */
-const fs = require("fs");
-const util = require('util');
-const exec = require("child_process").exec;
-const exec_prom = util.promisify(exec);
+const fs = require('fs');
 const chalk = require('chalk');
+const { minify } = require('terser');
 
 const build_destination_dir = './dist/';
 
 const build_exclusion_markers = [
     /\/\/<!-- MODULE -->\/\/(.*?)\/\/<!-- \/MODULE -->\/\//gs,
     /\/\/<!-- DOC -->\/\/(.*?)\/\/<!-- \/DOC -->\/\//gs,
-]
+];
 
-const version_regex = /"version":\s*"([^"]*)"/sgm;
+const version_regex = /"version":\s*"([^"]*)"/sm;
 
 const release_header_template = `/**
  * ruby-nice
@@ -29,93 +27,116 @@ const release_header_template = `/**
  */
 `;
 
+const core_source_files = [
+    './src/ruby-nice/ruby-nice-class.js',
+    './src/ruby-nice/object.js',
+    './src/ruby-nice/array.js',
+    './src/ruby-nice/string.js',
+    './src/ruby-nice/number.js',
+];
+
 const builds = {
     default: {
         destination_file: build_destination_dir + 'ruby-nice.js',
         destination_min_file: build_destination_dir + 'ruby-nice.min.js',
-        source_files: [
-            './src/ruby-nice/array.js',
-            './src/ruby-nice/file.js',
-            './src/ruby-nice/number.js',
-            './src/ruby-nice/object.js',
-            './src/ruby-nice/string.js',
-            './src/ruby-nice/ruby-nice.js',
-    ]},
+        source_files: core_source_files,
+    },
     bundle: {
         destination_file: build_destination_dir + 'ruby-nice.bundle.js',
         destination_min_file: build_destination_dir + 'ruby-nice.bundle.min.js',
         source_files: [
-            './src/ruby-nice/array.js',
-            './src/ruby-nice/file.js',
-            './src/ruby-nice/number.js',
-            './src/ruby-nice/object.js',
-            './src/ruby-nice/string.js',
-            './src/ruby-nice/ruby-nice.js',
             './node_modules/typifier/dist/typifier.js',
-    ]}
-}
+            ...core_source_files,
+        ],
+    },
+};
 
 function version() {
-    const package_json = fs.readFileSync('./package.json','utf8');
-    version_regex.lastIndex = 0;
-    return version_regex.exec(package_json)[1];
+    const package_json = fs.readFileSync('./package.json', 'utf8');
+    const match = version_regex.exec(package_json);
+    return match[1];
 }
 
 function releaseTemplate() {
-    return release_header_template.replace('{{version}}', version()).replace('{{date}}',(new Date).toISOString());
-}
-
-function prependToFile(file, string) {
-    const org_file = fs.readFileSync(file,'utf8');
-    fs.writeFileSync(file, string + org_file);
+    return release_header_template
+        .replace('{{version}}', version())
+        .replace('{{date}}', new Date().toISOString());
 }
 
 function updateJsRubyNiceVersion() {
-    let split_version = version().split('.');
-    split_version[split_version.length-1] = parseInt(split_version[split_version.length-1])+1;
+    const split_version = version().split('.');
+    split_version[split_version.length - 1] = parseInt(split_version[split_version.length - 1], 10) + 1;
     const new_version = split_version.join('.');
+
     // package.json
-    let package_json = fs.readFileSync('./package.json','utf8');
+    let package_json = fs.readFileSync('./package.json', 'utf8');
     package_json = package_json.replace(version_regex, `"version": "${new_version}"`);
     fs.writeFileSync('./package.json', package_json, 'utf8');
+
     // RubyNice class
-    let ruby_nice_js = fs.readFileSync('./src/ruby-nice/ruby-nice-class.js','utf8');
-    ruby_nice_js = ruby_nice_js.replace(/RubyNiceClass\._version\s*=\s*"[^"]+";/gm, `RubyNiceClass._version = "${new_version}";`)
+    let ruby_nice_js = fs.readFileSync('./src/ruby-nice/ruby-nice-class.js', 'utf8');
+    ruby_nice_js = ruby_nice_js.replace(/RubyNiceClass\._version\s*=\s*"[^"]+";/gm, `RubyNiceClass._version = "${new_version}";`);
     fs.writeFileSync('./src/ruby-nice/ruby-nice-class.js', ruby_nice_js, 'utf8');
+
     return new_version;
 }
 
-console.log(chalk.yellow('##############################'));
-console.log(chalk.yellow('# RubyNice build script'));
-console.log(chalk.yellow('##############################'));
-console.log(`Updating version from ${version()} ...`);
-console.log(`... to version ${updateJsRubyNiceVersion()}`);
-console.log();
-console.log('Building JS ...');
-for(let build_key of Object.keys(builds)) {
-    const build = builds[build_key];
-    console.log(` ${chalk.yellow('-')} ${build_key} ...`);
-    if (fs.existsSync(build.destination_file)) {
-        fs.unlinkSync(build.destination_file);
+function buildSource(source_files) {
+    let final_file = '';
+    for (const source_file of source_files) {
+        final_file += fs.readFileSync(source_file, 'utf8') + '\n';
     }
-    console.log(`${chalk.yellow('    - transpile and minify')} ...`);
-    (function buildRawDestinationFile() {
-        let final_file = "";
-        build.source_files.forEach((source_file) => {
-           final_file += fs.readFileSync(source_file, 'utf8') + "\n";
-        });
-        build_exclusion_markers.forEach((regex) => {
-           final_file = final_file.replace(regex,'');
-        });
-        fs.writeFileSync(build.destination_file, releaseTemplate() + final_file);
-    })();
-    (async function createMinifiedBuilds() {
-        const babel_command = `babel ${build.destination_file} --no-comments --out-file ${build.destination_min_file}`;
-        const uglify_command = `uglifyjs ${build.destination_min_file} -m -c -o ${build.destination_min_file}`;
-        await exec_prom(babel_command + ' && ' + uglify_command).then(() => {
-            prependToFile(build.destination_min_file, releaseTemplate());
-        });
-    })();
+    for (const regex of build_exclusion_markers) {
+        final_file = final_file.replace(regex, '');
+    }
+    if (final_file.includes('require(') || final_file.includes('module.exports')) {
+        throw new Error('Browser build still contains Node.js module syntax (require() or module.exports).');
+    }
+    return final_file;
 }
 
-console.log(chalk.green('All done!'));
+async function main() {
+    const no_bump = process.argv.includes('--no-bump');
+
+    console.log(chalk.yellow('##############################'));
+    console.log(chalk.yellow('# RubyNice build script'));
+    console.log(chalk.yellow('##############################'));
+
+    if (no_bump) {
+        console.log(`Skipping version bump (--no-bump), keeping ${version()} ...`);
+    } else {
+        console.log(`Updating version from ${version()} ...`);
+        console.log(`... to version ${updateJsRubyNiceVersion()}`);
+    }
+    console.log();
+    console.log('Building JS ...');
+
+    fs.mkdirSync(build_destination_dir, { recursive: true });
+
+    for (const build_key of Object.keys(builds)) {
+        const build = builds[build_key];
+        console.log(` ${chalk.yellow('-')} ${build_key} ...`);
+        const raw_code = buildSource(build.source_files);
+        const header = releaseTemplate();
+        fs.writeFileSync(build.destination_file, header + raw_code, 'utf8');
+
+        console.log(`${chalk.yellow('    - minify')} ...`);
+        const minified = await minify(raw_code, {
+            ecma: 2020,
+            compress: true,
+            mangle: true,
+            format: { comments: false },
+        });
+        if (minified.error) {
+            throw minified.error;
+        }
+        fs.writeFileSync(build.destination_min_file, header + minified.code, 'utf8');
+    }
+
+    console.log(chalk.green('All done!'));
+}
+
+main().catch((err) => {
+    console.error(err);
+    process.exitCode = 1;
+});
