@@ -1,59 +1,59 @@
 # String Coverage Matrix
 
-Generated from Ruby 4.0 method list. **Ported:** 4 (3 exact, 1 differs) | **Open:** 48 | **Native:** 13 | **Not portable:** 69 | **Portable coverage:** 7.7%
+Generated from Ruby 4.0 method list. **Ported:** 21 (20 exact, 1 differs) | **Open:** 31 | **Native:** 13 | **Not portable:** 69 | **Portable coverage:** 40.4%
 
 | Ruby | JS | Status | Note |
 | --- | --- | --- | --- |
 | `String#capitalize` | `capitalize()` | ⚠️ ported (differs) | See `src/ruby-nice/string.js` |
+| `String#center` | `center()` | ✅ ported |  |
+| `String#chars` | `chars()` | ✅ ported |  |
+| `String#chomp` | `chomp()` | ✅ ported |  |
+| `String#chop` | `chop()` | ✅ ported |  |
+| `String#delete_prefix` | `deletePrefix()` | ✅ ported |  |
+| `String#delete_suffix` | `deleteSuffix()` | ✅ ported |  |
 | `String#downcase` | `toDownCase()` | ✅ ported |  |
+| `String#empty?` | `isEmpty()` | ✅ ported |  |
+| `String#lines` | `lines()` | ✅ ported |  |
+| `String#ljust` | `ljust()` | ✅ ported |  |
+| `String#lstrip` | `lstrip()` | ✅ ported |  |
+| `String#reverse` | `reverse()` | ✅ ported |  |
+| `String#rjust` | `rjust()` | ✅ ported |  |
+| `String#rstrip` | `rstrip()` | ✅ ported |  |
 | `String#scan` | `scan()` | ✅ ported |  |
+| `String#squeeze` | `squeeze()` | ✅ ported |  |
+| `String#strip` | `strip()` | ✅ ported |  |
+| `String#swapcase` | `swapcase()` | ✅ ported |  |
+| `String#tr` | `tr()` | ✅ ported |  |
 | `String#upcase` | `toUpCase()` | ✅ ported |  |
 | `String#casecmp` | `casecmp()` | ❌ open |  |
 | `String#casecmp?` | `isCasecmp()` | ❌ open |  |
-| `String#center` | `center()` | ❌ open |  |
-| `String#chars` | `chars()` | ❌ open |  |
-| `String#chomp` | `chomp()` | ❌ open |  |
-| `String#chop` | `chop()` | ❌ open |  |
 | `String#chr` | `chr()` | ❌ open |  |
 | `String#clear` | `clear()` | ❌ open |  |
 | `String#codepoints` | `codepoints()` | ❌ open |  |
 | `String#count` | `count()` | ❌ open |  |
 | `String#delete` | `delete()` | ❌ open |  |
-| `String#delete_prefix` | `deletePrefix()` | ❌ open |  |
-| `String#delete_suffix` | `deleteSuffix()` | ❌ open |  |
 | `String#each_char` | `eachChar()` | ❌ open |  |
 | `String#each_codepoint` | `eachCodepoint()` | ❌ open |  |
 | `String#each_grapheme_cluster` | `eachGraphemeCluster()` | ❌ open |  |
 | `String#each_line` | `eachLine()` | ❌ open |  |
-| `String#empty?` | `isEmpty()` | ❌ open |  |
 | `String#grapheme_clusters` | `graphemeClusters()` | ❌ open |  |
 | `String#gsub` | `gsub()` | ❌ open |  |
 | `String#hex` | `hex()` | ❌ open |  |
 | `String#insert` | `insert()` | ❌ open |  |
-| `String#lines` | `lines()` | ❌ open |  |
-| `String#ljust` | `ljust()` | ❌ open |  |
-| `String#lstrip` | `lstrip()` | ❌ open |  |
 | `String#next` | `next()` | ❌ open |  |
 | `String#oct` | `oct()` | ❌ open |  |
 | `String#ord` | `ord()` | ❌ open |  |
 | `String#partition` | `partition()` | ❌ open |  |
 | `String#prepend` | `prepend()` | ❌ open |  |
-| `String#reverse` | `reverse()` | ❌ open |  |
-| `String#rjust` | `rjust()` | ❌ open |  |
 | `String#rpartition` | `rpartition()` | ❌ open |  |
-| `String#rstrip` | `rstrip()` | ❌ open |  |
 | `String#scrub` | `scrub()` | ❌ open |  |
 | `String#slice` | `slice()` | ❌ open |  |
-| `String#squeeze` | `squeeze()` | ❌ open |  |
-| `String#strip` | `strip()` | ❌ open |  |
 | `String#sub` | `sub()` | ❌ open |  |
 | `String#succ` | `succ()` | ❌ open |  |
 | `String#sum` | `sum()` | ❌ open |  |
-| `String#swapcase` | `swapcase()` | ❌ open |  |
 | `String#to_f` | `toF()` | ❌ open |  |
 | `String#to_i` | `toI()` | ❌ open |  |
 | `String#to_s` | `toS()` | ❌ open |  |
-| `String#tr` | `tr()` | ❌ open |  |
 | `String#tr_s` | `trS()` | ❌ open |  |
 | `String#upto` | `upto()` | ❌ open |  |
 | `String#concat` | – | 🟰 native | `concat()` |
