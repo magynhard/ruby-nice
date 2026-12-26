@@ -131,3 +131,24 @@ describe('Array', function () {
         });
     });
 });
+
+describe('Array', function () {
+    beforeEach(function () {
+        require('../src/ruby-nice/array.js');
+    });
+    describe('property descriptors', function () {
+        it('has no additional enumerable keys', function () {
+            const keys = [];
+            for (const k in [1]) {
+                keys.push(k);
+            }
+            expect(keys).toEqual(['0']);
+        });
+        it('defines flatten as writable, configurable, non-enumerable', function () {
+            const descriptor = Object.getOwnPropertyDescriptor(Array.prototype, 'flatten');
+            expect(descriptor.enumerable).toEqual(false);
+            expect(descriptor.writable).toEqual(true);
+            expect(descriptor.configurable).toEqual(true);
+        });
+    });
+});

@@ -105,7 +105,7 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
 });
 //<!-- /DOC -->//
 
-Object.assign(String.prototype, {
+Object.defineProperty(String.prototype, 'toDownCase', {
     /**
      * Convert all characters inside the string
      * into lower case
@@ -116,12 +116,15 @@ Object.assign(String.prototype, {
      *
      * @returns {string}
      */
-    toDownCase() {
+    value: function toDownCase() {
         return this.toLocaleLowerCase();
-    }
+    },
+    writable: true,
+    configurable: true,
+    enumerable: false
 });
 
-Object.assign(String.prototype, {
+Object.defineProperty(String.prototype, 'toUpCase', {
     /**
      * Convert all characters inside the string
      * into upper case
@@ -131,9 +134,12 @@ Object.assign(String.prototype, {
      *
      * @returns {string}
      */
-    toUpCase() {
+    value: function toUpCase() {
         return this.toLocaleUpperCase();
-    }
+    },
+    writable: true,
+    configurable: true,
+    enumerable: false
 });
 
 Object.defineProperty(String.prototype, 'getFirst', {
@@ -148,7 +154,10 @@ Object.defineProperty(String.prototype, 'getFirst', {
      */
     value: function getFirst() {
         return this[0];
-    }
+    },
+    writable: true,
+    configurable: true,
+    enumerable: false
 });
 
 Object.defineProperty(String.prototype, 'getLast', {
@@ -163,7 +172,10 @@ Object.defineProperty(String.prototype, 'getLast', {
      */
     value: function getLast() {
         return this[this.length - 1];
-    }
+    },
+    writable: true,
+    configurable: true,
+    enumerable: false
 });
 
 Object.defineProperty(String.prototype, 'getSample', {
@@ -179,7 +191,10 @@ Object.defineProperty(String.prototype, 'getSample', {
     value: function getSample() {
         const random_index = Math.floor(Math.random() * this.length);
         return this[random_index];
-    }
+    },
+    writable: true,
+    configurable: true,
+    enumerable: false
 });
 
 Object.defineProperty(String.prototype, 'scan', {
@@ -238,7 +253,10 @@ Object.defineProperty(String.prototype, 'scan', {
         }
         pattern.lastIndex = original_index;
         return results;
-    }
+    },
+    writable: true,
+    configurable: true,
+    enumerable: false
 });
 
 //<!-- MODULE -->//

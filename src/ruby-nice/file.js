@@ -5,6 +5,7 @@ if (typeof require === "function" && typeof module !== "undefined" && module.exp
     var Mime = require("mime");
     var RubyNice = require("./ruby-nice-class.js");
     var Os = require("os");
+    require("./array");
 }
 //<!-- /MODULE -->//
 
@@ -32,8 +33,8 @@ class File {
      */
     static delete(...file_name) {
         const self = File;
-        let deleted_files = 0;
         RubyNice.ensureRunningInNodeJs();
+        let deleted_files = 0;
         for(const file of file_name) {
             Fs.unlinkSync(file);
             deleted_files += 1;
@@ -62,6 +63,7 @@ class File {
      */
     static getAbsolutePath(file_name, dir_string="") {
         const self = File;
+        RubyNice.ensureRunningInNodeJs();
         let path = file_name;
         if(!dir_string) {
             path = process.cwd() + '/' + file_name;
@@ -81,6 +83,7 @@ class File {
      * @returns {Date}
      */
     static getAccessTime(file_name) {
+        RubyNice.ensureRunningInNodeJs();
         return Fs.lstatSync(file_name).atime;
     }
 
@@ -104,6 +107,7 @@ class File {
      */
     static getBasename(file_name, suffix) {
         const self = File;
+        RubyNice.ensureRunningInNodeJs();
         file_name = self.normalizePath(file_name);
         let base_name = file_name.split('/').filter(e=>e !== '').getLast();
         if (suffix) {
@@ -128,6 +132,7 @@ class File {
      * @returns {Date}
      */
     static getBirthTime(file_name) {
+        RubyNice.ensureRunningInNodeJs();
         return Fs.lstatSync(file_name).birthtime;
     }
 
@@ -151,6 +156,7 @@ class File {
      */
     static getDirname(file_name) {
         const self = File;
+        RubyNice.ensureRunningInNodeJs();
         file_name = self.normalizePath(file_name);
         return file_name.substring(0,self.normalizePath(file_name).lastIndexOf('/'));
     }
@@ -167,6 +173,7 @@ class File {
      */
     static getSize(file_name) {
         const self = File;
+        RubyNice.ensureRunningInNodeJs();
         file_name = self.normalizePath(file_name);
         return Fs.statSync(file_name).size;
     }
@@ -198,6 +205,7 @@ class File {
      */
     static expandPath(file_name, dir_string = "") {
         const self = File;
+        RubyNice.ensureRunningInNodeJs();
         file_name = self.normalizePath(file_name);
         dir_string = self.normalizePath(dir_string);
         if(file_name.startsWith('~') && dir_string && dir_string.startsWith('~')) {
@@ -222,6 +230,7 @@ class File {
      */
     static isDirectory(file_name) {
         const self = File;
+        RubyNice.ensureRunningInNodeJs();
         return self.isExisting(file_name) && Fs.lstatSync(file_name).isDirectory();
     }
 
@@ -239,6 +248,7 @@ class File {
      */
     static isEmpty(file_name) {
         const self = File;
+        RubyNice.ensureRunningInNodeJs();
         return self.isExisting(file_name) && self.getSize(file_name) === 0;
     }
 
@@ -255,6 +265,7 @@ class File {
      *
      */
     static isExisting(file_name) {
+        RubyNice.ensureRunningInNodeJs();
         return Fs.existsSync(file_name);
     }
 
@@ -275,6 +286,7 @@ class File {
      */
     static isFile(file_name) {
         const self = File;
+        RubyNice.ensureRunningInNodeJs();
         return self.isExisting(file_name) && Fs.lstatSync(file_name).isFile();
     }
 
@@ -294,6 +306,7 @@ class File {
      */
     static join(...paths) {
         const self = File;
+        RubyNice.ensureRunningInNodeJs();
         return self.normalizePath(Path.join(...paths));
     }
 
@@ -314,6 +327,7 @@ class File {
      */
     static normalizePath(path) {
         const self = File;
+        RubyNice.ensureRunningInNodeJs();
         return self._cutTrailingSlash(path.replace(/\\/g, '/').replace(/[/]+/g, '/'));
     }
 
@@ -372,12 +386,13 @@ class File {
      * @returns {string} base64 encoded data URI
      */
     static readAsDataUri(file_name) {
+        RubyNice.ensureRunningInNodeJs();
         const mime = Mime.getType(file_name);
         if(mime) {
             const data = Fs.readFileSync(file_name, 'base64');
             return `data:${mime};base64,${data}`;
         } else {
-            throw `No mime type found for file '${file_name}'`;
+            throw new Error(`No mime type found for file '${file_name}'`);
         }
     }
 

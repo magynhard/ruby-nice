@@ -31,7 +31,7 @@ class RubyNiceClass {
      * @returns {boolean} true if running inside node js (not browser)
      */
     static isRunningInNodeJs() {
-        return !!(typeof module !== 'undefined' && module.exports);
+        return !!(typeof process !== 'undefined' && process.versions && process.versions.node);
     }
 
     /**
@@ -49,7 +49,9 @@ class RubyNiceClass {
  * @type {string}
  * @private
  */
-RubyNiceClass._version = "0.1.12";
+RubyNiceClass._version = "0.4.0";
+
+var RubyNice = RubyNiceClass;
 
 //<!-- MODULE -->//
 if (typeof module !== 'undefined' && module.exports) {

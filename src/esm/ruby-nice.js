@@ -3,10 +3,10 @@
  */
 import cRubyNice from '../ruby-nice/ruby-nice-class.js';
 
-import cArrayPatch from '../ruby-nice/array.js';
-import cObjectPatch from '../ruby-nice/object.js';
-import cStringPatch from '../ruby-nice/string.js';
-import cNumberPatch from '../ruby-nice/number.js';
+import '../ruby-nice/array.js';
+import '../ruby-nice/object.js';
+import '../ruby-nice/string.js';
+import '../ruby-nice/number.js';
 
 import cDir from '../ruby-nice/dir.js';
 import cEnv from '../ruby-nice/env.js';

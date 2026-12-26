@@ -1,8 +1,6 @@
 //<!-- MODULE -->//
 if (typeof require === 'function' && typeof module !== 'undefined' && module.exports) {
-    var Path = require('path');
     var Fs = require('fs');
-    var Mime = require('mime');
     var File = require('./file');
     var RubyNice = require('./ruby-nice-class.js');
     var Typifier = require('typifier');
@@ -86,6 +84,7 @@ class FileUtils {
      */
     static cp(src, dest, mode) {
         const self = FileUtils;
+        RubyNice.ensureRunningInNodeJs();
         self.copy(src, dest, mode);
     }
 
@@ -97,16 +96,16 @@ class FileUtils {
      * @example
      *
      * // copy single file or directory recursively
-     * FileUtils.cp_r('source_directory', 'destination_directory');
+     * FileUtils.cpR('source_directory', 'destination_directory');
      *
      * // copy multiple files to a directory recursively
-     * FileUtils.cp_r(['file1.txt', 'file2.txt'], 'destination_directory');
+     * FileUtils.cpR(['file1.txt', 'file2.txt'], 'destination_directory');
      *
      * @param {string|Array<string>} src path(s) to source file(s)
      * @param {string} dest path to destination
      * @param {number|fs.constants.COPYFILE_EXCL|fs.constants.COPYFILE_FICLONE|fs.constants.COPYFILE_FICLONE_FORCE} mode specify behaviour of copy operation
      */
-    static cp_r(src, dest, mode) {
+    static cpR(src, dest, mode) {
         const self = FileUtils;
         RubyNice.ensureRunningInNodeJs();
         if(!mode) {
@@ -117,7 +116,7 @@ class FileUtils {
             if(File.isDirectory(dest)) {
                 src.eachWithIndex((path) => {
                     if(!File.isExisting(path)) {
-                        throw new Error(`Given 'src' in array of files is no valid path. Path not found: '${file}'`);
+                        throw new Error(`Given 'src' in array of files is no valid path. Path not found: '${path}'`);
                     }
                 });
                 src.eachWithIndex((file) => {
@@ -144,6 +143,20 @@ class FileUtils {
             }
             Fs.cpSync(src, dest, mode);
         }
+    }
+
+    /**
+     * Copies src to dest recursively (alias for FileUtils.cpR).
+     *
+     * @deprecated Use FileUtils.cpR().
+     * @param {string|Array<string>} src path(s) to source file(s)
+     * @param {string} dest path to destination
+     * @param {number|fs.constants.COPYFILE_EXCL|fs.constants.COPYFILE_FICLONE|fs.constants.COPYFILE_FICLONE_FORCE} mode specify behaviour of copy operation
+     */
+    static cp_r(src, dest, mode) {
+        const self = FileUtils;
+        RubyNice.ensureRunningInNodeJs();
+        self.cpR(src, dest, mode);
     }
 
     /**
@@ -181,7 +194,8 @@ class FileUtils {
      * @param {boolean} options.noop=false
      */
     static move(source, dest, options = {}) {
-        const self = File;
+        const self = FileUtils;
+        RubyNice.ensureRunningInNodeJs();
         if(options && options.noop) return;
         File.rename(source, dest);
     }
@@ -202,7 +216,8 @@ class FileUtils {
      */
     static mv(source, dest, options = {}) {
         const self = FileUtils;
-        self.move(source, dest, options)
+        RubyNice.ensureRunningInNodeJs();
+        self.move(source, dest, options);
     }
 
     /**
@@ -216,6 +231,7 @@ class FileUtils {
      */
     static rmRf(file_name) {
         const self = FileUtils;
+        RubyNice.ensureRunningInNodeJs();
         return self.rmR(file_name, { force: true });
     }
 

@@ -1,6 +1,7 @@
 //<!-- MODULE -->//
 if (typeof require === 'function' && typeof module !== 'undefined' && module.exports) {
-    var RubyNice = require('./ruby-nice');
+    var RubyNice = require('./ruby-nice-class');
+    var Fs = require('fs');
     var Glob = require('glob');
     require('./array');
     var File = require('./file');
@@ -36,9 +37,10 @@ class Dir {
      * @param {string|Array<string>} pattern
      * @param {object} options of npm package 'glob'
      * @param {string} base_path shortcut of options.cwd with higher prio
-     * @returns {Array<string>|null}
+     * @returns {Array<string>}
      */
     static glob(pattern, options, base_path) {
+        RubyNice.ensureRunningInNodeJs();
         const is_array = pattern instanceof Array && pattern.constructor.name === 'Array';
         if (!is_array) {
             pattern = [pattern];
@@ -75,6 +77,7 @@ class Dir {
      * @returns {string}
      */
     static pwd() {
+        RubyNice.ensureRunningInNodeJs();
         return process.cwd();
     }
 
@@ -94,6 +97,7 @@ class Dir {
      * @throws {Error} if directory can not be changed
      */
     static chdir(dir) {
+        RubyNice.ensureRunningInNodeJs();
         if (typeof dir === 'undefined') {
             dir = process.env.HOME || process.env.LOGDIR || Os.homedir();
         }
@@ -103,24 +107,33 @@ class Dir {
     /**
      * Deletes the given directory.
      *
+     * **Difference to Ruby:** When `opts.recursive` is true, removes the directory and its contents
+     * instead of raising `ENOTEMPTY`.
+     *
      * @example
      *
      * Dir.delete('/path/to/directory');
+     * // => 0
      *
      * @param {string} file_name
-     * @param {Object} opts
-     * @param {boolean} opts.recursive=false If true, perform a recursive directory removal. In recursive mode, operations are retried on failure
-     * @param {boolean} opts.max_retries=0 If an EBUSY, EMFILE, ENFILE, ENOTEMPTY, or EPERM error is encountered, Node.js retries the operation with a linear backoff wait of retryDelay milliseconds longer on each try. This option represents the number of retries. This option is ignored if the recursive option is not true
-     * @param {boolean} opts.retry_delay=100 The amount of time in milliseconds to wait between retries. This option is ignored if the recursive option is not true
+     * @param {Object} [opts={}]
+     * @param {boolean} [opts.recursive=false] If true, perform a recursive directory removal. In recursive mode, operations are retried on failure
+     * @param {number} [opts.max_retries=0] If an EBUSY, EMFILE, ENFILE, ENOTEMPTY, or EPERM error is encountered, Node.js retries the operation with a linear backoff wait of retryDelay milliseconds longer on each try. This option represents the number of retries. This option is ignored if the recursive option is not true
+     * @param {number} [opts.retry_delay=100] The amount of time in milliseconds to wait between retries. This option is ignored if the recursive option is not true
+     * @returns {number} 0 on success
+     * @see https://docs.ruby-lang.org/en/4.1/Dir.html#method-c-delete
      */
     static delete(file_name, opts = {}) {
         RubyNice.ensureRunningInNodeJs();
-        const final_opts = {
-            recursive: opts.recursive,
-            maxRetries: opts.max_retries,
-            retryDelay: opts.retry_delay
+        if (opts && opts.recursive) {
+            const rm_opts = { recursive: true };
+            if (opts.max_retries !== undefined) rm_opts.maxRetries = opts.max_retries;
+            if (opts.retry_delay !== undefined) rm_opts.retryDelay = opts.retry_delay;
+            Fs.rmSync(file_name, rm_opts);
+        } else {
+            Fs.rmdirSync(file_name);
         }
-        Fs.rmdirSync(file_name, final_opts);
+        return 0;
     }
 
     /**
@@ -135,6 +148,7 @@ class Dir {
      * @returns {boolean}
      */
     static isExisting(file_name) {
+        RubyNice.ensureRunningInNodeJs();
         return File.isDirectory(file_name);
     }
 
@@ -148,6 +162,7 @@ class Dir {
      * @return {string}
      */
     static getHome() {
+        RubyNice.ensureRunningInNodeJs();
         return File.getHomePath();
     }
 }

@@ -103,6 +103,8 @@ Object.defineProperty(Number.prototype, 'timesWithIndex', {
         }
         return this;
     },
+    writable: true,
+    configurable: true,
     enumerable: false
 });
 
@@ -123,6 +125,8 @@ Object.defineProperty(Number.prototype, 'round', {
                 console.warn(`${Typifier.getType(this)}.round is not a valid function`);
             }
     },
+    writable: true,
+    configurable: true,
     enumerable: false
 });
 
@@ -143,6 +147,8 @@ Object.defineProperty(Number.prototype, 'ceil', {
                 console.warn(`${Typifier.getType(this)}.ceil is not a valid function`);
             }
     },
+    writable: true,
+    configurable: true,
     enumerable: false
 });
 
@@ -163,6 +169,8 @@ Object.defineProperty(Number.prototype, 'floor', {
                 console.warn(`${Typifier.getType(this)}.floor is not a valid function`);
             }
     },
+    writable: true,
+    configurable: true,
     enumerable: false
 });
 

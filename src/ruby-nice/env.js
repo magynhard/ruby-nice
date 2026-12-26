@@ -1,6 +1,6 @@
 //<!-- MODULE -->//
 if (typeof require === 'function' && typeof module !== 'undefined' && module.exports) {
-    var RubyNice = require('./ruby-nice');
+    var RubyNice = require('./ruby-nice-class');
 }
 //<!-- /MODULE -->//
 
@@ -25,6 +25,7 @@ class Env {
      * @returns {string}
      */
     static get(name) {
+        RubyNice.ensureRunningInNodeJs();
         return process.env[name];
     }
 
@@ -41,6 +42,7 @@ class Env {
      * @returns {string}
      */
     static set(name, value) {
+        RubyNice.ensureRunningInNodeJs();
         process.env[name] = value;
     }
 }

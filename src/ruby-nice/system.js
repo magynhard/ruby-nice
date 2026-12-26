@@ -1,8 +1,6 @@
 //<!-- MODULE -->//
 if (typeof require === 'function' && typeof module !== 'undefined' && module.exports) {
-    var RubyNice = require('./ruby-nice');
-    var execSync = require('child_process').execSync;
-    var File = require('./file');
+    var RubyNice = require('./ruby-nice-class');
     var spawnSync = require('child_process').spawnSync;
     var spawn = require('child_process').spawn;
     var Os = require('os');
@@ -29,6 +27,7 @@ class System {
      * @returns {string}
      */
     static run(command) {
+        RubyNice.ensureRunningInNodeJs();
         let result = spawnSync(command, null, {
             shell: true
         });
@@ -50,6 +49,7 @@ class System {
      * @returns {number}
      */
     static system(command) {
+        RubyNice.ensureRunningInNodeJs();
         return spawnSync(command, null, { shell: true }).status || 0;
     }
 
@@ -65,6 +65,7 @@ class System {
      * @returns {{pid: number, output: Array, stdout: Buffer|string, stderr: Buffer|string, status: number|null, signal: string|null, error: Error}} child process object
      */
     static exec(command) {
+        RubyNice.ensureRunningInNodeJs();
         const options = {
           shell: true
         };
@@ -82,6 +83,7 @@ class System {
      * @returns {{pid: number, output: Array, stdout: Buffer|string, stderr: Buffer|string, status: number|null, signal: string|null, error: Error}} child process object
      */
     static execDetached(command) {
+        RubyNice.ensureRunningInNodeJs();
         const options = {
           shell: true,
           detached: true,

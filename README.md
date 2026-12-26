@@ -45,7 +45,7 @@ in `camelCase`:
 | Description                                                                                                                                                                                            | Ruby code                                     | JavaScript code                                 |
 |--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------|-------------------------------------------------|
 | Question mark methods are ported to `isMethod`                                                                                                                                                         | `File.exist?`<br>`File.directory?`            | `File.isExisting()`<br>`File.isDirectory()`     | 
-| Getters are ported to getMethod `getMethod`                                                                                                                                                            | `File.basename`                               | `File.getBaseName()`                            | 
+| Getters are ported to getMethod `getMethod`                                                                                                                                                            | `File.basename`                               | `File.getBasename()`                            | 
 | Verbs and transformation methods starting with 'to' are only ported to `camelCase`                                                                                                                     | `MyClass.destroy_object`<br>`MyClass.to_hash` | `MyClass.destroyObject()`<br>`MyClass.toHash()` | 
 | Loops should start with `for`, but they would collide with java script methods, e.g. forEach()<br>In cases of collissions, the orignal ruby name remains if possible. Some other cases have new names. | `[].each` / `[].each_with_index`              | `[1,2,3].eachWithIndex()`                       | 
 
@@ -73,8 +73,8 @@ import File from 'ruby-nice/file'; // load this ported ruby class only
 
 // -- code samples --
         
-"sample".capitalize() // capitalize a string
-// => "Sample"
+"a1b2".scan(/\d/) // match pattern in a string
+// => ['1', '2']
         
     
 [1,2,3].getSample() // get random element of an Array
@@ -147,6 +147,8 @@ npm install ruby-nice
 ```
 
 ### Browser
+
+The browser build contains only the core patches (`Array`, `Object`, `String`, `Number`) and the `RubyNice` environment helpers (`File`, `Dir`, `FileUtils`, `Env` and `System` are Node.js-only). Minified builds target ES2020 (no ES5 transpilation).
 
 Download the latest [release on Github](https://github.com/magynhard/ruby-nice/releases) or the from the folder `dist` and put it in an appropriate folder of your project, e.g. `js/lib`
 and reference it by a script tag in your project:

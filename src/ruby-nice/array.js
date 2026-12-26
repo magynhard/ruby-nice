@@ -110,7 +110,7 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
  * @param {number} index
  */
 
-Object.assign(Array.prototype, {
+Object.defineProperty(Array.prototype, 'flatten', {
     /**
      * Returns a new array that is a one dimensional flattening of itself.
      *
@@ -122,7 +122,7 @@ Object.assign(Array.prototype, {
      *
      * @returns {Array}
      */
-    flatten() {
+    value: function flatten() {
         const recursiveFlat = (array) => {
             if(!array) array = this;
             const is_including_array = array.filter((el) => { return Typifier.isArray(el); }).length > 0;
@@ -132,10 +132,13 @@ Object.assign(Array.prototype, {
             return array.flat();
         }
         return recursiveFlat();
-    }
+    },
+    writable: true,
+    configurable: true,
+    enumerable: false
 });
 
-Object.assign(Array.prototype, {
+Object.defineProperty(Array.prototype, 'getMax', {
     /**
      * Returns the max element of the array. All values must be of type number.
      *
@@ -144,13 +147,16 @@ Object.assign(Array.prototype, {
      *
      * @returns {number|null} returns null if array is empty
      */
-    getMax() {
+    value: function getMax() {
         if(this.length === 0) return null;
         return Math.max(...this);
-    }
+    },
+    writable: true,
+    configurable: true,
+    enumerable: false
 });
 
-Object.assign(Array.prototype, {
+Object.defineProperty(Array.prototype, 'getMin', {
     /**
      * Returns the min element of the array. All values must be of type number.
      *
@@ -159,10 +165,13 @@ Object.assign(Array.prototype, {
      *
      * @returns {number|null} returns null if array is empty
      */
-    getMin() {
+    value: function getMin() {
         if(this.length === 0) return null;
         return Math.min(...this);
-    }
+    },
+    writable: true,
+    configurable: true,
+    enumerable: false
 });
 
 //<!-- MODULE -->//

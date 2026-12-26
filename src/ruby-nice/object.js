@@ -40,7 +40,7 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
          *      // => ['one','two','three']
          *
          * @param {eachObjectLoopCallback} loop_function
-         * @returns {Object<any>} returns itself
+         * @returns {Array<any>} new array of the callback results
          */
         mapObject(loop_function) {
         }
@@ -56,7 +56,7 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
          *      // => {a: 'one', b: 'two'}
          *
          * @param {eachObjectLoopCallback} loop_function
-         * @returns {Object<any>} returns itself
+         * @returns {Object} new object with the entries the callback returned truthy for
          */
         filterObject(loop_function) {
         }
@@ -140,6 +140,8 @@ Object.defineProperty(Object.prototype, 'eachWithIndex', {
         }
         return this;
     },
+    writable: true,
+    configurable: true,
     enumerable: false
 });
 
@@ -155,7 +157,7 @@ Object.defineProperty(Object.prototype, 'mapObject', {
      *      // => ['one','two','three']
      *
      * @param {eachObjectLoopCallback} loop_function
-     * @returns {Object<any>} returns itself
+     * @returns {Array<any>} new array of the callback results
      */
     value: function mapObject(loop_function) {
         if (typeof loop_function === 'function') {
@@ -174,6 +176,8 @@ Object.defineProperty(Object.prototype, 'mapObject', {
             }
         }
     },
+    writable: true,
+    configurable: true,
     enumerable: false
 });
 
@@ -189,7 +193,7 @@ Object.defineProperty(Object.prototype, 'filterObject', {
      *      // => {a: 'one', b: 'two'}
      *
      * @param {eachObjectLoopCallback} loop_function
-     * @returns {Object<any>} returns itself
+     * @returns {Object} new object with the entries the callback returned truthy for
      */
     value: function filterObject(loop_function) {
         if (typeof loop_function === 'function') {
@@ -210,6 +214,8 @@ Object.defineProperty(Object.prototype, 'filterObject', {
             }
         }
     },
+    writable: true,
+    configurable: true,
     enumerable: false
 });
 
@@ -243,6 +249,8 @@ Object.defineProperty(Object.prototype, 'getFirst', {
             console.warn(`${Typifier.getType(this)}.getFirst is not a valid function`);
         }
     },
+    writable: true,
+    configurable: true,
     enumerable: false
 });
 
@@ -269,6 +277,8 @@ Object.defineProperty(Object.prototype, 'getLast', {
             console.warn(`${Typifier.getType(this)}.getLast is not a valid function`);
         }
     },
+    writable: true,
+    configurable: true,
     enumerable: false
 });
 
@@ -296,6 +306,8 @@ Object.defineProperty(Object.prototype, 'getSample', {
             console.warn(`${Typifier.getType(this)}.getSample is not a valid function`);
         }
     },
+    writable: true,
+    configurable: true,
     enumerable: false
 });
 

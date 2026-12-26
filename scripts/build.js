@@ -79,9 +79,9 @@ function updateJsRubyNiceVersion() {
     package_json = package_json.replace(version_regex, `"version": "${new_version}"`);
     fs.writeFileSync('./package.json', package_json, 'utf8');
     // RubyNice class
-    let ruby_nice_js = fs.readFileSync('./src/ruby-nice/ruby-nice.js','utf8');
-    ruby_nice_js = ruby_nice_js.replace(/RubyNice\._version\s*=\s*"[^"]+";/gm, `RubyNice._version = "${new_version}";`)
-    fs.writeFileSync('./src/ruby-nice/ruby-nice.js', ruby_nice_js, 'utf8');
+    let ruby_nice_js = fs.readFileSync('./src/ruby-nice/ruby-nice-class.js','utf8');
+    ruby_nice_js = ruby_nice_js.replace(/RubyNiceClass\._version\s*=\s*"[^"]+";/gm, `RubyNiceClass._version = "${new_version}";`)
+    fs.writeFileSync('./src/ruby-nice/ruby-nice-class.js', ruby_nice_js, 'utf8');
     return new_version;
 }
 
