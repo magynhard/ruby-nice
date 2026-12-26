@@ -1,23 +1,33 @@
 # Array Coverage Matrix
 
-Generated from Ruby 4.0 method list. **Ported:** 6 (6 exact, 0 differs) | **Open:** 60 | **Native:** 30 | **Not portable:** 17 | **Portable coverage:** 9.1%
+Generated from Ruby 4.0 method list. **Ported:** 18 (13 exact, 5 differs) | **Open:** 48 | **Native:** 30 | **Not portable:** 17 | **Portable coverage:** 27.3%
 
 | Ruby | JS | Status | Note |
 | --- | --- | --- | --- |
+| `Array#compact` | `compact()` | ⚠️ ported (differs) | See `src/ruby-nice/array.js` |
+| `Array#compact!` | `compactBang()` | ⚠️ ported (differs) | See `src/ruby-nice/array.js` |
+| `Array#drop` | `drop()` | ✅ ported |  |
+| `Array#empty?` | `isEmpty()` | ✅ ported |  |
 | `Array#first` | `getFirst()` | ✅ ported |  |
 | `Array#flatten` | `flatten()` | ✅ ported |  |
 | `Array#last` | `getLast()` | ✅ ported |  |
 | `Array#max` | `getMax()` | ✅ ported |  |
 | `Array#min` | `getMin()` | ✅ ported |  |
+| `Array#reject` | `reject()` | ✅ ported |  |
+| `Array#rotate` | `rotate()` | ✅ ported |  |
 | `Array#sample` | `getSample()` | ✅ ported |  |
+| `Array#shuffle` | `shuffle()` | ✅ ported |  |
+| `Array#sum` | `sum()` | ✅ ported |  |
+| `Array#take` | `take()` | ✅ ported |  |
+| `Array#uniq` | `uniq()` | ⚠️ ported (differs) | See `src/ruby-nice/array.js` |
+| `Array#uniq!` | `uniqBang()` | ⚠️ ported (differs) | See `src/ruby-nice/array.js` |
+| `Array#zip` | `zip()` | ⚠️ ported (differs) | See `src/ruby-nice/array.js` |
 | `Array#assoc` | `assoc()` | ❌ open |  |
 | `Array#bsearch` | `bsearch()` | ❌ open |  |
 | `Array#bsearch_index` | `bsearchIndex()` | ❌ open |  |
 | `Array#clear` | `clear()` | ❌ open |  |
 | `Array#collect!` | `collectBang()` | ❌ open |  |
 | `Array#combination` | `combination()` | ❌ open |  |
-| `Array#compact` | `compact()` | ❌ open |  |
-| `Array#compact!` | `compactBang()` | ❌ open |  |
 | `Array#count` | `count()` | ❌ open |  |
 | `Array#cycle` | `cycle()` | ❌ open |  |
 | `Array#delete` | `delete()` | ❌ open |  |
@@ -25,11 +35,9 @@ Generated from Ruby 4.0 method list. **Ported:** 6 (6 exact, 0 differs) | **Open
 | `Array#delete_if` | `deleteIf()` | ❌ open |  |
 | `Array#difference` | `difference()` | ❌ open |  |
 | `Array#dig` | `dig()` | ❌ open |  |
-| `Array#drop` | `drop()` | ❌ open |  |
 | `Array#drop_while` | `dropWhile()` | ❌ open |  |
 | `Array#each` | `each()` | ❌ open |  |
 | `Array#each_index` | `eachIndex()` | ❌ open |  |
-| `Array#empty?` | `isEmpty()` | ❌ open |  |
 | `Array#fetch` | `fetch()` | ❌ open |  |
 | `Array#fetch_values` | `fetchValues()` | ❌ open |  |
 | `Array#filter!` | `filterBang()` | ❌ open |  |
@@ -45,31 +53,23 @@ Generated from Ruby 4.0 method list. **Ported:** 6 (6 exact, 0 differs) | **Open
 | `Array#permutation` | `permutation()` | ❌ open |  |
 | `Array#product` | `product()` | ❌ open |  |
 | `Array#rassoc` | `rassoc()` | ❌ open |  |
-| `Array#reject` | `reject()` | ❌ open |  |
 | `Array#reject!` | `rejectBang()` | ❌ open |  |
 | `Array#repeated_combination` | `repeatedCombination()` | ❌ open |  |
 | `Array#repeated_permutation` | `repeatedPermutation()` | ❌ open |  |
 | `Array#replace` | `replace()` | ❌ open |  |
 | `Array#reverse_each` | `reverseEach()` | ❌ open |  |
-| `Array#rotate` | `rotate()` | ❌ open |  |
 | `Array#rotate!` | `rotateBang()` | ❌ open |  |
 | `Array#select!` | `selectBang()` | ❌ open |  |
-| `Array#shuffle` | `shuffle()` | ❌ open |  |
 | `Array#shuffle!` | `shuffleBang()` | ❌ open |  |
 | `Array#slice!` | `sliceBang()` | ❌ open |  |
 | `Array#sort_by!` | `sortByBang()` | ❌ open |  |
-| `Array#sum` | `sum()` | ❌ open |  |
-| `Array#take` | `take()` | ❌ open |  |
 | `Array#take_while` | `takeWhile()` | ❌ open |  |
 | `Array#to_a` | `toA()` | ❌ open |  |
 | `Array#to_h` | `toH()` | ❌ open |  |
 | `Array#to_s` | `toS()` | ❌ open |  |
 | `Array#transpose` | `transpose()` | ❌ open |  |
 | `Array#union` | `union()` | ❌ open |  |
-| `Array#uniq` | `uniq()` | ❌ open |  |
-| `Array#uniq!` | `uniqBang()` | ❌ open |  |
 | `Array#values_at` | `valuesAt()` | ❌ open |  |
-| `Array#zip` | `zip()` | ❌ open |  |
 | `Array#all?` | – | 🟰 native | `every()` |
 | `Array#any?` | – | 🟰 native | `some()` |
 | `Array#append` | – | 🟰 native | `push()` |
