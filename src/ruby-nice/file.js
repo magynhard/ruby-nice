@@ -5,7 +5,9 @@ if (typeof require === "function" && typeof module !== "undefined" && module.exp
     var Mime = require("mime");
     var RubyNice = require("./ruby-nice-class.js");
     var Os = require("os");
+    var Typifier = require("typifier");
     require("./array");
+    require("./string");
 }
 //<!-- /MODULE -->//
 
@@ -194,6 +196,94 @@ class File {
     }
 
     /**
+     * Returns the extension (the portion of file name in path starting from the last period).
+     *
+     * Leading dots in the basename are ignored, so dotfiles without another dot (e.g. `".profile"`)
+     * return `""`.
+     *
+     * @example
+     *  File.getExtname('test.rb')
+     *  // => '.rb'
+     *
+     *  File.getExtname('a/b/d/test.rb')
+     *  // => '.rb'
+     *
+     *  File.getExtname('.profile')
+     *  // => ''
+     *
+     *  File.getExtname('.profile.sh')
+     *  // => '.sh'
+     *
+     * @param {string} file_name
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/File.html#method-c-extname
+     */
+    static getExtname(file_name) {
+        const self = File;
+        RubyNice.ensureRunningInNodeJs();
+        if (arguments.length === 0) {
+            throw new Error('ArgumentError (wrong number of arguments (given 0, expected 1))');
+        }
+        if (typeof file_name !== 'string') {
+            throw new Error(`TypeError (no implicit conversion of ${Typifier.getType(file_name)} into String)`);
+        }
+        const base_name = self.getBasename(file_name);
+        const trimmed = base_name.replace(/^\.+/, '');
+        const dot_index = trimmed.lastIndexOf('.');
+        if (dot_index === -1) {
+            return '';
+        }
+        return trimmed.slice(dot_index);
+    }
+
+    /**
+     * Returns the modification time for the named file as a Date object.
+     *
+     * @example
+     *  File.getMtime('myFile.txt');
+     *  // => Date
+     *
+     * @param {string} file_name
+     * @returns {Date}
+     * @see https://docs.ruby-lang.org/en/4.0/File.html#method-c-mtime
+     */
+    static getMtime(file_name) {
+        const self = File;
+        RubyNice.ensureRunningInNodeJs();
+        if (arguments.length === 0) {
+            throw new Error('ArgumentError (wrong number of arguments (given 0, expected 1))');
+        }
+        if (typeof file_name !== 'string') {
+            throw new Error(`TypeError (no implicit conversion of ${Typifier.getType(file_name)} into String)`);
+        }
+        return Fs.statSync(self.normalizePath(file_name)).mtime;
+    }
+
+    /**
+     * Returns the change time for the named file (the time at which directory entry
+     * information about the file was changed, not the file itself) as a Date object.
+     *
+     * @example
+     *  File.getCtime('myFile.txt');
+     *  // => Date
+     *
+     * @param {string} file_name
+     * @returns {Date}
+     * @see https://docs.ruby-lang.org/en/4.0/File.html#method-c-ctime
+     */
+    static getCtime(file_name) {
+        const self = File;
+        RubyNice.ensureRunningInNodeJs();
+        if (arguments.length === 0) {
+            throw new Error('ArgumentError (wrong number of arguments (given 0, expected 1))');
+        }
+        if (typeof file_name !== 'string') {
+            throw new Error(`TypeError (no implicit conversion of ${Typifier.getType(file_name)} into String)`);
+        }
+        return Fs.statSync(self.normalizePath(file_name)).ctime;
+    }
+
+    /**
      * Get the size of the given file in bytes
      *
      * @example
@@ -324,6 +414,111 @@ class File {
     }
 
     /**
+     * Returns `true` if `file_name` is an absolute pathname, `false` otherwise.
+     *
+     * **Difference to Ruby:** Evaluates both POSIX (`/`) and Windows (`C:/`, `C:\`)
+     * absolute paths OS-independently, whereas Ruby on Linux treats Windows drive paths
+     * as relative.
+     *
+     * @example
+     *  File.isAbsolutePath('/a/b')
+     *  // => true
+     *
+     *  File.isAbsolutePath('C:/a/b')
+     *  // => true
+     *
+     *  File.isAbsolutePath('a/b')
+     *  // => false
+     *
+     *  File.isAbsolutePath('~/a')
+     *  // => false
+     *
+     * @param {string} file_name
+     * @returns {boolean}
+     * @see https://docs.ruby-lang.org/en/4.0/File.html#method-c-absolute_path-3F
+     */
+    static isAbsolutePath(file_name) {
+        RubyNice.ensureRunningInNodeJs();
+        if (arguments.length === 0) {
+            throw new Error('ArgumentError (wrong number of arguments (given 0, expected 1))');
+        }
+        if (typeof file_name !== 'string') {
+            throw new Error(`TypeError (no implicit conversion of ${Typifier.getType(file_name)} into String)`);
+        }
+        const normalized = file_name.replace(/\\/g, '/');
+        return Path.posix.isAbsolute(normalized) || /^[A-Za-z]:\//.test(normalized);
+    }
+
+    /**
+     * Returns the real (absolute) pathname of `file_name` in the actual filesystem,
+     * resolving all symbolic links and relative path segments.
+     *
+     * If `dir_string` is given, it is used as a base directory for resolving `file_name`.
+     *
+     * @example
+     *  File.getRealpath('link.txt', '/tmp/dir')
+     *  // => '/tmp/dir/target.txt'
+     *
+     * @param {string} file_name
+     * @param {string} [dir_string]
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/File.html#method-c-realpath
+     */
+    static getRealpath(file_name, dir_string) {
+        const self = File;
+        RubyNice.ensureRunningInNodeJs();
+        if (arguments.length === 0) {
+            throw new Error('ArgumentError (wrong number of arguments (given 0, expected 1..2))');
+        }
+        if (typeof file_name !== 'string') {
+            throw new Error(`TypeError (no implicit conversion of ${Typifier.getType(file_name)} into String)`);
+        }
+        if (typeof dir_string !== 'undefined' && dir_string !== null && typeof dir_string !== 'string') {
+            throw new Error(`TypeError (no implicit conversion of ${Typifier.getType(dir_string)} into String)`);
+        }
+        if (file_name === '' && !dir_string) {
+            const err = new Error("ENOENT: no such file or directory, realpath ''");
+            err.code = 'ENOENT';
+            throw err;
+        }
+        const target = dir_string ? self.expandPath(file_name, dir_string) : file_name;
+        return self.normalizePath(Fs.realpathSync(target));
+    }
+
+    /**
+     * Splits the given string into a directory and a file component and returns them in a
+     * two-element array.
+     *
+     * **Difference to Ruby:** Paths are normalized OS-independently to forward slashes, and
+     * Windows drive-letter paths (e.g. `C:/a` → `['C:/', 'a']`) are handled like Ruby on Windows.
+     *
+     * @example
+     *  File.split('/home/gumby/.profile')
+     *  // => ['/home/gumby', '.profile']
+     *
+     *  File.split('/home/gumby/')
+     *  // => ['/home', 'gumby']
+     *
+     *  File.split('file.txt')
+     *  // => ['.', 'file.txt']
+     *
+     * @param {string} file_name
+     * @returns {Array<string>} `[dirname, basename]`
+     * @see https://docs.ruby-lang.org/en/4.0/File.html#method-c-split
+     */
+    static split(file_name) {
+        const self = File;
+        RubyNice.ensureRunningInNodeJs();
+        if (arguments.length === 0) {
+            throw new Error('ArgumentError (wrong number of arguments (given 0, expected 1))');
+        }
+        if (typeof file_name !== 'string') {
+            throw new Error(`TypeError (no implicit conversion of ${Typifier.getType(file_name)} into String)`);
+        }
+        return [self.getDirname(file_name), self.getBasename(file_name)];
+    }
+
+    /**
      * Join all given path segments together.
      *
      * @example
@@ -391,6 +586,75 @@ class File {
             if (opt.length) content = content.slice(0, opt.length);
         }
         return content;
+    }
+
+    /**
+     * Reads the entire file specified by `file_name` as individual lines, and returns
+     * those lines in an array.
+     *
+     * Supports an optional line separator (`sep`, default `"\n"`, `""` for paragraph mode,
+     * `null` for the whole file as one element) and options (`chomp`, `encoding`).
+     *
+     * @example
+     *  File.readLines('myFile.txt');
+     *  // => ['line1\n', 'line2\n']
+     *
+     *  File.readLines('myFile.txt', { chomp: true });
+     *  // => ['line1', 'line2']
+     *
+     *  File.readLines('myFile.txt', '', { chomp: true });
+     *  // => ['para1', 'para2\n']
+     *
+     * @param {string} file_name path to file
+     * @param {string|null|Object} [sep_or_opt='\n']
+     * @param {Object} [opt]
+     * @param {boolean} [opt.chomp=false]
+     * @param {string} [opt.encoding='utf8']
+     * @returns {Array<string>}
+     * @see https://docs.ruby-lang.org/en/4.0/IO.html#method-c-readlines
+     */
+    static readLines(file_name, sep_or_opt, opt) {
+        RubyNice.ensureRunningInNodeJs();
+        if (arguments.length === 0) {
+            throw new Error('ArgumentError (wrong number of arguments (given 0, expected 1..3))');
+        }
+        if (typeof file_name !== 'string') {
+            throw new Error(`TypeError (no implicit conversion of ${Typifier.getType(file_name)} into String)`);
+        }
+        let sep = '\n';
+        let resolved_opt = {};
+        if (arguments.length === 2) {
+            if (Typifier.isObject(sep_or_opt)) {
+                resolved_opt = sep_or_opt;
+            } else if (typeof sep_or_opt !== 'undefined') {
+                sep = sep_or_opt;
+            }
+        } else if (arguments.length >= 3) {
+            if (typeof sep_or_opt !== 'undefined') {
+                sep = sep_or_opt;
+            }
+            if (typeof opt !== 'undefined' && opt !== null) {
+                if (!Typifier.isObject(opt)) {
+                    throw new Error(`TypeError (no implicit conversion of ${Typifier.getType(opt)} into Hash)`);
+                }
+                resolved_opt = opt;
+            }
+        }
+        if (sep !== null && typeof sep !== 'string') {
+            throw new Error(`TypeError (no implicit conversion of ${Typifier.getType(sep)} into String)`);
+        }
+        let encoding = 'utf8';
+        if (typeof resolved_opt.encoding !== 'undefined' && resolved_opt.encoding !== null) {
+            if (typeof resolved_opt.encoding !== 'string') {
+                throw new Error(`TypeError (no implicit conversion of ${Typifier.getType(resolved_opt.encoding)} into String)`);
+            }
+            encoding = resolved_opt.encoding;
+            if (!Buffer.isEncoding(encoding)) {
+                throw new Error(`ArgumentError (unknown encoding name - ${encoding})`);
+            }
+        }
+        const content = Fs.readFileSync(file_name, encoding);
+        return content.lines(sep, resolved_opt);
     }
 
     /**
