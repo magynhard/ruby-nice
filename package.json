@@ -16,6 +16,7 @@
   "scripts": {
     "test": "yarn test:unit && yarn test:imports",
     "test:unit": "vitest run",
+    "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
     "test:imports": "cd spec/imports && node --test ruby-nice-spec.cjs ruby-nice-spec.mjs ruby-nice-spec2.mjs",
     "lint": "eslint .",
@@ -37,6 +38,7 @@
     "url": "git+https://github.com/magynhard/ruby-nice.git"
   },
   "devDependencies": {
+    "@vitest/coverage-v8": "^5.1.2",
     "chalk": "^4.1.0",
     "eslint": "9",
     "globals": "^17.15.1",

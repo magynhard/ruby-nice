@@ -3,6 +3,7 @@ import globals from 'globals';
 export default [
     {
         ignores: [
+            'coverage/**',
             'dist/**',
             'doc/**',
             'node_modules/**',

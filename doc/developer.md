@@ -27,6 +27,7 @@ yarn setup
 |---|---|
 | `yarn test` | Runs unit tests (`vitest run`) and isolated CJS/ESM import tests (`node --test`). |
 | `yarn test:unit` | Runs Vitest unit tests once. |
+| `yarn test:coverage` | Runs Vitest unit tests with v8 coverage report and minimum thresholds. |
 | `yarn test:watch` | Runs Vitest in watch mode. |
 | `yarn test:imports` | Runs isolated CJS/ESM import tests in `spec/imports/` (Linux only). |
 | `yarn lint` | Runs ESLint across the repository. |

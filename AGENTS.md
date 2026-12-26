@@ -159,7 +159,8 @@ Setup: use Node ≥ 22 (see `.nvmrc`), then run `yarn setup` (installs root deps
 | Command | What it does |
 |---|---|
 | `yarn test` | Unit specs (`vitest run`) and the three import specs (`spec/imports/*` via `node --test`). |
-| `yarn test:unit` | Unit specs only (122 passing at the time of writing). |
+| `yarn test:unit` | Unit specs only (160 passing at the time of writing). |
+| `yarn test:coverage` | Unit specs with v8 coverage report and minimum thresholds. |
 | `yarn test:watch` | Vitest watch mode. |
 | `yarn test:imports` | Isolated CJS/ESM import tests via `node --test` (Linux only). |
 | `yarn lint` | ESLint check across the repository. |
@@ -177,7 +178,18 @@ Testing rules:
 - The import specs only work on real Linux (not Windows or WSL) because of the `file:` dependency.
 - Behaviour must hold on Linux, macOS and Windows paths. Do not use platform-specific assumptions in `File`/`Dir`.
 
-Release flow: update code, docs and tests → `yarn lint && yarn test` → `yarn doc` → `yarn build` → commit `dist/`,
+### Test coverage policy
+- Every public method has specs covering: the normal case, edge cases (empty, `null`/`undefined`, negative numbers,
+  Unicode, Windows/drive-letter paths where relevant), error cases (what is thrown, with the Ruby-style message), and
+  loop-break behaviour for iterators.
+- **Ruby parity is the test oracle**: expected values come from actually running the Ruby expression in the reference
+  Ruby version (`docker run --rm ruby:<x.y> ruby -e '...'`). The spec title quotes the Ruby expression. Deviations are
+  tested explicitly and documented as `**Difference to Ruby:**`.
+- Every bug fix starts with a failing regression spec.
+- `yarn test:coverage` must stay at or above the configured thresholds in `vitest.config.mjs`. Raise the thresholds when
+  coverage grows; never lower them.
+
+Release flow: update code, docs and tests → `yarn lint && yarn test && yarn test:coverage` → `yarn doc` → `yarn build` → commit `dist/`,
 `doc/`, `package.json`, `src/ruby-nice/ruby-nice-class.js` → tag/release → `yarn publish_package`.
 
 ## 6. Known inconsistencies and cleanup backlog
@@ -223,9 +235,9 @@ where they differ. Verified examples:
 - Ruby `"hELLO".capitalize` → `"Hello"` (lowercases the rest of the string).
 
 ### Definition of done for a ported method
-- Ruby-derived specs covering normal and edge cases.
+- Ruby-derived specs meeting the §5 **Test coverage policy** (normal, edge, error, and loop-break cases as applicable).
 - JSDoc with `@example`, `@see` link to `docs.ruby-lang.org`, and any `**Difference to Ruby:**` notes.
-- Lint and tests green; generated docs regenerated.
+- Lint, tests, and `yarn test:coverage` green; generated docs regenerated.
 
 ## 8. Checklists
 
@@ -234,18 +246,18 @@ where they differ. Verified examples:
 2. Implement in `src/ruby-nice/string.js` with `Object.defineProperty(String.prototype, ..., enumerable: false)`.
 3. Add the matching stub with JSDoc to the `DOC` block at the top of the file. Add full JSDoc (with `@example`) to the
    implementation.
-4. Add specs to `spec/string-spec.js`, including the "function is defined" check, edge cases (empty, `null`) and the
-   Ruby-equivalent behaviour.
-5. `yarn lint`, `yarn test:unit`, `yarn doc`, review the diff of `doc/string.jsdoc.md`.
+4. Add specs to `spec/string-spec.js` following the §5 **Test coverage policy** (including the "function is defined" check,
+   edge cases, error cases, and Ruby-verified expected values).
+5. `yarn lint`, `yarn test:unit`, `yarn test:coverage`, `yarn doc`, review the diff of `doc/string.jsdoc.md`.
 
 ### Add a ported class (e.g. `Time`, `IO`)
 1. Create `src/ruby-nice/<kebab-name>.js` using the skeleton in §3.2. It requires `./ruby-nice-class`, and guards Node APIs with `ensureRunningInNodeJs()`.
 2. Static methods only. Follow §3.4.
 3. Register it in `src/ruby-nice/ruby-nice.js` and `src/esm/ruby-nice.js` (both default-import and named export).
-4. Add `spec/<name>-spec.js` and extend the `spec/imports/*` import tests.
+4. Add `spec/<name>-spec.js` following the §5 **Test coverage policy** and extend the `spec/imports/*` import tests.
 5. `yarn doc`, then add it to the README feature list.
 
 ### Before opening a PR
-- `yarn lint` and `yarn test` are green. New behaviour is covered.
+- `yarn lint`, `yarn test`, and `yarn test:coverage` are green. New behaviour and bug fixes are covered per §5.
 - JSDoc and `DOC` stubs are in sync. `doc/` is regenerated but `dist/` is **not** rebuilt (that is part of the release).
 - No new runtime dependency, no Node-only code outside a `MODULE` block, no top-level `const`/`let` that would clash in the concatenated browser bundle.
