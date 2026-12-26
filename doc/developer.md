@@ -4,8 +4,7 @@ This documentation is not for using but for developing this library.
 
 ## Setup
 
-Development tooling (Vitest, ESLint, Terser) requires **Node.js ≥ 20** (see `.nvmrc`). The library itself still targets
-Node.js ≥ 16.7.
+Both the library and its development tooling (Vitest, ESLint, Terser) require **Node.js ≥ 22** (see `.nvmrc`).
 
 If you use `nvm`:
 

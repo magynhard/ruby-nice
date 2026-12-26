@@ -128,6 +128,8 @@ File.write("/home/user/document.txt", "some content");
 
 ### NodeJS
 
+Requires Node.js ≥ 22.
+
 You can either use npm or yarn to install ruby-nice.
 
 #### yarn

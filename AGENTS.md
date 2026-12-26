@@ -12,7 +12,7 @@ ruby-nice brings Ruby's convenience to JavaScript. It has two kinds of features:
 2. **Ported Ruby classes**: static-only classes that mirror Ruby core/stdlib classes (`File`, `Dir`, `FileUtils`,
    `ENV` → `Env`, `System`). Example: `File.read(path)`, `FileUtils.mkdirP(path)`.
 
-Targets: **Node.js ≥ 16.7** (CJS and ESM) and the **browser** (a single concatenated `dist/` script).
+Targets: **Node.js ≥ 22** (CJS and ESM) and the **browser** (a single concatenated `dist/` script).
 Browser builds only contain the core patches. The ported classes need Node and are not in `dist/`.
 
 Guiding idea: *a Ruby developer should be able to guess the API.* Behaviour should match Ruby wherever JavaScript allows.
@@ -31,7 +31,7 @@ Guiding idea: *a Ruby developer should be able to guess the API.* Behaviour shou
 | `eslint.config.mjs` | ESLint 9 flat config (`no-undef`, `no-unused-vars`). |
 | `.editorconfig` | Formatting defaults (UTF-8, LF, 4 spaces; 2 spaces for JSON/YAML). |
 | `.nvmrc` | Recommended Node.js version for development (`22`). |
-| `.github/workflows/test.yml` | CI workflow running lint and tests on Linux (Node 20, 22, 24). |
+| `.github/workflows/test.yml` | CI workflow running lint and tests on Linux (Node 22, 24). |
 | `scripts/build.js` | Concatenates and minifies browser bundles with Terser (ES2020) into `dist/`. |
 | `scripts/doc.js` | Generates `doc/*.jsdoc.md` from JSDoc. |
 | `doc/*.jsdoc.md` | **Generated**. Do not edit by hand. `doc/developer.md` is hand-written. |
@@ -154,7 +154,7 @@ ad-hoc `typeof`/`instanceof`, except for trivial cases.
 
 ## 5. Testing, build, release
 
-Setup: use Node ≥ 20 for development (see `.nvmrc`, library runtime target remains Node ≥ 16.7), then run `yarn setup` (installs root deps with `yarn` and runs `npm install` inside `spec/imports`). See `doc/developer.md`.
+Setup: use Node ≥ 22 (see `.nvmrc`), then run `yarn setup` (installs root deps with `yarn` and runs `npm install` inside `spec/imports`). See `doc/developer.md`.
 
 | Command | What it does |
 |---|---|
@@ -184,9 +184,8 @@ Release flow: update code, docs and tests → `yarn lint && yarn test` → `yarn
 
 These open items are known and tracked for future cleanup. They are not intentional design; prefer fixing them over copying them.
 
-1. **`mapObject`/`filterObject` use `structuredClone`** (Node ≥ 17, deep copies values, fails on functions). Ruby's
-   `map`/`select` pass the real values. `package.json#engines` still claims Node ≥ 16.7. Decide: raise `engines` or
-   switch to shallow semantics (breaking).
+1. **`mapObject`/`filterObject` use `structuredClone`**: deep copies values and fails on functions, whereas Ruby's
+   `map`/`select` pass the real values. Decide whether to keep deep-cloning or switch to shallow semantics (breaking).
 2. **Legacy `console.warn` in core patches**: existing patches warn and continue on invalid receiver/callback types.
    Kept for compatibility until 1.0; new code must follow the §3.3 error policy.
 3. **Test isolation**: specs call `process.chdir()` and rely on shared `tmp/` (hence `pool: 'forks'` and
