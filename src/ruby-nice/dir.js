@@ -170,6 +170,125 @@ class Dir {
         RubyNice.ensureRunningInNodeJs();
         return File.getHomePath();
     }
+
+    /**
+     * Makes a new directory named by `dir_name`, with permissions specified by the optional
+     * parameter `permissions` (default `0o777`). Non-recursive; throws `ENOENT` if parent
+     * directories do not exist and `EEXIST` if `dir_name` already exists.
+     *
+     * @example
+     *
+     * Dir.mkdir('/path/to/new_dir');
+     * // => 0
+     *
+     * Dir.mkdir('/path/to/new_dir', 0o755);
+     * // => 0
+     *
+     * @param {string} dir_name
+     * @param {number} [permissions=0o777]
+     * @returns {number} 0 on success
+     * @see https://docs.ruby-lang.org/en/4.0/Dir.html#method-c-mkdir
+     */
+    static mkdir(dir_name, permissions = 0o777) {
+        RubyNice.ensureRunningInNodeJs();
+        Fs.mkdirSync(dir_name, permissions);
+        return 0;
+    }
+
+    /**
+     * Returns an array containing all of the filenames except for `.` and `..` in the given directory.
+     * Includes hidden dotfiles.
+     *
+     * @example
+     *
+     * Dir.getChildren('/path/to/dir');
+     * // => ['.hidden', 'file.txt', 'subdir']
+     *
+     * @param {string} dir_name
+     * @returns {Array<string>}
+     * @see https://docs.ruby-lang.org/en/4.0/Dir.html#method-c-children
+     */
+    static getChildren(dir_name) {
+        RubyNice.ensureRunningInNodeJs();
+        return Fs.readdirSync(dir_name);
+    }
+
+    /**
+     * Returns an array containing all of the filenames in the given directory, including `.` and `..`.
+     *
+     * @example
+     *
+     * Dir.getEntries('/path/to/dir');
+     * // => ['.', '..', '.hidden', 'file.txt', 'subdir']
+     *
+     * @param {string} dir_name
+     * @returns {Array<string>}
+     * @see https://docs.ruby-lang.org/en/4.0/Dir.html#method-c-entries
+     */
+    static getEntries(dir_name) {
+        RubyNice.ensureRunningInNodeJs();
+        return ['.', '..', ...Fs.readdirSync(dir_name)];
+    }
+
+    /**
+     * Returns `true` if the named file is an empty directory, `false` if it is a non-empty directory.
+     *
+     * **Difference to Ruby:** Throws `ENOTDIR` when `dir_name` is a regular file instead of returning `false`.
+     *
+     * @example
+     *
+     * Dir.isEmpty('/path/to/empty_dir'); // => true
+     * Dir.isEmpty('/path/to/non_empty_dir'); // => false
+     *
+     * @param {string} dir_name
+     * @returns {boolean}
+     * @see https://docs.ruby-lang.org/en/4.0/Dir.html#method-c-empty-3F
+     */
+    static isEmpty(dir_name) {
+        RubyNice.ensureRunningInNodeJs();
+        return Fs.readdirSync(dir_name).length === 0;
+    }
+
+    /**
+     * Calls the given callback once for each entry in the named directory (except `.` and `..`),
+     * passing the filename of each entry as a parameter.
+     *
+     * Iteration stops early if the callback returns `false`.
+     *
+     * **Difference to Ruby:** Requires a callback function (does not return an enumerator when omitted).
+     *
+     * @example
+     *
+     * Dir.eachChild('/path/to/dir', (child) => {
+     *     if (child === 'stop.txt') return false;
+     *     console.log(child);
+     * });
+     * // => null
+     *
+     * @param {string} dir_name
+     * @param {Function} loop_function
+     * @returns {null}
+     * @see https://docs.ruby-lang.org/en/4.0/Dir.html#method-c-each_child
+     */
+    static eachChild(dir_name, loop_function) {
+        RubyNice.ensureRunningInNodeJs();
+        if (arguments.length === 0) {
+            throw new Error('ArgumentError (wrong number of arguments (given 0, expected 2))');
+        }
+        if (typeof loop_function === 'undefined') {
+            throw new Error('ArgumentError (wrong number of arguments (given 1, expected 2))');
+        }
+        if (typeof loop_function !== 'function') {
+            throw new Error(`TypeError (expected a function, got ${typeof loop_function})`);
+        }
+        const children = Fs.readdirSync(dir_name);
+        for (const child of children) {
+            if (loop_function(child) === false) {
+                break;
+            }
+        }
+        return null;
+    }
 }
 
 //<!-- MODULE -->//

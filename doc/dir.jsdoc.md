@@ -14,6 +14,11 @@ For Node.js only, does not work inside a browser.
     * [.delete(file_name, [opts])](#Dir.delete) &rarr; <code>number</code>
     * [.isExisting(file_name)](#Dir.isExisting) &rarr; <code>boolean</code>
     * [.getHome()](#Dir.getHome) &rarr; <code>string</code>
+    * [.mkdir(dir_name, [permissions])](#Dir.mkdir) &rarr; <code>number</code>
+    * [.getChildren(dir_name)](#Dir.getChildren) &rarr; <code>Array.&lt;string&gt;</code>
+    * [.getEntries(dir_name)](#Dir.getEntries) &rarr; <code>Array.&lt;string&gt;</code>
+    * [.isEmpty(dir_name)](#Dir.isEmpty) &rarr; <code>boolean</code>
+    * [.eachChild(dir_name, loop_function)](#Dir.eachChild) &rarr; <code>null</code>
 
 <a name="Dir.glob"></a>
 
@@ -125,4 +130,104 @@ Returns the home directory of the current user.
 **Example**
 ```js
 Dir.getHome(); // => /home/username
+```
+<a name="Dir.mkdir"></a>
+
+### Dir.mkdir(dir_name, [permissions]) &rarr; <code>number</code>
+Makes a new directory named by `dir_name`, with permissions specified by the optional
+parameter `permissions` (default `0o777`). Non-recursive; throws `ENOENT` if parent
+directories do not exist and `EEXIST` if `dir_name` already exists.
+
+**Returns**: <code>number</code> - 0 on success  
+**See**: https://docs.ruby-lang.org/en/4.0/Dir.html#method-c-mkdir  
+
+| Param | Type | Default |
+| --- | --- | --- |
+| dir_name | <code>string</code> |  | 
+| [permissions] | <code>number</code> | <code>0o777</code> | 
+
+
+**Example**
+```js
+Dir.mkdir('/path/to/new_dir');
+// => 0
+
+Dir.mkdir('/path/to/new_dir', 0o755);
+// => 0
+```
+<a name="Dir.getChildren"></a>
+
+### Dir.getChildren(dir_name) &rarr; <code>Array.&lt;string&gt;</code>
+Returns an array containing all of the filenames except for `.` and `..` in the given directory.
+Includes hidden dotfiles.
+**See**: https://docs.ruby-lang.org/en/4.0/Dir.html#method-c-children  
+
+| Param | Type |
+| --- | --- |
+| dir_name | <code>string</code> | 
+
+
+**Example**
+```js
+Dir.getChildren('/path/to/dir');
+// => ['.hidden', 'file.txt', 'subdir']
+```
+<a name="Dir.getEntries"></a>
+
+### Dir.getEntries(dir_name) &rarr; <code>Array.&lt;string&gt;</code>
+Returns an array containing all of the filenames in the given directory, including `.` and `..`.
+**See**: https://docs.ruby-lang.org/en/4.0/Dir.html#method-c-entries  
+
+| Param | Type |
+| --- | --- |
+| dir_name | <code>string</code> | 
+
+
+**Example**
+```js
+Dir.getEntries('/path/to/dir');
+// => ['.', '..', '.hidden', 'file.txt', 'subdir']
+```
+<a name="Dir.isEmpty"></a>
+
+### Dir.isEmpty(dir_name) &rarr; <code>boolean</code>
+Returns `true` if the named file is an empty directory, `false` if it is a non-empty directory.
+
+**Difference to Ruby:** Throws `ENOTDIR` when `dir_name` is a regular file instead of returning `false`.
+**See**: https://docs.ruby-lang.org/en/4.0/Dir.html#method-c-empty-3F  
+
+| Param | Type |
+| --- | --- |
+| dir_name | <code>string</code> | 
+
+
+**Example**
+```js
+Dir.isEmpty('/path/to/empty_dir'); // => true
+Dir.isEmpty('/path/to/non_empty_dir'); // => false
+```
+<a name="Dir.eachChild"></a>
+
+### Dir.eachChild(dir_name, loop_function) &rarr; <code>null</code>
+Calls the given callback once for each entry in the named directory (except `.` and `..`),
+passing the filename of each entry as a parameter.
+
+Iteration stops early if the callback returns `false`.
+
+**Difference to Ruby:** Requires a callback function (does not return an enumerator when omitted).
+**See**: https://docs.ruby-lang.org/en/4.0/Dir.html#method-c-each_child  
+
+| Param | Type |
+| --- | --- |
+| dir_name | <code>string</code> | 
+| loop_function | <code>function</code> | 
+
+
+**Example**
+```js
+Dir.eachChild('/path/to/dir', (child) => {
+    if (child === 'stop.txt') return false;
+    console.log(child);
+});
+// => null
 ```
