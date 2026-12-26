@@ -29,7 +29,6 @@ describe('Object', function () {
             for(let i = 0; i < 1_000_000; ++i) {
                 sample["key" + i] = Math.floor(Math.random() * 10001);
             }
-            let collection = [];
             process.stdout.write(`\nBenchmark of eachWithIndex (Object): `);
             const start_benchmark = new Date();
             sample.eachWithIndex((key, value, index) => {

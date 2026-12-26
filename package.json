@@ -18,6 +18,7 @@
     "test:unit": "vitest run",
     "test:watch": "vitest",
     "test:imports": "cd spec/imports && node --test ruby-nice-spec.cjs ruby-nice-spec.mjs ruby-nice-spec2.mjs",
+    "lint": "eslint .",
     "build": "node scripts/build.js",
     "doc": "node scripts/doc.js",
     "setup": "yarn && cd spec/imports && npm install",
@@ -37,6 +38,8 @@
   },
   "devDependencies": {
     "chalk": "^4.1.0",
+    "eslint": "9",
+    "globals": "^17.15.1",
     "jsdoc": "^3.6.6",
     "jsdoc-to-markdown": "^6.0.1",
     "lucky-case": "^1.1.3",

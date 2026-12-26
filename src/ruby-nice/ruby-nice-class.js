@@ -51,6 +51,8 @@ class RubyNiceClass {
  */
 RubyNiceClass._version = "0.4.0";
 
+// Expose RubyNice as a global in concatenated browser builds
+/* eslint-disable-next-line no-unused-vars */
 var RubyNice = RubyNiceClass;
 
 //<!-- MODULE -->//

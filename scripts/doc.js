@@ -2,10 +2,9 @@
  * documentation generation script
  */
 const fs = require("fs");
-const {exec} = require("child_process");
 const {execSync} = require("child_process");
 
-const LuckyCase = require("lucky-case/string");
+require("lucky-case/string");
 const Glob = require("glob");
 
 const Os = require("os");
