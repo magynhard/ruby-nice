@@ -59,27 +59,33 @@ if (typeof module !== 'undefined' && module.exports) {
 ```
 
 Rules:
+- Every source file requires everything it uses, including core patches (e.g. `file.js` uses `.getLast()` and
+  therefore requires `./array`). Each spec file runs in a fresh process (vitest isolate), which enforces this.
 - Everything between `MODULE` markers is **stripped by `scripts/build.js`** for the browser build. Anything that must
   exist in the browser must not sit inside these markers.
 - Imports inside `MODULE` blocks use `var` so the names are visible in the file's scope in the concatenated browser
   build (where the library `Typifier` is a global).
 - Never use ES `import`/`export` in `src/ruby-nice/`. ESM support lives only in `src/esm/`.
-- The ported classes are **Node-only**. Every method that touches Node APIs (`fs`, `child_process`, `os`) calls
-  `RubyNice.ensureRunningInNodeJs()` first. Pure path or string helpers do not need to.
+- The ported classes are **Node-only**. Every public static method of a ported class calls
+  `RubyNice.ensureRunningInNodeJs()` first (uniform and easy to review).
 
 ### 3.3 Two kinds of extension: patches vs. ported classes
 
 **Core patches** (`array.js`, `object.js`, `string.js`, `number.js`)
 - Add methods to the prototype, never to constructors.
-- Use `Object.defineProperty(Proto, 'name', { value: function name(...) {...}, enumerable: false })` so the
-  addition does not leak into `for...in`. *(The `Object.assign(Proto, {...})` form is legacy, see §6.)*
+- Use `Object.defineProperty(Proto, 'name', { value: function name(...) {...}, writable: true, configurable: true, enumerable: false })`
+  so the addition does not leak into `for...in`, loading two copies of the library does not throw
+  "Cannot redefine property", and user code can still assign to it. *(The `Object.assign(Proto, {...})` form is legacy, see §6.)*
 - Never override an existing native method with different semantics. When Ruby and JS names collide (`each`,
   `forEach`, `map`, `flat`), pick a new name instead of shadowing (`eachWithIndex`, `mapObject`, `flatten`).
 - Object-level patches are shared via `Object.prototype` and handle `Array` and `Object` internally through
   `Typifier`. `array.js` therefore requires `object.js`. Add a method on `Object` first, and only specialise on
   `Array` if the semantics differ.
-- Misuse by wrong receiver type or callback: `console.warn(...)` and return (the "loop" and "getter" patches).
-  Wrong arguments in a Ruby-ported signature: `throw new Error('ArgumentError (...)')`, mirroring Ruby's message.
+- **Error policy**: programmer errors in ported signatures throw `new Error('ArgumentError (<ruby message>)')` or
+  `new Error('TypeError (...)')`. OS errors from Node (carrying `code` such as `ENOENT`, analogous to
+  `Errno::ENOENT`) propagate unwrapped. Return `null` only where Ruby returns `nil`. Never throw strings and never
+  return `undefined` silently. Existing `console.warn` calls in patches are legacy kept for compatibility until
+  1.0; new code must not add `console.warn`.
 
 **Ported classes** (`file.js`, `dir.js`, `file-utils.js`, `env.js`, `system.js`)
 - A class with only `static` methods. No instances, no state.
@@ -97,6 +103,13 @@ Public API names are `camelCase`. The mapping is documented in the README and is
 | verbs / `to_x` | plain camelCase | `expandPath()`, `toUpCase()` |
 | loops (`each`, `times`) | keep Ruby name unless it collides with JS | `eachWithIndex()`, `timesWithIndex()` |
 | `foo!` | not mapped yet. Discuss before introducing | n/a |
+
+Additional naming rules:
+- Split names **only at Ruby underscores**, camelCasing each part; single letters count as words:
+  `mkdir_p` → `mkdirP`, `rm_rf` → `rmRf`, `cp_r` → `cpR`.
+- Never invent word boundaries: `basename` → `getBasename` (not `getBaseName`).
+- Renames keep the old name as a `@deprecated` alias for at least one minor release.
+- `Dir.isExisting` is intentional (it mirrors Ruby's `Dir.exist?`, which checks directories), not a duplicate of `File.isExisting`.
 
 Internal conventions:
 - **Parameters and local variables are `snake_case`** (`file_name`, `loop_function`, `dir_string`). Methods and
@@ -180,26 +193,53 @@ These were found in the initial analysis. They are not intentional design. Prefe
 4. **Enumerable patches on `Array` and `String`**: `array.js` (`flatten`, `getMax`, `getMin`) and parts of
    `string.js` (`toDownCase`, `toUpCase`) use `Object.assign(Proto, ...)`, which creates enumerable properties.
    `for (k in [1])` then yields `flatten`, `getMax`, `getMin`. Migrate to `Object.defineProperty(..., enumerable: false)`.
-5. **Naming drift**: `FileUtils` mixes Ruby snake_case (`cp_r`) with camelCase (`mkdirP`, `rmRf`, `rmR`). README
-   documents `File.getBaseName()` but the code has `getBasename()`. `Dir.isExisting` duplicates `File.isExisting`.
-   Decide on one rule for Ruby names with underscores and for acronym casing, and keep deprecated aliases for one
-   release if a name changes.
-6. **Inconsistent error strategy**: patches `console.warn` and continue on misuse, ported classes throw, and some
-   methods silently return `undefined` or `null` (e.g. `Dir.glob` documents `Array|null`). Define one policy
-   (proposal: throw for programmer errors, return `null` only where Ruby returns `nil`).
-7. **Unused imports and noise**: `src/esm/ruby-nice.js` imports `cArrayPatch`, `cObjectPatch`, `cStringPatch` and
+5. **Unused imports and noise**: `src/esm/ruby-nice.js` imports `cArrayPatch`, `cObjectPatch`, `cStringPatch` and
    `cNumberPatch` only for their side effects. This is fine but should be `import '...'`. `system.js` imports `execSync` and `File`
    without using them, and `file-utils.js` imports `Mime`/`Path` it does not use. Remove unused imports.
-8. **`src/ruby-nice/package.json`** contains a self-referencing `dependencies: { "ruby-nice": "file:../.." }` (a copy of the
+6. **`src/ruby-nice/package.json`** contains a self-referencing `dependencies: { "ruby-nice": "file:../.." }` (a copy of the
    `spec/imports` file) and no `"type": "commonjs"`. It should either be removed or declare `{"type": "commonjs"}`,
    so that CJS stays CJS inside projects that set `"type": "module"`.
-9. **Tooling gaps**: no linter or formatter, no `.editorconfig`, no CI test workflow, `tmp/` and `.idea/` in the
+7. **Tooling gaps**: no linter or formatter, no `.editorconfig`, no CI test workflow, `tmp/` and `.idea/` in the
    working tree, and `jasmine` needs `--ignore-engines`. Style is currently enforced by convention (4 spaces, single quotes
    mostly, semicolons).
-10. **Test isolation**: specs call `process.chdir()` and rely on shared `tmp/`. Prefer per-test temp dirs
-    (`fs.mkdtempSync`) when touching those specs.
+8. **Test isolation**: specs call `process.chdir()` and rely on shared `tmp/`. Prefer per-test temp dirs
+   (`fs.mkdtempSync`) when touching those specs.
 
-## 7. Checklists
+## 7. Workflow: porting Ruby behaviour
+
+- **Reference Ruby version: 4.1**
+- Always work against the latest *stable* Ruby release docs at `https://docs.ruby-lang.org/en/<x.y>/` (never `master`).
+  Verify the current stable release on `https://www.ruby-lang.org/en/downloads/` and bump the version recorded above
+  deliberately when a new Ruby release ships.
+
+Steps:
+1. Pick the class or method from the Ruby docs and read the full specification including edge cases.
+2. Verify the actual behaviour in Ruby (`ruby -e '...'`, `irb`, or `docker run --rm ruby:<x.y> ruby -e '...'` when the
+   local Ruby lags behind the reference version — currently local Ruby is 3.3.5).
+3. Write specs **first** from the Ruby results (include `null`/empty/negative/Unicode/Windows path cases as relevant).
+   Spec titles may quote the Ruby expression they verify.
+4. Map the name and signature using §3.4: blocks → trailing callback, keyword arguments → trailing options object with
+   `snake_case` keys, `nil` → `null`, `break` → callback returns `false`.
+5. Implement the method following §3.
+6. Add JSDoc with `@example` and `@see <https://docs.ruby-lang.org/en/<x.y>/... link to the method>`. Document any
+   unavoidable deviation directly in the JSDoc as `**Difference to Ruby:** ...`.
+7. Run `yarn lint && yarn test && yarn doc`, and update `README.md` if the change is user-facing.
+
+### Don't blindly forward to JS/Node APIs
+A similar JS or Node function is only a building block, never assumed equivalent. Compare semantics and re-implement
+where they differ. Verified examples:
+- `Math.round(-2.5)` → `-2`, while Ruby `(-2.5).round` → `-3` (Ruby rounds half away from zero).
+- Ruby `File.dirname("file.txt")` → `"."`, whereas our current implementation returns `""`.
+- Ruby `Dir.delete` only removes empty directories (raises `Errno::ENOTEMPTY`), whereas Node `rmSync({ recursive: true })` deletes everything.
+- `String.prototype.toLocaleLowerCase()` depends on the host locale; Ruby `String#downcase` does not.
+- Ruby `"hELLO".capitalize` → `"Hello"` (lowercases the rest of the string).
+
+### Definition of done for a ported method
+- Ruby-derived specs covering normal and edge cases.
+- JSDoc with `@example`, `@see` link to `docs.ruby-lang.org`, and any `**Difference to Ruby:**` notes.
+- Lint and tests green; generated docs regenerated.
+
+## 8. Checklists
 
 ### Add a method to a core patch (e.g. `String`)
 1. Check that Ruby has it, and that the JS name does not collide with a native member. Apply the naming table (§3.4).
