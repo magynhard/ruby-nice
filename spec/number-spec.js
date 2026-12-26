@@ -26,6 +26,12 @@ describe('Number', function () {
             });
             expect(collection).toEqual(['B','B','B','B','B','B','B']);
         });
+        it('throws ArgumentError when callback is missing', function () {
+            expect(() => (3).timesWithIndex()).toThrow(new Error('ArgumentError (wrong number of arguments (given 0, expected 1))'));
+        });
+        it('throws TypeError when callback is not a function', function () {
+            expect(() => (3).timesWithIndex('nope')).toThrow(new Error('TypeError (expected a function, got string)'));
+        });
     });
 });
 

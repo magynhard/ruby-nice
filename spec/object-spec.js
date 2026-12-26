@@ -39,6 +39,18 @@ describe('Object', function () {
             console.log(duration_ms + "ms");
             expect(duration_ms).toBeLessThan(1000, `Test should run in less than 1000ms, but took ${duration_ms}ms`);
         });
+        it('throws NoMethodError on non-plain-object/non-array receivers', function () {
+            class User {}
+            expect(() => new User().eachWithIndex(() => {})).toThrow(new Error("NoMethodError (undefined method 'eachWithIndex' for an instance of User)"));
+            expect(() => new Map().eachWithIndex(() => {})).toThrow(new Error("NoMethodError (undefined method 'eachWithIndex' for an instance of Map)"));
+        });
+        it('throws ArgumentError when callback is missing', function () {
+            expect(() => ({a: 1}).eachWithIndex()).toThrow(new Error('ArgumentError (wrong number of arguments (given 0, expected 1))'));
+        });
+        it('throws TypeError when callback is not a function', function () {
+            expect(() => ({a: 1}).eachWithIndex('x')).toThrow(new Error('TypeError (expected a function, got string)'));
+            expect(() => ({a: 1}).eachWithIndex(123)).toThrow(new Error('TypeError (expected a function, got number)'));
+        });
     });
 });
 
@@ -74,6 +86,18 @@ describe('Object', function () {
             });
             mapped_result[1].b = 2;
             expect(sample.object.b).toEqual(1);
+        });
+        it('throws NoMethodError on non-plain-object receivers', function () {
+            class User {}
+            expect(() => new User().mapObject(() => {})).toThrow(new Error("NoMethodError (undefined method 'mapObject' for an instance of User)"));
+            expect(() => new Map().mapObject(() => {})).toThrow(new Error("NoMethodError (undefined method 'mapObject' for an instance of Map)"));
+            expect(() => [1, 2].mapObject(() => {})).toThrow(new Error("NoMethodError (undefined method 'mapObject' for an instance of Array)"));
+        });
+        it('throws ArgumentError when callback is missing', function () {
+            expect(() => ({a: 1}).mapObject()).toThrow(new Error('ArgumentError (wrong number of arguments (given 0, expected 1))'));
+        });
+        it('throws TypeError when callback is not a function', function () {
+            expect(() => ({a: 1}).mapObject('x')).toThrow(new Error('TypeError (expected a function, got string)'));
         });
     });
 });
@@ -114,6 +138,18 @@ describe('Object', function () {
             filtered_result.object.b = 2;
             expect(sample.object.b).toEqual(1);
         });
+        it('throws NoMethodError on non-plain-object receivers', function () {
+            class User {}
+            expect(() => new User().filterObject(() => {})).toThrow(new Error("NoMethodError (undefined method 'filterObject' for an instance of User)"));
+            expect(() => new Map().filterObject(() => {})).toThrow(new Error("NoMethodError (undefined method 'filterObject' for an instance of Map)"));
+            expect(() => [1, 2].filterObject(() => {})).toThrow(new Error("NoMethodError (undefined method 'filterObject' for an instance of Array)"));
+        });
+        it('throws ArgumentError when callback is missing', function () {
+            expect(() => ({a: 1}).filterObject()).toThrow(new Error('ArgumentError (wrong number of arguments (given 0, expected 1))'));
+        });
+        it('throws TypeError when callback is not a function', function () {
+            expect(() => ({a: 1}).filterObject('x')).toThrow(new Error('TypeError (expected a function, got string)'));
+        });
     });
 });
 
@@ -130,6 +166,11 @@ describe('Object', function () {
         it('returns the first element', function () {
             expect({a: 'one', b: 'two', c: 'three'}.getFirst()).toEqual({a: 'one'});
         });
+        it('throws NoMethodError on non-plain-object/non-array receivers', function () {
+            class User {}
+            expect(() => new User().getFirst()).toThrow(new Error("NoMethodError (undefined method 'getFirst' for an instance of User)"));
+            expect(() => new Map().getFirst()).toThrow(new Error("NoMethodError (undefined method 'getFirst' for an instance of Map)"));
+        });
     });
 });
 
@@ -145,6 +186,11 @@ describe('Object', function () {
         });
         it('returns the last element', function () {
             expect({a: 'one', b: 'two', c: 'three'}.getLast()).toEqual({c: 'three'});
+        });
+        it('throws NoMethodError on non-plain-object/non-array receivers', function () {
+            class User {}
+            expect(() => new User().getLast()).toThrow(new Error("NoMethodError (undefined method 'getLast' for an instance of User)"));
+            expect(() => new Map().getLast()).toThrow(new Error("NoMethodError (undefined method 'getLast' for an instance of Map)"));
         });
     });
 });
@@ -170,6 +216,11 @@ describe('Object', function () {
             expect(samples).toContainEqual({a: 'one'});
             expect(samples).toContainEqual({b: 'two'});
             expect(samples).toContainEqual({c: 'three'});
+        });
+        it('throws NoMethodError on non-plain-object/non-array receivers', function () {
+            class User {}
+            expect(() => new User().getSample()).toThrow(new Error("NoMethodError (undefined method 'getSample' for an instance of User)"));
+            expect(() => new Map().getSample()).toThrow(new Error("NoMethodError (undefined method 'getSample' for an instance of Map)"));
         });
     });
 });

@@ -1,6 +1,5 @@
 //<!-- MODULE -->//
 if (typeof require === 'function' && typeof module !== 'undefined' && module.exports) {
-    var Typifier = require('typifier');
 }
 //<!-- /MODULE -->//
 
@@ -114,15 +113,15 @@ Object.defineProperty(Number.prototype, 'timesWithIndex', {
      * @returns {Number} returns itself
      */
     value: function timesWithIndex(loop_function) {
-        if (typeof loop_function === 'function') {
-            if (Typifier.isNumber(this) || Typifier.isNumberClass(this)) {
-                for (let i = 0; i < this; ++i) {
-                    if (loop_function(i) === false) {
-                        break;
-                    }
-                }
-            } else {
-                console.warn(`${Typifier.getType(this)}.timesWithIndex is not a valid function`);
+        if (typeof loop_function === 'undefined') {
+            throw new Error('ArgumentError (wrong number of arguments (given 0, expected 1))');
+        }
+        if (typeof loop_function !== 'function') {
+            throw new Error(`TypeError (expected a function, got ${typeof loop_function})`);
+        }
+        for (let i = 0; i < this; ++i) {
+            if (loop_function(i) === false) {
+                break;
             }
         }
         return this;
@@ -151,22 +150,18 @@ Object.defineProperty(Number.prototype, 'round', {
      * @see https://docs.ruby-lang.org/en/4.0/Float.html#method-i-round
      */
     value: function round() {
-        if (Typifier.isNumber(this) || Typifier.isNumberClass(this)) {
-            const num = Number(this);
-            if (Number.isNaN(num)) {
-                throw new Error('FloatDomainError (NaN)');
-            }
-            if (num === Infinity) {
-                throw new Error('FloatDomainError (Infinity)');
-            }
-            if (num === -Infinity) {
-                throw new Error('FloatDomainError (-Infinity)');
-            }
-            const result = Math.sign(num) * Math.round(Math.abs(num));
-            return result === 0 ? 0 : result;
-        } else {
-            console.warn(`${Typifier.getType(this)}.round is not a valid function`);
+        const num = Number(this);
+        if (Number.isNaN(num)) {
+            throw new Error('FloatDomainError (NaN)');
         }
+        if (num === Infinity) {
+            throw new Error('FloatDomainError (Infinity)');
+        }
+        if (num === -Infinity) {
+            throw new Error('FloatDomainError (-Infinity)');
+        }
+        const result = Math.sign(num) * Math.round(Math.abs(num));
+        return result === 0 ? 0 : result;
     },
     writable: true,
     configurable: true,
@@ -192,22 +187,18 @@ Object.defineProperty(Number.prototype, 'ceil', {
      * @see https://docs.ruby-lang.org/en/4.0/Float.html#method-i-ceil
      */
     value: function ceil() {
-        if (Typifier.isNumber(this) || Typifier.isNumberClass(this)) {
-            const num = Number(this);
-            if (Number.isNaN(num)) {
-                throw new Error('FloatDomainError (NaN)');
-            }
-            if (num === Infinity) {
-                throw new Error('FloatDomainError (Infinity)');
-            }
-            if (num === -Infinity) {
-                throw new Error('FloatDomainError (-Infinity)');
-            }
-            const result = Math.ceil(num);
-            return result === 0 ? 0 : result;
-        } else {
-            console.warn(`${Typifier.getType(this)}.ceil is not a valid function`);
+        const num = Number(this);
+        if (Number.isNaN(num)) {
+            throw new Error('FloatDomainError (NaN)');
         }
+        if (num === Infinity) {
+            throw new Error('FloatDomainError (Infinity)');
+        }
+        if (num === -Infinity) {
+            throw new Error('FloatDomainError (-Infinity)');
+        }
+        const result = Math.ceil(num);
+        return result === 0 ? 0 : result;
     },
     writable: true,
     configurable: true,
@@ -233,22 +224,18 @@ Object.defineProperty(Number.prototype, 'floor', {
      * @see https://docs.ruby-lang.org/en/4.0/Float.html#method-i-floor
      */
     value: function floor() {
-        if (Typifier.isNumber(this) || Typifier.isNumberClass(this)) {
-            const num = Number(this);
-            if (Number.isNaN(num)) {
-                throw new Error('FloatDomainError (NaN)');
-            }
-            if (num === Infinity) {
-                throw new Error('FloatDomainError (Infinity)');
-            }
-            if (num === -Infinity) {
-                throw new Error('FloatDomainError (-Infinity)');
-            }
-            const result = Math.floor(num);
-            return result === 0 ? 0 : result;
-        } else {
-            console.warn(`${Typifier.getType(this)}.floor is not a valid function`);
+        const num = Number(this);
+        if (Number.isNaN(num)) {
+            throw new Error('FloatDomainError (NaN)');
         }
+        if (num === Infinity) {
+            throw new Error('FloatDomainError (Infinity)');
+        }
+        if (num === -Infinity) {
+            throw new Error('FloatDomainError (-Infinity)');
+        }
+        const result = Math.floor(num);
+        return result === 0 ? 0 : result;
     },
     writable: true,
     configurable: true,

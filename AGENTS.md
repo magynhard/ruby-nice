@@ -98,8 +98,9 @@ Rules:
 - **Error policy**: programmer errors in ported signatures throw `new Error('ArgumentError (<ruby message>)')` or
   `new Error('TypeError (...)')`. OS errors from Node (carrying `code` such as `ENOENT`, analogous to
   `Errno::ENOENT`) propagate unwrapped. Return `null` only where Ruby returns `nil`. Never throw strings and never
-  return `undefined` silently. Existing `console.warn` calls in patches are legacy kept for compatibility until
-  1.0; new code must not add `console.warn`.
+  return `undefined` silently. Wrong receiver types on `Object.prototype` patches throw
+  `new Error('NoMethodError (...)')`; missing or invalid callbacks throw `ArgumentError`/`TypeError`. Never use
+  `console.warn` for errors.
 
 **Ported classes** (`file.js`, `dir.js`, `file-utils.js`, `env.js`, `system.js`)
 - A class with only `static` methods. No instances, no state.
@@ -209,9 +210,7 @@ These open items are known and tracked for future cleanup. They are not intentio
 
 1. **`mapObject`/`filterObject` use `structuredClone`**: deep copies values and fails on functions, whereas Ruby's
    `map`/`select` pass the real values. Decide whether to keep deep-cloning or switch to shallow semantics (breaking).
-2. **Legacy `console.warn` in core patches**: existing patches warn and continue on invalid receiver/callback types.
-   Kept for compatibility until 1.0; new code must follow the §3.3 error policy.
-3. **Cross-OS CI**: `.github/workflows/test.yml` currently runs only on `ubuntu-latest`. Add macOS/Windows jobs (skipping
+2. **Cross-OS CI**: `.github/workflows/test.yml` currently runs only on `ubuntu-latest`. Add macOS/Windows jobs (skipping
    the Linux-only import tests there) to catch path regressions.
 
 ## 7. Workflow: porting Ruby behaviour

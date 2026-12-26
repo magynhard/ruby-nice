@@ -115,27 +115,32 @@ Object.defineProperty(Object.prototype, 'eachWithIndex', {
      * @returns {Object<any>} returns itself
      */
     value: function eachWithIndex(loop_function) {
-        if (typeof loop_function === 'function') {
-            if (Typifier.isArray(this)) {
-                for (let i = 0; i < this.length; ++i) {
-                    const state = {state: false};
-                    if (loop_function(this[i], i, state) === false) {
-                        break;
-                    }
+        if (!Typifier.isArray(this) && !Typifier.isObject(this)) {
+            throw new Error(`NoMethodError (undefined method 'eachWithIndex' for an instance of ${Typifier.getType(this)})`);
+        }
+        if (typeof loop_function === 'undefined') {
+            throw new Error('ArgumentError (wrong number of arguments (given 0, expected 1))');
+        }
+        if (typeof loop_function !== 'function') {
+            throw new Error(`TypeError (expected a function, got ${typeof loop_function})`);
+        }
+        if (Typifier.isArray(this)) {
+            for (let i = 0; i < this.length; ++i) {
+                const state = {state: false};
+                if (loop_function(this[i], i, state) === false) {
+                    break;
                 }
-            } else if (Typifier.isObject(this)) {
-                let index = 0;
-                const keys = Object.keys(this);
-                const length = keys.length;
-                for (let i = 0; i < length; ++i) {
-                    const key = keys[i];
-                    if (loop_function(key, this[key], index) === false) {
-                        break;
-                    }
-                    ++index;
+            }
+        } else {
+            let index = 0;
+            const keys = Object.keys(this);
+            const length = keys.length;
+            for (let i = 0; i < length; ++i) {
+                const key = keys[i];
+                if (loop_function(key, this[key], index) === false) {
+                    break;
                 }
-            } else {
-                console.warn(`${Typifier.getType(this)}.eachWithIndex is not a valid function`);
+                ++index;
             }
         }
         return this;
@@ -160,21 +165,24 @@ Object.defineProperty(Object.prototype, 'mapObject', {
      * @returns {Array<any>} new array of the callback results
      */
     value: function mapObject(loop_function) {
-        if (typeof loop_function === 'function') {
-            if (Typifier.isObject(this)) {
-                let result_array = [];
-                let index = 0;
-                const this_clone = structuredClone(this);
-                for (const [key, value] of Object.entries(this_clone)) {
-                    const result = loop_function(key, value, index);
-                    result_array.push(result);
-                    ++index;
-                }
-                return result_array;
-            } else {
-                console.warn(`${Typifier.getType(this)}.mapObject is not a valid function`);
-            }
+        if (!Typifier.isObject(this)) {
+            throw new Error(`NoMethodError (undefined method 'mapObject' for an instance of ${Typifier.getType(this)})`);
         }
+        if (typeof loop_function === 'undefined') {
+            throw new Error('ArgumentError (wrong number of arguments (given 0, expected 1))');
+        }
+        if (typeof loop_function !== 'function') {
+            throw new Error(`TypeError (expected a function, got ${typeof loop_function})`);
+        }
+        let result_array = [];
+        let index = 0;
+        const this_clone = structuredClone(this);
+        for (const [key, value] of Object.entries(this_clone)) {
+            const result = loop_function(key, value, index);
+            result_array.push(result);
+            ++index;
+        }
+        return result_array;
     },
     writable: true,
     configurable: true,
@@ -196,23 +204,26 @@ Object.defineProperty(Object.prototype, 'filterObject', {
      * @returns {Object} new object with the entries the callback returned truthy for
      */
     value: function filterObject(loop_function) {
-        if (typeof loop_function === 'function') {
-            if (Typifier.isObject(this)) {
-                let result_object = {};
-                let index = 0;
-                const this_clone = structuredClone(this);
-                for (const [key, value] of Object.entries(this_clone)) {
-                    const result = loop_function(key, value, index);
-                    if(result) {
-                        result_object[key] = value;
-                    }
-                    ++index;
-                }
-                return result_object;
-            } else {
-                console.warn(`${Typifier.getType(this)}.filterObject is not a valid function`);
-            }
+        if (!Typifier.isObject(this)) {
+            throw new Error(`NoMethodError (undefined method 'filterObject' for an instance of ${Typifier.getType(this)})`);
         }
+        if (typeof loop_function === 'undefined') {
+            throw new Error('ArgumentError (wrong number of arguments (given 0, expected 1))');
+        }
+        if (typeof loop_function !== 'function') {
+            throw new Error(`TypeError (expected a function, got ${typeof loop_function})`);
+        }
+        let result_object = {};
+        let index = 0;
+        const this_clone = structuredClone(this);
+        for (const [key, value] of Object.entries(this_clone)) {
+            const result = loop_function(key, value, index);
+            if(result) {
+                result_object[key] = value;
+            }
+            ++index;
+        }
+        return result_object;
     },
     writable: true,
     configurable: true,
@@ -246,7 +257,7 @@ Object.defineProperty(Object.prototype, 'getFirst', {
             a[first[0]] = first[1];
             return a;
         } else {
-            console.warn(`${Typifier.getType(this)}.getFirst is not a valid function`);
+            throw new Error(`NoMethodError (undefined method 'getFirst' for an instance of ${Typifier.getType(this)})`);
         }
     },
     writable: true,
@@ -274,7 +285,7 @@ Object.defineProperty(Object.prototype, 'getLast', {
             a[last[0]] = last[1];
             return a;
         } else {
-            console.warn(`${Typifier.getType(this)}.getLast is not a valid function`);
+            throw new Error(`NoMethodError (undefined method 'getLast' for an instance of ${Typifier.getType(this)})`);
         }
     },
     writable: true,
@@ -303,7 +314,7 @@ Object.defineProperty(Object.prototype, 'getSample', {
             a[random_el[0]] = random_el[1];
             return a;
         } else {
-            console.warn(`${Typifier.getType(this)}.getSample is not a valid function`);
+            throw new Error(`NoMethodError (undefined method 'getSample' for an instance of ${Typifier.getType(this)})`);
         }
     },
     writable: true,
