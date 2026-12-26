@@ -1,4 +1,4 @@
-<a name="String"></a>
+<a name="Number"></a>
 
 ## Number
 RubyNice version to add methods directly to the class by monkey patching
@@ -59,57 +59,6 @@ Wrapper for Math.ceil()
 ```js
 (5.1).ceil()
      => 6
-```
-<a name="value"></a>
-
-## value(loop_function) &rarr; [<code>Number</code>](#Number)
-Loops n times
-
-Breaks if returning false
-
-**Returns**: [<code>Number</code>](#Number) - returns itself  
-
-| Param | Type |
-| --- | --- |
-| loop_function | [<code>eachIndexLoopCallback</code>](#eachIndexLoopCallback) | 
-
-
-**Example**
-```js
-(5).timesWithIndex((index) => {
-         if(condition) return false;
-         console.log(index);
-     })
-```
-<a name="value"></a>
-
-## value() &rarr; [<code>Number</code>](#Number)
-Wrapper for Math.round()
-
-**Example**
-```js
-(5.6).round()
-     => 6
-```
-<a name="value"></a>
-
-## value() &rarr; [<code>Number</code>](#Number)
-Wrapper for Math.ceil()
-
-**Example**
-```js
-(5.1).ceil()
-     => 6
-```
-<a name="value"></a>
-
-## value() &rarr; [<code>Number</code>](#Number)
-Wrapper for Math.floor()
-
-**Example**
-```js
-(5.7).floor()
-     => 5
 ```
 <a name="eachIndexLoopCallback"></a>
 

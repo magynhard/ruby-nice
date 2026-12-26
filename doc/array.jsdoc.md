@@ -1,4 +1,4 @@
-<a name="String"></a>
+<a name="Array"></a>
 
 ## Array
 RubyNice version to add methods directly to the class by monkey patching
@@ -92,39 +92,6 @@ Returns a random element of the array
 **Example**
 ```js
 ['one','two','three'].getSample() // => 'two'
-```
-<a name="value"></a>
-
-## value() &rarr; [<code>Array</code>](#Array)
-Returns a new array that is a one dimensional flattening of itself.
-
-Different to Javascript flat(), which only flattens one dimension.
-
-**Example**
-```js
-[[1, 2], [3, [4, 5]]].flatten() // => [1, 2, 3, 4, 5]
-```
-<a name="value"></a>
-
-## value() &rarr; <code>number</code> \| <code>null</code>
-Returns the max element of the array. All values must be of type number.
-
-**Returns**: <code>number</code> \| <code>null</code> - returns null if array is empty  
-
-**Example**
-```js
-[3,7,2].getMax() // => 7
-```
-<a name="value"></a>
-
-## value() &rarr; <code>number</code> \| <code>null</code>
-Returns the min element of the array. All values must be of type number.
-
-**Returns**: <code>number</code> \| <code>null</code> - returns null if array is empty  
-
-**Example**
-```js
-[3,7,2,9].getMin() // => 2
 ```
 <a name="eachArrayLoopCallback"></a>
 

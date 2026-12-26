@@ -193,9 +193,6 @@ These open items are known and tracked for future cleanup. They are not intentio
    `fileParallelism: false`). Prefer per-test temp dirs (`fs.mkdtempSync`) when touching those specs.
 4. **Cross-OS CI**: `.github/workflows/test.yml` currently runs only on `ubuntu-latest`. Add macOS/Windows jobs (skipping
    the Linux-only import tests there) to catch path regressions.
-5. **Generated JSDoc duplicates `value()` entries**: `scripts/doc.js` tries to strip duplicate top-level functions by
-   `first_method_name`, so `Object.defineProperty(..., { value: function ... })` entries appear as extra `## value()`
-   headings in `array.jsdoc.md`, `object.jsdoc.md`, and `string.jsdoc.md`.
 
 ## 7. Workflow: porting Ruby behaviour
 

@@ -35,20 +35,23 @@ function beautifyDoc(file) {
     const class_name = file.split('/').getLast().split('.').getFirst().toPascalCase();
     const function_description_regex = new RegExp(`## Classes.*<a name="${class_name}"><\/a>`, 'gms');
     let data = fs.readFileSync(file, 'utf-8').toString();
-    const first_method_name_match = data.match((new RegExp(`<a name="${class_name}\\+([^"]+)"><\/a>`,'')));
-    const first_method_name = first_method_name_match && first_method_name_match[1] ? first_method_name_match[1] : null;
     data = data.replace(kind_line_regex,'');
     data = data.replace(/^\*\*Example\*\*\s*$/gm,"\n**Example**");
     data = data.replace(/^\*\*Returns\*\*/gm,"\n**Returns**");
     data = data.replace(arrow_right_char_regex,'&rarr;');
-    data = data.replace(function_description_regex,'<a name="String"></a>');
     if(file.endsWith("ruby-nice.jsdoc.md")) {
         data = data.replace(/RubyNiceClass/g,'RubyNice');
     }
-    if(first_method_name) {
-        const functions_regex = new RegExp(`<a name="${first_method_name}"><\/a>.*`,'gms');
-        data = data.replace(functions_regex,'');
+    data = data.replace(function_description_regex, `<a name="${class_name}"></a>`);
+    const member_names = new Set(['value']);
+    const member_anchor_regex = new RegExp(`<a name="${class_name}\\+([^"]+)"><\/a>`, 'g');
+    let match;
+    while ((match = member_anchor_regex.exec(data)) !== null) {
+        member_names.add(match[1]);
     }
+    data = data.replace(/<a name="([^"]+)"><\/a>[\s\S]*?(?=<a name="|$)/g, (section, anchor_name) => {
+        return member_names.has(anchor_name) ? '' : section;
+    });
     fs.writeFileSync(file, data, 'utf-8');
 }
 
