@@ -1,34 +1,34 @@
 # Integer Coverage Matrix
 
-Generated from Ruby 4.0 method list. **Ported:** 4 (1 exact, 3 differs) | **Open:** 21 | **Native:** 6 | **Not portable:** 34 | **Portable coverage:** 16%
+Generated from Ruby 4.0 method list. **Ported:** 10 (7 exact, 3 differs) | **Open:** 15 | **Native:** 6 | **Not portable:** 34 | **Portable coverage:** 40%
 
 | Ruby | JS | Status | Note |
 | --- | --- | --- | --- |
-| `Integer#ceil` | `ceil()` | ⚠️ ported (differs) | See `src/ruby-nice/number.js` |
-| `Integer#floor` | `floor()` | ⚠️ ported (differs) | See `src/ruby-nice/number.js` |
+| `Integer#ceil` | `ceil()` | ✅ ported |  |
+| `Integer#digits` | `digits()` | ✅ ported |  |
+| `Integer#downto` | `downto()` | ⚠️ ported (differs) | See `src/ruby-nice/number.js` |
+| `Integer#even?` | `isEven()` | ✅ ported |  |
+| `Integer#floor` | `floor()` | ✅ ported |  |
+| `Integer#odd?` | `isOdd()` | ✅ ported |  |
 | `Integer#round` | `round()` | ⚠️ ported (differs) | See `src/ruby-nice/number.js` |
 | `Integer#times` | `timesWithIndex()` | ✅ ported |  |
+| `Integer#upto` | `upto()` | ⚠️ ported (differs) | See `src/ruby-nice/number.js` |
+| `Integer#zero?` | `isZero()` | ✅ ported |  |
 | `Integer#ceildiv` | `ceildiv()` | ❌ open |  |
 | `Integer#chr` | `chr()` | ❌ open |  |
-| `Integer#digits` | `digits()` | ❌ open |  |
 | `Integer#div` | `div()` | ❌ open |  |
 | `Integer#divmod` | `divmod()` | ❌ open |  |
-| `Integer#downto` | `downto()` | ❌ open |  |
-| `Integer#even?` | `isEven()` | ❌ open |  |
 | `Integer#gcd` | `gcd()` | ❌ open |  |
 | `Integer#gcdlcm` | `gcdlcm()` | ❌ open |  |
 | `Integer#lcm` | `lcm()` | ❌ open |  |
 | `Integer#modulo` | `modulo()` | ❌ open |  |
 | `Integer#next` | `next()` | ❌ open |  |
-| `Integer#odd?` | `isOdd()` | ❌ open |  |
 | `Integer#ord` | `ord()` | ❌ open |  |
 | `Integer#pred` | `pred()` | ❌ open |  |
 | `Integer#remainder` | `remainder()` | ❌ open |  |
 | `Integer#succ` | `succ()` | ❌ open |  |
 | `Integer#to_f` | `toF()` | ❌ open |  |
 | `Integer#to_i` | `toI()` | ❌ open |  |
-| `Integer#upto` | `upto()` | ❌ open |  |
-| `Integer#zero?` | `isZero()` | ❌ open |  |
 | `Integer#abs` | – | 🟰 native | `Math.abs()` |
 | `Integer#integer?` | – | 🟰 native | `Number.isInteger()` |
 | `Integer#magnitude` | – | 🟰 native | `Math.abs()` |

@@ -1,20 +1,20 @@
 # Float Coverage Matrix
 
-Generated from Ruby 4.0 method list. **Ported:** 3 (0 exact, 3 differs) | **Open:** 8 | **Native:** 6 | **Not portable:** 30 | **Portable coverage:** 27.3%
+Generated from Ruby 4.0 method list. **Ported:** 6 (5 exact, 1 differs) | **Open:** 5 | **Native:** 6 | **Not portable:** 30 | **Portable coverage:** 54.5%
 
 | Ruby | JS | Status | Note |
 | --- | --- | --- | --- |
-| `Float#ceil` | `ceil()` | ⚠️ ported (differs) | See `src/ruby-nice/number.js` |
-| `Float#floor` | `floor()` | ⚠️ ported (differs) | See `src/ruby-nice/number.js` |
+| `Float#ceil` | `ceil()` | ✅ ported |  |
+| `Float#floor` | `floor()` | ✅ ported |  |
+| `Float#negative?` | `isNegative()` | ✅ ported |  |
+| `Float#positive?` | `isPositive()` | ✅ ported |  |
 | `Float#round` | `round()` | ⚠️ ported (differs) | See `src/ruby-nice/number.js` |
+| `Float#zero?` | `isZero()` | ✅ ported |  |
 | `Float#divmod` | `divmod()` | ❌ open |  |
 | `Float#infinite?` | `isInfinite()` | ❌ open |  |
 | `Float#modulo` | `modulo()` | ❌ open |  |
-| `Float#negative?` | `isNegative()` | ❌ open |  |
-| `Float#positive?` | `isPositive()` | ❌ open |  |
 | `Float#to_f` | `toF()` | ❌ open |  |
 | `Float#to_i` | `toI()` | ❌ open |  |
-| `Float#zero?` | `isZero()` | ❌ open |  |
 | `Float#abs` | – | 🟰 native | `Math.abs()` |
 | `Float#finite?` | – | 🟰 native | `Number.isFinite()` |
 | `Float#magnitude` | – | 🟰 native | `Math.abs()` |
