@@ -86,6 +86,15 @@ Rules:
 - Object-level patches are shared via `Object.prototype` and handle `Array` and `Object` internally through
   `Typifier`. `array.js` therefore requires `object.js`. Add a method on `Object` first, and only specialise on
   `Array` if the semantics differ.
+- Object-level patches only act on plain objects and arrays (checked via `Typifier`), but the property still exists on
+  every object (`'name' in anyObject === true`), so names can collide with duck-typing in third-party code.
+  - **Forbidden names** for `Object.prototype` patches (never add these): `then`, `catch`, `finally`, `get`, `set`,
+    `has`, `delete`, `clear`, `add`, `size`, `length`, `count`, `keys`, `values`, `entries`, `forEach`, `each`, `map`,
+    `filter`, `find`, `select`, `reject`, `toJSON`, `toString`, `valueOf`, `constructor`, `next`, `done`, `value`,
+    `on`, `emit`, `pipe`, `call`, `apply`, `bind`.
+  - When the natural Ruby name is forbidden or generic, use the `…Object` suffix, following `mapObject`/`filterObject`:
+    e.g. Ruby `Hash#reject` → `rejectObject()`, `Hash#select` → `filterObject()`. Prefer names that are unique enough
+    not to collide. This is enforced by `spec/object-naming-spec.js`.
 - **Error policy**: programmer errors in ported signatures throw `new Error('ArgumentError (<ruby message>)')` or
   `new Error('TypeError (...)')`. OS errors from Node (carrying `code` such as `ENOENT`, analogous to
   `Errno::ENOENT`) propagate unwrapped. Return `null` only where Ruby returns `nil`. Never throw strings and never
