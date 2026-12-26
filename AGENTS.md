@@ -116,7 +116,7 @@ Public API names are `camelCase`. The mapping is documented in the README and is
 | accessor / property-like (`basename`, `size`) | `getFoo()` | `getBasename()`, `getSize()` |
 | verbs / `to_x` | plain camelCase | `expandPath()`, `toUpCase()` |
 | loops (`each`, `times`) | keep Ruby name unless it collides with JS | `eachWithIndex()`, `timesWithIndex()` |
-| `foo!` | not mapped yet. Discuss before introducing | n/a |
+| `foo!` | `fooBang()` (Arrays and plain Objects only; not ported for immutable Strings) | `compact!` → `compactBang()` |
 
 Additional naming rules:
 - Split names **only at Ruby underscores**, camelCasing each part; single letters count as words:
@@ -124,6 +124,7 @@ Additional naming rules:
 - Never invent word boundaries: `basename` → `getBasename` (not `getBaseName`).
 - Renames keep the old name as a `@deprecated` alias for at least one minor release.
 - `Dir.isExisting` is intentional (it mirrors Ruby's `Dir.exist?`, which checks directories), not a duplicate of `File.isExisting`.
+- **Bang methods (`foo!`)**: mutate the receiver in place and follow Ruby's return convention — return the mutated receiver when a change was made, or `null` when nothing changed. Only applicable to mutable types (`Array`, plain `Object`); Ruby `String#foo!` methods are not ported because JavaScript strings are immutable.
 
 Internal conventions:
 - **Parameters and local variables are `snake_case`** (`file_name`, `loop_function`, `dir_string`). Methods and
