@@ -5,7 +5,7 @@
 
 As JavaScript does not support back tick run, we have a method for that.
 
-For node js only, does not work inside a browser.
+For Node.js only, does not work inside a browser.
 
 * [System](#System)
     * [.run(command)](#System.run) &rarr; <code>string</code>
@@ -23,6 +23,11 @@ Run a system command synchronously and return the output (stdout/stderr).
 | --- | --- |
 | command | <code>string</code> | 
 
+
+**Example**
+```js
+let output = System.run('ls -la');
+```
 <a name="System.system"></a>
 
 ### System.system(command) &rarr; <code>number</code>
@@ -32,6 +37,11 @@ Run a system command synchronously and return the return code.
 | --- | --- |
 | command | <code>string</code> | 
 
+
+**Example**
+```js
+let return_code = System.system('ls -la');
+```
 <a name="System.exec"></a>
 
 ### System.exec(command) &rarr; <code>Object</code>
@@ -43,6 +53,12 @@ Run a system command synchronously and return the child process Object.
 | --- | --- |
 | command | <code>string</code> | 
 
+
+**Example**
+```js
+let child_process = System.exec('ls -la');
+console.log(child_process.pid);
+```
 <a name="System.execDetached"></a>
 
 ### System.execDetached(command) &rarr; <code>Object</code>
@@ -54,9 +70,20 @@ Start a system command asynchronously and detach the process from the main proce
 | --- | --- |
 | command | <code>string</code> | 
 
+
+**Example**
+```js
+let child_process = System.execDetached('node long_running_script.js');
+```
 <a name="System.getUserName"></a>
 
 ### System.getUserName() &rarr; <code>string</code>
-Get the current user name.
+Get the current username.
 
 Fist checks for USER or USERNAME environment variable, after using operating system API.
+
+**Example**
+```js
+let user_name = System.getUserName();
+console.log(`Current user: ${user_name}`);
+```

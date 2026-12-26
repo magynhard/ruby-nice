@@ -25,13 +25,18 @@ Guiding idea: *a Ruby developer should be able to guess the API.* Behaviour shou
 | `src/ruby-nice/ruby-nice-class.js` | `RubyNiceClass`: environment helpers (`isRunningInNodeJs()`, `ensureRunningInNodeJs()`, `getVersion()`). Exported as `RubyNice`. |
 | `src/ruby-nice/ruby-nice.js` | CJS entry point. Loads all patches, attaches the ported classes as properties. |
 | `src/esm/ruby-nice.js` | ESM entry point. A thin wrapper that imports the CJS files and re-exports them as named exports. |
-| `spec/*-spec.js` | Jasmine unit tests, one per source file. |
-| `spec/imports/` | Isolated consumer project (`file:../..`) that tests real `require`/`import` resolution (`.cjs`, `.mjs`). |
-| `scripts/build.js` | Concatenates and minifies into `dist/`. |
+| `spec/*-spec.js` | Vitest unit tests, one per source file. |
+| `spec/imports/` | Isolated consumer project (`file:../..`) that tests real `require`/`import` resolution via `node --test` (`.cjs`, `.mjs`). |
+| `vitest.config.mjs` | Vitest configuration (`pool: 'forks'`, `fileParallelism: false`, `isolate: true`). |
+| `eslint.config.mjs` | ESLint 9 flat config (`no-undef`, `no-unused-vars`). |
+| `.editorconfig` | Formatting defaults (UTF-8, LF, 4 spaces; 2 spaces for JSON/YAML). |
+| `.nvmrc` | Recommended Node.js version for development (`22`). |
+| `.github/workflows/test.yml` | CI workflow running lint and tests on Linux (Node 20, 22, 24). |
+| `scripts/build.js` | Concatenates and minifies browser bundles with Terser (ES2020) into `dist/`. |
 | `scripts/doc.js` | Generates `doc/*.jsdoc.md` from JSDoc. |
 | `doc/*.jsdoc.md` | **Generated**. Do not edit by hand. `doc/developer.md` is hand-written. |
 | `dist/` | **Generated** release artefacts, committed. |
-| `tmp/` | Scratch directory for tests, wiped by `spec/helpers/cleanup.js`. Git-ignored. |
+| `tmp/` | Scratch directory for tests, wiped by `spec/helpers/global-setup.mjs`. Git-ignored. |
 
 ## 3. Architectural principles
 
@@ -75,7 +80,7 @@ Rules:
 - Add methods to the prototype, never to constructors.
 - Use `Object.defineProperty(Proto, 'name', { value: function name(...) {...}, writable: true, configurable: true, enumerable: false })`
   so the addition does not leak into `for...in`, loading two copies of the library does not throw
-  "Cannot redefine property", and user code can still assign to it. *(The `Object.assign(Proto, {...})` form is legacy, see §6.)*
+  "Cannot redefine property", and user code can still assign to it.
 - Never override an existing native method with different semantics. When Ruby and JS names collide (`each`,
   `forEach`, `map`, `flat`), pick a new name instead of shadowing (`eachWithIndex`, `mapObject`, `flatten`).
 - Object-level patches are shared via `Object.prototype` and handle `Array` and `Object` internally through
@@ -149,61 +154,48 @@ ad-hoc `typeof`/`instanceof`, except for trivial cases.
 
 ## 5. Testing, build, release
 
-Setup: `yarn setup` (or `yarn install --ignore-engines`, then `npm install` inside `spec/imports`). See `doc/developer.md`.
+Setup: use Node ≥ 20 for development (see `.nvmrc`, library runtime target remains Node ≥ 16.7), then run `yarn setup` (installs root deps with `yarn` and runs `npm install` inside `spec/imports`). See `doc/developer.md`.
 
 | Command | What it does |
 |---|---|
-| `yarn test` | Unit specs (`jasmine`) and the three import specs (`spec/imports/*`). |
-| `yarn jasmine` | Unit specs only (106 passing at the time of writing). |
+| `yarn test` | Unit specs (`vitest run`) and the three import specs (`spec/imports/*` via `node --test`). |
+| `yarn test:unit` | Unit specs only (122 passing at the time of writing). |
+| `yarn test:watch` | Vitest watch mode. |
+| `yarn test:imports` | Isolated CJS/ESM import tests via `node --test` (Linux only). |
+| `yarn lint` | ESLint check across the repository. |
 | `yarn doc` | Regenerate `doc/*.jsdoc.md`. |
-| `yarn build` | **Bumps the patch version** and writes `dist/*`. Run this only when releasing. |
+| `yarn build` | **Bumps the patch version** and writes `dist/*`. Pass `--no-bump` to test the build without bumping. |
 | `yarn publish_package` | `npm publish`. |
 
 Testing rules:
 - Every new or changed public method needs a spec in the matching `spec/<name>-spec.js`.
-- Specs `require` the source from `../src/ruby-nice/...` (inside `beforeEach` for patches, so that each file is
-  verified in isolation).
-- Tests are order-dependent (`random: false`). File-system tests use the git-ignored `tmp/`, which
-  `spec/helpers/cleanup.js` wipes before each run. Clean up behind yourself and never write outside `tmp/` or
-  `os.tmpdir()`.
+- Specs `require` the source from `../src/ruby-nice/...` (inside `beforeEach` for patches). Each spec file runs in a
+  fresh process (`isolate: true` in `vitest.config.mjs`), which catches missing `require(...)` calls.
+- Spec files run sequentially (`fileParallelism: false`) in forks (`pool: 'forks'`, required for `process.chdir()`).
+  File-system tests use the git-ignored `tmp/`, which `spec/helpers/global-setup.mjs` wipes before each run. Clean up
+  behind yourself and never write outside `tmp/` or `os.tmpdir()`.
 - The import specs only work on real Linux (not Windows or WSL) because of the `file:` dependency.
 - Behaviour must hold on Linux, macOS and Windows paths. Do not use platform-specific assumptions in `File`/`Dir`.
 
-Release flow: update code, docs and tests → `yarn test` → `yarn doc` → `yarn build` → commit `dist/`, `doc/`,
-`package.json` → tag/release → `yarn publish_package`.
+Release flow: update code, docs and tests → `yarn lint && yarn test` → `yarn doc` → `yarn build` → commit `dist/`,
+`doc/`, `package.json`, `src/ruby-nice/ruby-nice-class.js` → tag/release → `yarn publish_package`.
 
 ## 6. Known inconsistencies and cleanup backlog
 
-These were found in the initial analysis. They are not intentional design. Prefer fixing them over copying them.
+These open items are known and tracked for future cleanup. They are not intentional design; prefer fixing them over copying them.
 
-1. **Version drift**: `RubyNiceClass._version` in `ruby-nice-class.js` is `"0.1.12"` while `package.json` is `0.4.0`.
-   `scripts/build.js` tries to update `RubyNice._version` in `ruby-nice.js`, but the field lives in
-   `ruby-nice-class.js` under another name, so the regex never matches. `RubyNice.getVersion()` is therefore wrong.
-   Fix: have the build update `ruby-nice-class.js`, or read the version from `package.json`.
-2. **Browser build is incomplete**: `scripts/build.js` bundles only `array, file, number, object, string, ruby-nice`.
-   `ruby-nice-class.js` is missing (so `RubyNice` is undefined in `dist/`), and `ruby-nice.js` becomes empty because
-   it is entirely `MODULE`-wrapped. `file.js` ends up in the browser build although it is Node-only and calls
-   `RubyNice.ensureRunningInNodeJs()`. Decide: either drop `file.js` from the browser build, or add
-   `ruby-nice-class.js` so the intended "only available in Node" error appears. Also check that the README claim
-   "browser version" is what we actually ship.
-3. **Circular require**: `dir.js`, `env.js`, `system.js` require `./ruby-nice` (the entry point), which in turn requires
-   them. If one of those is required first (`require('ruby-nice/dir')` followed by `require('ruby-nice')`),
-   `RubyNice.Dir` ends up as an empty `{}` and Node warns about a circular dependency. `file.js` and `file-utils.js`
-   correctly require `./ruby-nice-class.js`. Rule: **ported classes must require `./ruby-nice-class`, never the entry point.**
-4. **Enumerable patches on `Array` and `String`**: `array.js` (`flatten`, `getMax`, `getMin`) and parts of
-   `string.js` (`toDownCase`, `toUpCase`) use `Object.assign(Proto, ...)`, which creates enumerable properties.
-   `for (k in [1])` then yields `flatten`, `getMax`, `getMin`. Migrate to `Object.defineProperty(..., enumerable: false)`.
-5. **Unused imports and noise**: `src/esm/ruby-nice.js` imports `cArrayPatch`, `cObjectPatch`, `cStringPatch` and
-   `cNumberPatch` only for their side effects. This is fine but should be `import '...'`. `system.js` imports `execSync` and `File`
-   without using them, and `file-utils.js` imports `Mime`/`Path` it does not use. Remove unused imports.
-6. **`src/ruby-nice/package.json`** contains a self-referencing `dependencies: { "ruby-nice": "file:../.." }` (a copy of the
-   `spec/imports` file) and no `"type": "commonjs"`. It should either be removed or declare `{"type": "commonjs"}`,
-   so that CJS stays CJS inside projects that set `"type": "module"`.
-7. **Tooling gaps**: no linter or formatter, no `.editorconfig`, no CI test workflow, `tmp/` and `.idea/` in the
-   working tree, and `jasmine` needs `--ignore-engines`. Style is currently enforced by convention (4 spaces, single quotes
-   mostly, semicolons).
-8. **Test isolation**: specs call `process.chdir()` and rely on shared `tmp/`. Prefer per-test temp dirs
-   (`fs.mkdtempSync`) when touching those specs.
+1. **`mapObject`/`filterObject` use `structuredClone`** (Node ≥ 17, deep copies values, fails on functions). Ruby's
+   `map`/`select` pass the real values. `package.json#engines` still claims Node ≥ 16.7. Decide: raise `engines` or
+   switch to shallow semantics (breaking).
+2. **Legacy `console.warn` in core patches**: existing patches warn and continue on invalid receiver/callback types.
+   Kept for compatibility until 1.0; new code must follow the §3.3 error policy.
+3. **Test isolation**: specs call `process.chdir()` and rely on shared `tmp/` (hence `pool: 'forks'` and
+   `fileParallelism: false`). Prefer per-test temp dirs (`fs.mkdtempSync`) when touching those specs.
+4. **Cross-OS CI**: `.github/workflows/test.yml` currently runs only on `ubuntu-latest`. Add macOS/Windows jobs (skipping
+   the Linux-only import tests there) to catch path regressions.
+5. **Generated JSDoc duplicates `value()` entries**: `scripts/doc.js` tries to strip duplicate top-level functions by
+   `first_method_name`, so `Object.defineProperty(..., { value: function ... })` entries appear as extra `## value()`
+   headings in `array.jsdoc.md`, `object.jsdoc.md`, and `string.jsdoc.md`.
 
 ## 7. Workflow: porting Ruby behaviour
 
@@ -248,7 +240,7 @@ where they differ. Verified examples:
    implementation.
 4. Add specs to `spec/string-spec.js`, including the "function is defined" check, edge cases (empty, `null`) and the
    Ruby-equivalent behaviour.
-5. `yarn jasmine`, `yarn doc`, review the diff of `doc/string.jsdoc.md`.
+5. `yarn lint`, `yarn test:unit`, `yarn doc`, review the diff of `doc/string.jsdoc.md`.
 
 ### Add a ported class (e.g. `Time`, `IO`)
 1. Create `src/ruby-nice/<kebab-name>.js` using the skeleton in §3.2. It requires `./ruby-nice-class`, and guards Node APIs with `ensureRunningInNodeJs()`.
@@ -258,6 +250,6 @@ where they differ. Verified examples:
 5. `yarn doc`, then add it to the README feature list.
 
 ### Before opening a PR
-- `yarn test` is green. New behaviour is covered.
+- `yarn lint` and `yarn test` are green. New behaviour is covered.
 - JSDoc and `DOC` stubs are in sync. `doc/` is regenerated but `dist/` is **not** rebuilt (that is part of the release).
 - No new runtime dependency, no Node-only code outside a `MODULE` block, no top-level `const`/`let` that would clash in the concatenated browser bundle.

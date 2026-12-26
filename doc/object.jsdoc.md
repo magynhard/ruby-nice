@@ -5,8 +5,8 @@ RubyNice version to add methods directly to the class by monkey patching
 
 * [Object](#Object)
     * [.eachWithIndex(loop_function)](#Object+eachWithIndex) &rarr; <code>Object.&lt;any&gt;</code>
-    * [.mapObject(loop_function)](#Object+mapObject) &rarr; <code>Object.&lt;any&gt;</code>
-    * [.filterObject(loop_function)](#Object+filterObject) &rarr; <code>Object.&lt;any&gt;</code>
+    * [.mapObject(loop_function)](#Object+mapObject) &rarr; <code>Array.&lt;any&gt;</code>
+    * [.filterObject(loop_function)](#Object+filterObject) &rarr; [<code>Object</code>](#Object)
     * [.getFirst()](#Object+getFirst) &rarr; [<code>Object</code>](#Object)
     * [.getLast()](#Object+getLast) &rarr; [<code>Object</code>](#Object)
     * [.getSample()](#Object+getSample) &rarr; [<code>Object</code>](#Object)
@@ -34,10 +34,10 @@ Breaks if returning false
 ```
 <a name="Object+mapObject"></a>
 
-### object.mapObject(loop_function) &rarr; <code>Object.&lt;any&gt;</code>
+### object.mapObject(loop_function) &rarr; <code>Array.&lt;any&gt;</code>
 Maps over all first level elements of an object
 
-**Returns**: <code>Object.&lt;any&gt;</code> - returns itself  
+**Returns**: <code>Array.&lt;any&gt;</code> - new array of the callback results  
 
 | Param | Type |
 | --- | --- |
@@ -53,11 +53,11 @@ Maps over all first level elements of an object
 ```
 <a name="Object+filterObject"></a>
 
-### object.filterObject(loop_function) &rarr; <code>Object.&lt;any&gt;</code>
+### object.filterObject(loop_function) &rarr; [<code>Object</code>](#Object)
 Filter over all first level elements of an object
 The object gets deep cloned, to ensure references of sub objects are not preserved.
 
-**Returns**: <code>Object.&lt;any&gt;</code> - returns itself  
+**Returns**: [<code>Object</code>](#Object) - new object with the entries the callback returned truthy for  
 
 | Param | Type |
 | --- | --- |
@@ -123,11 +123,11 @@ Breaks if returning false
 ```
 <a name="value"></a>
 
-## value(loop_function) &rarr; <code>Object.&lt;any&gt;</code>
+## value(loop_function) &rarr; <code>Array.&lt;any&gt;</code>
 Maps over all first level elements of an object.
 The object gets deep cloned, to ensure references of sub objects are not preserved.
 
-**Returns**: <code>Object.&lt;any&gt;</code> - returns itself  
+**Returns**: <code>Array.&lt;any&gt;</code> - new array of the callback results  
 
 | Param | Type |
 | --- | --- |
@@ -143,11 +143,11 @@ The object gets deep cloned, to ensure references of sub objects are not preserv
 ```
 <a name="value"></a>
 
-## value(loop_function) &rarr; <code>Object.&lt;any&gt;</code>
+## value(loop_function) &rarr; [<code>Object</code>](#Object)
 Filter over all first level elements of an object
 The object gets deep cloned, to ensure references of sub objects are not preserved.
 
-**Returns**: <code>Object.&lt;any&gt;</code> - returns itself  
+**Returns**: [<code>Object</code>](#Object) - new object with the entries the callback returned truthy for  
 
 | Param | Type |
 | --- | --- |

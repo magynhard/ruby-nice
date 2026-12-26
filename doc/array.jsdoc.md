@@ -39,6 +39,11 @@ Breaks if returning false
 Returns a new array that is a one dimensional flattening of itself.
 
 Different to Javascript flat(), which only flattens one dimension.
+
+**Example**
+```js
+[[1, 2], [3, [4, 5]]].flatten() // => [1, 2, 3, 4, 5]
+```
 <a name="Array+getFirst"></a>
 
 ### array.getFirst() &rarr; <code>any</code>
@@ -88,15 +93,20 @@ Returns a random element of the array
 ```js
 ['one','two','three'].getSample() // => 'two'
 ```
-<a name="flatten"></a>
+<a name="value"></a>
 
-## flatten() &rarr; [<code>Array</code>](#Array)
+## value() &rarr; [<code>Array</code>](#Array)
 Returns a new array that is a one dimensional flattening of itself.
 
 Different to Javascript flat(), which only flattens one dimension.
-<a name="getMax"></a>
 
-## getMax() &rarr; <code>number</code> \| <code>null</code>
+**Example**
+```js
+[[1, 2], [3, [4, 5]]].flatten() // => [1, 2, 3, 4, 5]
+```
+<a name="value"></a>
+
+## value() &rarr; <code>number</code> \| <code>null</code>
 Returns the max element of the array. All values must be of type number.
 
 **Returns**: <code>number</code> \| <code>null</code> - returns null if array is empty  
@@ -105,9 +115,9 @@ Returns the max element of the array. All values must be of type number.
 ```js
 [3,7,2].getMax() // => 7
 ```
-<a name="getMin"></a>
+<a name="value"></a>
 
-## getMin() &rarr; <code>number</code> \| <code>null</code>
+## value() &rarr; <code>number</code> \| <code>null</code>
 Returns the min element of the array. All values must be of type number.
 
 **Returns**: <code>number</code> \| <code>null</code> - returns null if array is empty  
