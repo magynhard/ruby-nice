@@ -4,6 +4,7 @@
 RubyNice version to add methods directly to the class by monkey patching
 
 * [String](#String)
+    * [.capitalize()](#String+capitalize) &rarr; <code>string</code>
     * [.toDownCase()](#String+toDownCase) &rarr; <code>string</code>
     * [.toUpCase()](#String+toUpCase) &rarr; <code>string</code>
     * [.getFirst()](#String+getFirst) &rarr; <code>string</code>
@@ -11,26 +12,43 @@ RubyNice version to add methods directly to the class by monkey patching
     * [.getSample()](#String+getSample) &rarr; <code>Object</code>
     * [.scan(pattern)](#String+scan)
 
+<a name="String+capitalize"></a>
+
+### string.capitalize() &rarr; <code>string</code>
+Returns a copy of the string with the first character converted to uppercase
+and the remainder converted to lowercase.
+
+**Difference to Ruby:** Uses uppercase instead of Unicode titlecase for the first character
+(e.g. `"ß".capitalize()` returns `"SS"` instead of `"Ss"`).
+**See**: https://docs.ruby-lang.org/en/4.1/String.html#method-i-capitalize  
+
+**Example**
+```js
+'hELLO'.capitalize()
+     // => 'Hello'
+```
 <a name="String+toDownCase"></a>
 
 ### string.toDownCase() &rarr; <code>string</code>
 Convert all characters inside the string
-into lower case
+into lower case (locale-independent)
+**See**: https://docs.ruby-lang.org/en/4.1/String.html#method-i-downcase  
 
 **Example**
 ```js
-'this-isAnExample_string'.downcase()
+'this-isAnExample_string'.toDownCase()
      // => 'this-isanexample_string'
 ```
 <a name="String+toUpCase"></a>
 
 ### string.toUpCase() &rarr; <code>string</code>
 Convert all characters inside the string
-into upper case
+into upper case (locale-independent)
+**See**: https://docs.ruby-lang.org/en/4.1/String.html#method-i-upcase  
 
 **Example**
 ```js
-'this-isAnExample_string'.upcase()
+'this-isAnExample_string'.toUpCase()
  // => 'THIS-ISANEXAMPLE_STRING'
 ```
 <a name="String+getFirst"></a>

@@ -73,6 +73,9 @@ import File from 'ruby-nice/file'; // load this ported ruby class only
 
 // -- code samples --
         
+"hELLO".capitalize() // capitalize a string
+// => "Hello"
+
 "a1b2".scan(/\d/) // match pattern in a string
 // => ['1', '2']
         

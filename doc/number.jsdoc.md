@@ -33,32 +33,56 @@ Breaks if returning false
 <a name="Number+round"></a>
 
 ### number.round() &rarr; [<code>Number</code>](#Number)
-Wrapper for Math.round()
+Rounds the number to the nearest integer, rounding half away from zero.
+
+Throws `FloatDomainError` for `NaN`, `Infinity`, and `-Infinity`.
+
+**Difference to Ruby:** `ndigits` argument not supported yet.
+**See**: https://docs.ruby-lang.org/en/4.1/Float.html#method-i-round  
 
 **Example**
 ```js
 (5.6).round()
-     => 6
+     // => 6
+
+     (-2.5).round()
+     // => -3
 ```
 <a name="Number+floor"></a>
 
 ### number.floor() &rarr; [<code>Number</code>](#Number)
-Wrapper for Math.floor()
+Returns the largest integer less than or equal to the number.
+
+Throws `FloatDomainError` for `NaN`, `Infinity`, and `-Infinity`.
+
+**Difference to Ruby:** `ndigits` argument not supported yet.
+**See**: https://docs.ruby-lang.org/en/4.1/Float.html#method-i-floor  
 
 **Example**
 ```js
 (5.7).floor()
-     => 5
+     // => 5
+
+     (-0.5).floor()
+     // => -1
 ```
 <a name="Number+ceil"></a>
 
 ### number.ceil() &rarr; [<code>Number</code>](#Number)
-Wrapper for Math.ceil()
+Returns the smallest integer greater than or equal to the number.
+
+Throws `FloatDomainError` for `NaN`, `Infinity`, and `-Infinity`.
+
+**Difference to Ruby:** `ndigits` argument not supported yet.
+**See**: https://docs.ruby-lang.org/en/4.1/Float.html#method-i-ceil  
 
 **Example**
 ```js
 (5.1).ceil()
-     => 6
+     // => 6
+
+     (-0.5).ceil()
+     // => 0
 ```
 <a name="eachIndexLoopCallback"></a>
 

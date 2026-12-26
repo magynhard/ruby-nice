@@ -104,11 +104,19 @@ class File {
      *
      * @param {string} file_name
      * @param {string} [suffix] If suffix is given and present at the end of file_name, it is removed. If suffix is '.*', any extension will be removed.
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.1/File.html#method-c-basename
      */
     static getBasename(file_name, suffix) {
         const self = File;
         RubyNice.ensureRunningInNodeJs();
+        if (!file_name) {
+            return '';
+        }
         file_name = self.normalizePath(file_name);
+        if (file_name === '/') {
+            return '/';
+        }
         let base_name = file_name.split('/').filter(e=>e !== '').getLast();
         if (suffix) {
             if (suffix === '.*' && base_name.includes('.')) {
@@ -151,14 +159,35 @@ class File {
      *  File.getDirname('/home/user/documents/')
      *  // => '/home/user'
      *
+     * **Difference to Ruby:** Paths are normalized OS-independently to forward slashes, and Windows
+     * drive-letter roots (e.g. `C:/file` → `C:/`) are always handled like Ruby on Windows.
+     *
      * @param {string} file_name
      * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.1/File.html#method-c-dirname
      */
     static getDirname(file_name) {
         const self = File;
         RubyNice.ensureRunningInNodeJs();
+        if (!file_name) {
+            return '.';
+        }
         file_name = self.normalizePath(file_name);
-        return file_name.substring(0,self.normalizePath(file_name).lastIndexOf('/'));
+        if (/^[A-Za-z]:\/$/.test(file_name)) {
+            return file_name;
+        }
+        const last_slash_index = file_name.lastIndexOf('/');
+        if (last_slash_index === -1) {
+            return '.';
+        }
+        if (last_slash_index === 0) {
+            return '/';
+        }
+        const dir_name = file_name.substring(0, last_slash_index);
+        if (/^[A-Za-z]:$/.test(dir_name)) {
+            return dir_name + '/';
+        }
+        return dir_name;
     }
 
     /**
@@ -461,8 +490,11 @@ class File {
      * @private
      */
     static _cutTrailingSlash(path) {
-        if(path.endsWith('/')) {
-            return path.substring(0, path.length-1);
+        if (path === '/' || /^[A-Za-z]:\/$/.test(path)) {
+            return path;
+        }
+        if (path.endsWith('/')) {
+            return path.substring(0, path.length - 1);
         } else {
             return path;
         }

@@ -8,9 +8,37 @@ describe('String', function () {
             expect(typeof "TestCase".toUpCase).toEqual('function');
             expect("TestCase".toUpCase()).toEqual('TESTCASE');
         });
+        it('"\\"ß\\".upcase" → "SS"', function () {
+            expect("ß".toUpCase()).toEqual('SS');
+        });
+        it('"\\"straße\\".upcase" → "STRASSE"', function () {
+            expect("straße".toUpCase()).toEqual('STRASSE');
+        });
         it('has a ruby #downcase', function () {
             expect(typeof "TestCase".toDownCase).toEqual('function');
             expect("TestCase".toDownCase()).toEqual('testcase');
+        });
+        it('"\\"ÄÖÜ\\".downcase" → "äöü"', function () {
+            expect("ÄÖÜ".toDownCase()).toEqual('äöü');
+        });
+        it('"\\"İ\\".downcase" → "i\\u0307"', function () {
+            expect("İ".toDownCase()).toEqual('i\u0307');
+        });
+        it('has a ruby #capitalize', function () {
+            expect(typeof "hELLO".capitalize).toEqual('function');
+            expect("hELLO".capitalize()).toEqual('Hello');
+        });
+        it('"\\"\\".capitalize" → ""', function () {
+            expect("".capitalize()).toEqual('');
+        });
+        it('"\\"123abc\\".capitalize" → "123abc"', function () {
+            expect("123abc".capitalize()).toEqual('123abc');
+        });
+        it('"\\"äBC\\".capitalize" → "Äbc"', function () {
+            expect("äBC".capitalize()).toEqual('Äbc');
+        });
+        it('deviates from Ruby on "ß".capitalize (uppercase "SS" instead of titlecase "Ss")', function () {
+            expect("ß".capitalize()).toEqual('SS');
         });
         it('has a ruby #sample', function () {
             expect(typeof "TestCase".getSample).toEqual('function');

@@ -217,7 +217,7 @@ Steps:
 A similar JS or Node function is only a building block, never assumed equivalent. Compare semantics and re-implement
 where they differ. Verified examples:
 - `Math.round(-2.5)` → `-2`, while Ruby `(-2.5).round` → `-3` (Ruby rounds half away from zero).
-- Ruby `File.dirname("file.txt")` → `"."`, whereas our current implementation returns `""`.
+- Ruby `File.dirname("file.txt")` → `"."` (fixed; previously returned `""`).
 - Ruby `Dir.delete` only removes empty directories (raises `Errno::ENOTEMPTY`), whereas Node `rmSync({ recursive: true })` deletes everything.
 - `String.prototype.toLocaleLowerCase()` depends on the host locale; Ruby `String#downcase` does not.
 - Ruby `"hELLO".capitalize` → `"Hello"` (lowercases the rest of the string).

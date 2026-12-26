@@ -39,6 +39,30 @@ describe('Number', function () {
         it('rounds a number', function () {
             expect((5.5).round()).toEqual(6);
         });
+        it('"2.5.round" → 3', function () {
+            expect((2.5).round()).toBe(3);
+        });
+        it('"(-2.5).round" → -3 (half away from zero)', function () {
+            expect((-2.5).round()).toBe(-3);
+        });
+        it('"(-2.4).round" → -2', function () {
+            expect((-2.4).round()).toBe(-2);
+        });
+        it('"(-0.4).round" → 0 (not -0)', function () {
+            expect(Object.is((-0.4).round(), 0)).toBe(true);
+        });
+        it('"5.round" → 5', function () {
+            expect((5).round()).toBe(5);
+        });
+        it('"Float::NAN.round" → throws FloatDomainError (NaN)', function () {
+            expect(() => NaN.round()).toThrow(new Error('FloatDomainError (NaN)'));
+        });
+        it('"Float::INFINITY.round" → throws FloatDomainError (Infinity)', function () {
+            expect(() => Infinity.round()).toThrow(new Error('FloatDomainError (Infinity)'));
+        });
+        it('"(-Float::INFINITY).round" → throws FloatDomainError (-Infinity)', function () {
+            expect(() => (-Infinity).round()).toThrow(new Error('FloatDomainError (-Infinity)'));
+        });
     });
 });
 
@@ -52,6 +76,18 @@ describe('Number', function () {
         it('ceils a number', function () {
             expect((5.1).ceil()).toEqual(6);
         });
+        it('"(-0.5).ceil" → 0 (not -0)', function () {
+            expect(Object.is((-0.5).ceil(), 0)).toBe(true);
+        });
+        it('"Float::NAN.ceil" → throws FloatDomainError (NaN)', function () {
+            expect(() => NaN.ceil()).toThrow(new Error('FloatDomainError (NaN)'));
+        });
+        it('"Float::INFINITY.ceil" → throws FloatDomainError (Infinity)', function () {
+            expect(() => Infinity.ceil()).toThrow(new Error('FloatDomainError (Infinity)'));
+        });
+        it('"(-Float::INFINITY).ceil" → throws FloatDomainError (-Infinity)', function () {
+            expect(() => (-Infinity).ceil()).toThrow(new Error('FloatDomainError (-Infinity)'));
+        });
     });
 });
 
@@ -64,6 +100,18 @@ describe('Number', function () {
     describe('floor()', function () {
         it('floors a number', function () {
             expect((5.7).floor()).toEqual(5);
+        });
+        it('"(-0.5).floor" → -1', function () {
+            expect((-0.5).floor()).toBe(-1);
+        });
+        it('"Float::NAN.floor" → throws FloatDomainError (NaN)', function () {
+            expect(() => NaN.floor()).toThrow(new Error('FloatDomainError (NaN)'));
+        });
+        it('"Float::INFINITY.floor" → throws FloatDomainError (Infinity)', function () {
+            expect(() => Infinity.floor()).toThrow(new Error('FloatDomainError (Infinity)'));
+        });
+        it('"(-Float::INFINITY).floor" → throws FloatDomainError (-Infinity)', function () {
+            expect(() => (-Infinity).floor()).toThrow(new Error('FloatDomainError (-Infinity)'));
         });
     });
 });

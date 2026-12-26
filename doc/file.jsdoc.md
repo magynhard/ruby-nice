@@ -9,7 +9,7 @@ For Node.js only, does not work inside a browser.
     * [.delete(...file_name)](#File.delete) &rarr; <code>number</code>
     * [.getAbsolutePath(file_name, [dir_string])](#File.getAbsolutePath) &rarr; <code>string</code>
     * [.getAccessTime(file_name)](#File.getAccessTime) &rarr; <code>Date</code>
-    * [.getBasename(file_name, [suffix])](#File.getBasename)
+    * [.getBasename(file_name, [suffix])](#File.getBasename) &rarr; <code>string</code>
     * [.getBirthTime(file_name)](#File.getBirthTime) &rarr; <code>Date</code>
     * [.getDirname(file_name)](#File.getDirname) &rarr; <code>string</code>
     * [.getSize(file_name)](#File.getSize) &rarr; <code>number</code>
@@ -87,8 +87,9 @@ File.getAccessTime('myFile.txt');
 ```
 <a name="File.getBasename"></a>
 
-### File.getBasename(file_name, [suffix])
+### File.getBasename(file_name, [suffix]) &rarr; <code>string</code>
 Get the last component of the given file name
+**See**: https://docs.ruby-lang.org/en/4.1/File.html#method-c-basename  
 
 | Param | Type | Description |
 | --- | --- | --- |
@@ -132,6 +133,7 @@ File.getBirthTime('myFile.txt');
 
 ### File.getDirname(file_name) &rarr; <code>string</code>
 Get all components of the given file name except of the last one
+**See**: https://docs.ruby-lang.org/en/4.1/File.html#method-c-dirname  
 
 | Param | Type |
 | --- | --- |
@@ -154,6 +156,9 @@ File.getDirname('/home/user/documents/some_file_without_extension')
 ```js
 File.getDirname('/home/user/documents/')
  // => '/home/user'
+
+**Difference to Ruby:** Paths are normalized OS-independently to forward slashes, and Windows
+drive-letter roots (e.g. `C:/file` → `C:/`) are always handled like Ruby on Windows.
 ```
 <a name="File.getSize"></a>
 

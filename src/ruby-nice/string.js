@@ -14,27 +14,46 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
      */
     class String {
         /**
-         * Convert all characters inside the string
-         * into lower case
+         * Returns a copy of the string with the first character converted to uppercase
+         * and the remainder converted to lowercase.
+         *
+         * **Difference to Ruby:** Uses uppercase instead of Unicode titlecase for the first character
+         * (e.g. `"ß".capitalize()` returns `"SS"` instead of `"Ss"`).
          *
          * @example
-         *      'this-isAnExample_string'.downcase()
+         *      'hELLO'.capitalize()
+         *      // => 'Hello'
+         *
+         * @returns {string}
+         * @see https://docs.ruby-lang.org/en/4.1/String.html#method-i-capitalize
+         */
+        capitalize() {
+        }
+
+        /**
+         * Convert all characters inside the string
+         * into lower case (locale-independent)
+         *
+         * @example
+         *      'this-isAnExample_string'.toDownCase()
          *      // => 'this-isanexample_string'
          *
          * @returns {string}
+         * @see https://docs.ruby-lang.org/en/4.1/String.html#method-i-downcase
          */
         toDownCase() {
         }
 
         /**
          * Convert all characters inside the string
-         * into upper case
+         * into upper case (locale-independent)
          *
          * @example
-         *  'this-isAnExample_string'.upcase()
+         *  'this-isAnExample_string'.toUpCase()
          *  // => 'THIS-ISANEXAMPLE_STRING'
          *
          * @returns {string}
+         * @see https://docs.ruby-lang.org/en/4.1/String.html#method-i-upcase
          */
         toUpCase() {
         }
@@ -105,19 +124,47 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
 });
 //<!-- /DOC -->//
 
+Object.defineProperty(String.prototype, 'capitalize', {
+    /**
+     * Returns a copy of the string with the first character converted to uppercase
+     * and the remainder converted to lowercase.
+     *
+     * **Difference to Ruby:** Uses uppercase instead of Unicode titlecase for the first character
+     * (e.g. `"ß".capitalize()` returns `"SS"` instead of `"Ss"`).
+     *
+     * @example
+     *  'hELLO'.capitalize()
+     *  // => 'Hello'
+     *
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.1/String.html#method-i-capitalize
+     */
+    value: function capitalize() {
+        const chars = [...this];
+        if (chars.length === 0) {
+            return '';
+        }
+        return chars[0].toUpperCase() + chars.slice(1).join('').toLowerCase();
+    },
+    writable: true,
+    configurable: true,
+    enumerable: false
+});
+
 Object.defineProperty(String.prototype, 'toDownCase', {
     /**
      * Convert all characters inside the string
-     * into lower case
+     * into lower case (locale-independent)
      *
      * @example
-     *  'this-isAnExample_string'
+     *  'this-isAnExample_string'.toDownCase()
      *  // => 'this-isanexample_string'
      *
      * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.1/String.html#method-i-downcase
      */
     value: function toDownCase() {
-        return this.toLocaleLowerCase();
+        return this.toLowerCase();
     },
     writable: true,
     configurable: true,
@@ -127,15 +174,16 @@ Object.defineProperty(String.prototype, 'toDownCase', {
 Object.defineProperty(String.prototype, 'toUpCase', {
     /**
      * Convert all characters inside the string
-     * into upper case
+     * into upper case (locale-independent)
      *
      * @example conversion
-     *      'this-isAnExample_string' => 'THIS-ISANEXAMPLE_STRING'
+     *      'this-isAnExample_string'.toUpCase() // => 'THIS-ISANEXAMPLE_STRING'
      *
      * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.1/String.html#method-i-upcase
      */
     value: function toUpCase() {
-        return this.toLocaleUpperCase();
+        return this.toUpperCase();
     },
     writable: true,
     configurable: true,

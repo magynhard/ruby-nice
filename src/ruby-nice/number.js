@@ -31,37 +31,61 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
         }
 
         /**
-         * Wrapper for Math.round()
+         * Rounds the number to the nearest integer, rounding half away from zero.
+         *
+         * Throws `FloatDomainError` for `NaN`, `Infinity`, and `-Infinity`.
+         *
+         * **Difference to Ruby:** `ndigits` argument not supported yet.
          *
          * @example
          *      (5.6).round()
-         *      => 6
+         *      // => 6
+         *
+         *      (-2.5).round()
+         *      // => -3
          *
          * @returns {Number}
+         * @see https://docs.ruby-lang.org/en/4.1/Float.html#method-i-round
          */
         round() {
         }
 
         /**
-         * Wrapper for Math.floor()
+         * Returns the largest integer less than or equal to the number.
+         *
+         * Throws `FloatDomainError` for `NaN`, `Infinity`, and `-Infinity`.
+         *
+         * **Difference to Ruby:** `ndigits` argument not supported yet.
          *
          * @example
          *      (5.7).floor()
-         *      => 5
+         *      // => 5
+         *
+         *      (-0.5).floor()
+         *      // => -1
          *
          * @returns {Number}
+         * @see https://docs.ruby-lang.org/en/4.1/Float.html#method-i-floor
          */
         floor() {
         }
 
         /**
-         * Wrapper for Math.ceil()
+         * Returns the smallest integer greater than or equal to the number.
+         *
+         * Throws `FloatDomainError` for `NaN`, `Infinity`, and `-Infinity`.
+         *
+         * **Difference to Ruby:** `ndigits` argument not supported yet.
          *
          * @example
          *      (5.1).ceil()
-         *      => 6
+         *      // => 6
+         *
+         *      (-0.5).ceil()
+         *      // => 0
          *
          * @returns {Number}
+         * @see https://docs.ruby-lang.org/en/4.1/Float.html#method-i-ceil
          */
         ceil() {
         }
@@ -110,20 +134,39 @@ Object.defineProperty(Number.prototype, 'timesWithIndex', {
 
 Object.defineProperty(Number.prototype, 'round', {
     /**
-     * Wrapper for Math.round()
+     * Rounds the number to the nearest integer, rounding half away from zero.
+     *
+     * Throws `FloatDomainError` for `NaN`, `Infinity`, and `-Infinity`.
+     *
+     * **Difference to Ruby:** `ndigits` argument not supported yet.
      *
      * @example
      *      (5.6).round()
-     *      => 6
+     *      // => 6
+     *
+     *      (-2.5).round()
+     *      // => -3
      *
      * @returns {Number}
+     * @see https://docs.ruby-lang.org/en/4.1/Float.html#method-i-round
      */
     value: function round() {
-            if (Typifier.isNumber(this) || Typifier.isNumberClass(this)) {
-                return Math.round(this);
-            } else {
-                console.warn(`${Typifier.getType(this)}.round is not a valid function`);
+        if (Typifier.isNumber(this) || Typifier.isNumberClass(this)) {
+            const num = Number(this);
+            if (Number.isNaN(num)) {
+                throw new Error('FloatDomainError (NaN)');
             }
+            if (num === Infinity) {
+                throw new Error('FloatDomainError (Infinity)');
+            }
+            if (num === -Infinity) {
+                throw new Error('FloatDomainError (-Infinity)');
+            }
+            const result = Math.sign(num) * Math.round(Math.abs(num));
+            return result === 0 ? 0 : result;
+        } else {
+            console.warn(`${Typifier.getType(this)}.round is not a valid function`);
+        }
     },
     writable: true,
     configurable: true,
@@ -132,20 +175,39 @@ Object.defineProperty(Number.prototype, 'round', {
 
 Object.defineProperty(Number.prototype, 'ceil', {
     /**
-     * Wrapper for Math.ceil()
+     * Returns the smallest integer greater than or equal to the number.
+     *
+     * Throws `FloatDomainError` for `NaN`, `Infinity`, and `-Infinity`.
+     *
+     * **Difference to Ruby:** `ndigits` argument not supported yet.
      *
      * @example
      *      (5.1).ceil()
-     *      => 6
+     *      // => 6
+     *
+     *      (-0.5).ceil()
+     *      // => 0
      *
      * @returns {Number}
+     * @see https://docs.ruby-lang.org/en/4.1/Float.html#method-i-ceil
      */
     value: function ceil() {
-            if (Typifier.isNumber(this) || Typifier.isNumberClass(this)) {
-                return Math.ceil(this);
-            } else {
-                console.warn(`${Typifier.getType(this)}.ceil is not a valid function`);
+        if (Typifier.isNumber(this) || Typifier.isNumberClass(this)) {
+            const num = Number(this);
+            if (Number.isNaN(num)) {
+                throw new Error('FloatDomainError (NaN)');
             }
+            if (num === Infinity) {
+                throw new Error('FloatDomainError (Infinity)');
+            }
+            if (num === -Infinity) {
+                throw new Error('FloatDomainError (-Infinity)');
+            }
+            const result = Math.ceil(num);
+            return result === 0 ? 0 : result;
+        } else {
+            console.warn(`${Typifier.getType(this)}.ceil is not a valid function`);
+        }
     },
     writable: true,
     configurable: true,
@@ -154,20 +216,39 @@ Object.defineProperty(Number.prototype, 'ceil', {
 
 Object.defineProperty(Number.prototype, 'floor', {
     /**
-     * Wrapper for Math.floor()
+     * Returns the largest integer less than or equal to the number.
+     *
+     * Throws `FloatDomainError` for `NaN`, `Infinity`, and `-Infinity`.
+     *
+     * **Difference to Ruby:** `ndigits` argument not supported yet.
      *
      * @example
      *      (5.7).floor()
-     *      => 5
+     *      // => 5
+     *
+     *      (-0.5).floor()
+     *      // => -1
      *
      * @returns {Number}
+     * @see https://docs.ruby-lang.org/en/4.1/Float.html#method-i-floor
      */
     value: function floor() {
-            if (Typifier.isNumber(this) || Typifier.isNumberClass(this)) {
-                return Math.floor(this);
-            } else {
-                console.warn(`${Typifier.getType(this)}.floor is not a valid function`);
+        if (Typifier.isNumber(this) || Typifier.isNumberClass(this)) {
+            const num = Number(this);
+            if (Number.isNaN(num)) {
+                throw new Error('FloatDomainError (NaN)');
             }
+            if (num === Infinity) {
+                throw new Error('FloatDomainError (Infinity)');
+            }
+            if (num === -Infinity) {
+                throw new Error('FloatDomainError (-Infinity)');
+            }
+            const result = Math.floor(num);
+            return result === 0 ? 0 : result;
+        } else {
+            console.warn(`${Typifier.getType(this)}.floor is not a valid function`);
+        }
     },
     writable: true,
     configurable: true,

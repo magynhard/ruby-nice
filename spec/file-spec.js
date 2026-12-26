@@ -61,6 +61,15 @@ describe('File', function () {
         it('extracts basename with matching suffix .* without file extension', function () {
             expect(File.getBasename('/home/user/document40', '.*')).toEqual('document40');
         });
+        it('"File.basename(\\"/\\")" → "/"', function () {
+            expect(File.getBasename('/')).toEqual('/');
+        });
+        it('"File.basename(\\"\\")" → ""', function () {
+            expect(File.getBasename('')).toEqual('');
+        });
+        it('"File.basename(\\"a/b/\\")" → "b"', function () {
+            expect(File.getBasename('a/b/')).toEqual('b');
+        });
     });
 });
 
@@ -81,6 +90,42 @@ describe('File', function () {
         });
         it('extracts dirname when ending slash and space', function () {
             expect(File.getDirname('/home/user/document4/ ')).toEqual('/home/user/document4');
+        });
+        it('"File.dirname(\\"file.txt\\")" → "."', function () {
+            expect(File.getDirname('file.txt')).toEqual('.');
+        });
+        it('"File.dirname(\\"\\")" → "."', function () {
+            expect(File.getDirname('')).toEqual('.');
+        });
+        it('"File.dirname(\\"/\\")" → "/"', function () {
+            expect(File.getDirname('/')).toEqual('/');
+        });
+        it('"File.dirname(\\"/a\\")" → "/"', function () {
+            expect(File.getDirname('/a')).toEqual('/');
+        });
+        it('"File.dirname(\\"a/b\\")" → "a"', function () {
+            expect(File.getDirname('a/b')).toEqual('a');
+        });
+        it('"File.dirname(\\"a/b/\\")" → "a"', function () {
+            expect(File.getDirname('a/b/')).toEqual('a');
+        });
+        it('"File.dirname(\\"/home/user/documents/\\")" → "/home/user"', function () {
+            expect(File.getDirname('/home/user/documents/')).toEqual('/home/user');
+        });
+        it('handles Windows drive-letter roots', function () {
+            expect(File.getDirname('C:/file')).toEqual('C:/');
+            expect(File.getDirname('C:/')).toEqual('C:/');
+            expect(File.getDirname('C:\\\\file.txt')).toEqual('C:/');
+        });
+    });
+    describe('normalizePath()', function () {
+        it('keeps root slash', function () {
+            expect(File.normalizePath('/')).toEqual('/');
+            expect(File.normalizePath('///')).toEqual('/');
+        });
+        it('keeps Windows drive-letter root slash', function () {
+            expect(File.normalizePath('C:/')).toEqual('C:/');
+            expect(File.normalizePath('C:\\\\')).toEqual('C:/');
         });
     });
 });
