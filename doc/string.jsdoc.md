@@ -88,6 +88,7 @@ Matching the pattern (which may be a Regexp or a String).
 
 For each match, a result is generated and either added to the result array. If the pattern contains no groups, each individual result consists of the matched string.
 If the pattern contains groups, each individual result is itself an array containing one entry per group.
+**See**: https://docs.ruby-lang.org/en/4.0/String.html#method-i-scan  
 
 | Param | Type |
 | --- | --- |

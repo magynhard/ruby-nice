@@ -20,6 +20,7 @@ Iterates over all elements of the array
 Breaks if returning false
 
 **Returns**: <code>Array.&lt;any&gt;</code> - returns itself  
+**See**: https://docs.ruby-lang.org/en/4.0/Enumerable.html#method-i-each_with_index  
 
 | Param | Type |
 | --- | --- |
@@ -39,6 +40,7 @@ Breaks if returning false
 Returns a new array that is a one dimensional flattening of itself.
 
 Different to Javascript flat(), which only flattens one dimension.
+**See**: https://docs.ruby-lang.org/en/4.0/Array.html#method-i-flatten  
 
 **Example**
 ```js
@@ -48,6 +50,7 @@ Different to Javascript flat(), which only flattens one dimension.
 
 ### array.getFirst() &rarr; <code>any</code>
 Returns the first element of the array
+**See**: https://docs.ruby-lang.org/en/4.0/Array.html#method-i-first  
 
 **Example**
 ```js
@@ -57,6 +60,7 @@ Returns the first element of the array
 
 ### array.getLast() &rarr; <code>any</code>
 Returns the last element of the array
+**See**: https://docs.ruby-lang.org/en/4.0/Array.html#method-i-last  
 
 **Example**
 ```js
@@ -68,6 +72,7 @@ Returns the last element of the array
 Returns the max element of the array. All values must be of type number.
 
 **Returns**: <code>number</code> \| <code>null</code> - returns null if array is empty  
+**See**: https://docs.ruby-lang.org/en/4.0/Array.html#method-i-max  
 
 **Example**
 ```js
@@ -79,6 +84,7 @@ Returns the max element of the array. All values must be of type number.
 Returns the min element of the array. All values must be of type number.
 
 **Returns**: <code>number</code> \| <code>null</code> - returns null if array is empty  
+**See**: https://docs.ruby-lang.org/en/4.0/Array.html#method-i-min  
 
 **Example**
 ```js
@@ -88,6 +94,7 @@ Returns the min element of the array. All values must be of type number.
 
 ### array.getSample() &rarr; <code>any</code>
 Returns a random element of the array
+**See**: https://docs.ruby-lang.org/en/4.0/Array.html#method-i-sample  
 
 **Example**
 ```js

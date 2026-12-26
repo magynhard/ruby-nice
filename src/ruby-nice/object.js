@@ -26,6 +26,7 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
          *
          * @param {eachObjectLoopCallback|eachArrayLoopCallback} loop_function
          * @returns {Object<any>} returns itself
+         * @see https://docs.ruby-lang.org/en/4.0/Enumerable.html#method-i-each_with_index
          */
         eachWithIndex(loop_function) {
         }
@@ -41,6 +42,7 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
          *
          * @param {eachObjectLoopCallback} loop_function
          * @returns {Array<any>} new array of the callback results
+         * @see https://docs.ruby-lang.org/en/4.0/Enumerable.html#method-i-map
          */
         mapObject(loop_function) {
         }
@@ -57,6 +59,8 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
          *
          * @param {eachObjectLoopCallback} loop_function
          * @returns {Object} new object with the entries the callback returned truthy for
+         * @see https://docs.ruby-lang.org/en/4.0/Hash.html#method-i-select
+         * @see https://docs.ruby-lang.org/en/4.0/Hash.html#method-i-filter
          */
         filterObject(loop_function) {
         }
@@ -69,6 +73,7 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
          *      // => { a: 'one' }
          *
          * @returns {Object}
+         * @see https://docs.ruby-lang.org/en/4.0/Enumerable.html#method-i-first
          */
         getFirst() {
         }
@@ -113,6 +118,7 @@ Object.defineProperty(Object.prototype, 'eachWithIndex', {
      *
      * @param {eachObjectLoopCallback|eachArrayLoopCallback} loop_function
      * @returns {Object<any>} returns itself
+     * @see https://docs.ruby-lang.org/en/4.0/Enumerable.html#method-i-each_with_index
      */
     value: function eachWithIndex(loop_function) {
         if (!Typifier.isArray(this) && !Typifier.isObject(this)) {
@@ -163,6 +169,7 @@ Object.defineProperty(Object.prototype, 'mapObject', {
      *
      * @param {eachObjectLoopCallback} loop_function
      * @returns {Array<any>} new array of the callback results
+     * @see https://docs.ruby-lang.org/en/4.0/Enumerable.html#method-i-map
      */
     value: function mapObject(loop_function) {
         if (!Typifier.isObject(this)) {
@@ -202,6 +209,8 @@ Object.defineProperty(Object.prototype, 'filterObject', {
      *
      * @param {eachObjectLoopCallback} loop_function
      * @returns {Object} new object with the entries the callback returned truthy for
+     * @see https://docs.ruby-lang.org/en/4.0/Hash.html#method-i-select
+     * @see https://docs.ruby-lang.org/en/4.0/Hash.html#method-i-filter
      */
     value: function filterObject(loop_function) {
         if (!Typifier.isObject(this)) {
@@ -246,6 +255,7 @@ Object.defineProperty(Object.prototype, 'getFirst', {
      *      // => { a: 'one' }
      *
      * @returns {Object}
+     * @see https://docs.ruby-lang.org/en/4.0/Enumerable.html#method-i-first
      */
     value: function getFirst() {
         if (Typifier.is('Column', this)) return; // compatibility workaround for 'table-layout' package

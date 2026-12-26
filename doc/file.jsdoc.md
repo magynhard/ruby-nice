@@ -32,6 +32,7 @@ For Node.js only, does not work inside a browser.
 Delete file(s) synchronously
 
 **Returns**: <code>number</code> - number of deleted files  
+**See**: https://docs.ruby-lang.org/en/4.0/File.html#method-c-delete  
 
 | Param | Type |
 | --- | --- |
@@ -54,6 +55,7 @@ Converts a pathname to an absolute pathname
 '~' are not resolved.
 
 **Returns**: <code>string</code> - absolute pathname  
+**See**: https://docs.ruby-lang.org/en/4.0/File.html#method-c-absolute_path  
 
 | Param | Type | Description |
 | --- | --- | --- |
@@ -74,6 +76,7 @@ File.getAbsolutePath('/documents/letter.txt')
 
 ### File.getAccessTime(file_name) &rarr; <code>Date</code>
 Returns the last access time for the file as a Date object.
+**See**: https://docs.ruby-lang.org/en/4.0/File.html#method-c-atime  
 
 | Param | Type |
 | --- | --- |
@@ -118,6 +121,7 @@ File.getBasename('/home/user/documents/image.jpg','.*')
 
 ### File.getBirthTime(file_name) &rarr; <code>Date</code>
 Returns the birth time for the file as a Date object.
+**See**: https://docs.ruby-lang.org/en/4.0/File.html#method-c-birthtime  
 
 | Param | Type |
 | --- | --- |
@@ -166,6 +170,7 @@ drive-letter roots (e.g. `C:/file` → `C:/`) are always handled like Ruby on Wi
 Get the size of the given file in bytes
 
 **Returns**: <code>number</code> - size in bytes  
+**See**: https://docs.ruby-lang.org/en/4.0/File.html#method-c-size  
 
 | Param | Type |
 | --- | --- |
@@ -185,6 +190,7 @@ Converts a pathname to an absolute pathname
 '~' is resolved to the home directory, '~user' to the given users home directory.
 
 **Returns**: <code>string</code> - absolute pathname  
+**See**: https://docs.ruby-lang.org/en/4.0/File.html#method-c-expand_path  
 
 | Param | Type | Description |
 | --- | --- | --- |
@@ -213,6 +219,7 @@ File.expandPath('~otheruser/documents/letter.txt')
 Check if given file name exists and is a directory
 
 **Returns**: <code>boolean</code> - true if file exists and is a directory, otherwise false  
+**See**: https://docs.ruby-lang.org/en/4.0/File.html#method-c-directory-3F  
 
 | Param | Type | Description |
 | --- | --- | --- |
@@ -230,6 +237,7 @@ File.isDirectory('/home/user/documents')
 Check if given file exists but has no content
 
 **Returns**: <code>boolean</code> - true if file exists and has zero content, otherwise false  
+**See**: https://docs.ruby-lang.org/en/4.0/File.html#method-c-empty-3F  
 
 | Param | Type | Description |
 | --- | --- | --- |
@@ -247,6 +255,7 @@ File.isEmpty('empty_file.txt')
 Check if given file name exists
 
 **Returns**: <code>boolean</code> - true if file exists, otherwise false  
+**See**: https://docs.ruby-lang.org/en/4.0/File.html#method-c-exist-3F  
 
 | Param | Type | Description |
 | --- | --- | --- |
@@ -264,6 +273,7 @@ File.isExisting('some_file.txt')
 Check if given file name exists and is a file
 
 **Returns**: <code>boolean</code> - true if file exists and is a file, otherwise false  
+**See**: https://docs.ruby-lang.org/en/4.0/File.html#method-c-file-3F  
 
 | Param | Type | Description |
 | --- | --- | --- |
@@ -282,6 +292,7 @@ File.isFile('/home/user/documents')
 
 ### File.join(...paths) &rarr; <code>string</code>
 Join all given path segments together.
+**See**: https://docs.ruby-lang.org/en/4.0/File.html#method-c-join  
 
 | Param | Type |
 | --- | --- |
@@ -321,6 +332,7 @@ File.normalizePath('/home/user/documents/')
 
 ### File.read(file_name, [opt]) &rarr; <code>string</code>
 Read file and return its content synchronously
+**See**: https://docs.ruby-lang.org/en/4.0/IO.html#method-c-read  
 
 | Param | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -339,6 +351,7 @@ const content = File.read('myFile.txt', { encoding: 'utf8', length: 100, offset:
 
 ### File.rename(file_name, new_path)
 Rename the given file
+**See**: https://docs.ruby-lang.org/en/4.0/File.html#method-c-rename  
 
 | Param | Type | Description |
 | --- | --- | --- |
@@ -371,6 +384,7 @@ const data_uri = File.readAsDataUri('image.png');
 
 ### File.write(name, data, [opt]) &rarr; <code>string</code>
 Write into file synchronously.
+**See**: https://docs.ruby-lang.org/en/4.0/IO.html#method-c-write  
 
 | Param | Type | Default | Description |
 | --- | --- | --- | --- |

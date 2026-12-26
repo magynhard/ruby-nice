@@ -28,6 +28,7 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
          *
          * @param {eachArrayLoopCallback} loop_function
          * @returns {Array<any>} returns itself
+         * @see https://docs.ruby-lang.org/en/4.0/Enumerable.html#method-i-each_with_index
          */
         eachWithIndex(loop_function) {
         }
@@ -42,6 +43,7 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
          * [[1, 2], [3, [4, 5]]].flatten() // => [1, 2, 3, 4, 5]
          *
          * @returns {Array}
+         * @see https://docs.ruby-lang.org/en/4.0/Array.html#method-i-flatten
          */
         flatten() {
         }
@@ -53,6 +55,7 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
          *      ['one','two','three'].getFirst() // => 'one'
          *
          * @returns {any}
+         * @see https://docs.ruby-lang.org/en/4.0/Array.html#method-i-first
          */
         getFirst() {
         }
@@ -64,6 +67,7 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
          *      ['one','two','three'].getLast() // => 'three'
          *
          * @returns {any}
+         * @see https://docs.ruby-lang.org/en/4.0/Array.html#method-i-last
          */
         getLast() {
         }
@@ -75,6 +79,7 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
          *      [3,7,2].getMax() // => 7
          *
          * @returns {number|null} returns null if array is empty
+         * @see https://docs.ruby-lang.org/en/4.0/Array.html#method-i-max
          */
         getMax() {
         }
@@ -86,6 +91,7 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
          *      [3,7,2,9].getMin() // => 2
          *
          * @returns {number|null} returns null if array is empty
+         * @see https://docs.ruby-lang.org/en/4.0/Array.html#method-i-min
          */
         getMin() {
         }
@@ -97,6 +103,7 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
          *      ['one','two','three'].getSample() // => 'two'
          *
          * @returns {any}
+         * @see https://docs.ruby-lang.org/en/4.0/Array.html#method-i-sample
          */
         getSample() {
         }
@@ -121,6 +128,7 @@ Object.defineProperty(Array.prototype, 'flatten', {
      * [[1, 2], [3, [4, 5]]].flatten() // => [1, 2, 3, 4, 5]
      *
      * @returns {Array}
+     * @see https://docs.ruby-lang.org/en/4.0/Array.html#method-i-flatten
      */
     value: function flatten() {
         const recursiveFlat = (array) => {
@@ -146,6 +154,7 @@ Object.defineProperty(Array.prototype, 'getMax', {
      *      [3,7,2].getMax() // => 7
      *
      * @returns {number|null} returns null if array is empty
+     * @see https://docs.ruby-lang.org/en/4.0/Array.html#method-i-max
      */
     value: function getMax() {
         if(this.length === 0) return null;
@@ -164,6 +173,7 @@ Object.defineProperty(Array.prototype, 'getMin', {
      *      [3,7,2,9].getMin() // => 2
      *
      * @returns {number|null} returns null if array is empty
+     * @see https://docs.ruby-lang.org/en/4.0/Array.html#method-i-min
      */
     value: function getMin() {
         if(this.length === 0) return null;

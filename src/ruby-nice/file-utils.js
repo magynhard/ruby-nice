@@ -30,6 +30,7 @@ class FileUtils {
      * @param {string|Array<string>} src path(s) to source file(s)
      * @param {string} dest path to destination
      * @param {number|fs.constants.COPYFILE_EXCL|fs.constants.COPYFILE_FICLONE|fs.constants.COPYFILE_FICLONE_FORCE} mode specify behaviour of copy operation
+     * @see https://docs.ruby-lang.org/en/4.0/FileUtils.html#method-c-copy
      */
     static copy(src, dest, mode) {
         const self = FileUtils;
@@ -81,6 +82,7 @@ class FileUtils {
      * @param {string|Array<string>} src path(s) to source file(s)
      * @param {string} dest path to destination
      * @param {number|fs.constants.COPYFILE_EXCL|fs.constants.COPYFILE_FICLONE|fs.constants.COPYFILE_FICLONE_FORCE} mode specify behaviour of copy operation
+     * @see https://docs.ruby-lang.org/en/4.0/FileUtils.html#method-c-cp
      */
     static cp(src, dest, mode) {
         const self = FileUtils;
@@ -104,6 +106,7 @@ class FileUtils {
      * @param {string|Array<string>} src path(s) to source file(s)
      * @param {string} dest path to destination
      * @param {number|fs.constants.COPYFILE_EXCL|fs.constants.COPYFILE_FICLONE|fs.constants.COPYFILE_FICLONE_FORCE} mode specify behaviour of copy operation
+     * @see https://docs.ruby-lang.org/en/4.0/FileUtils.html#method-c-cp_r
      */
     static cpR(src, dest, mode) {
         const self = FileUtils;
@@ -167,6 +170,7 @@ class FileUtils {
      * FileUtils.mkdirP('/path/to/create/directory');
      *
      * @param {string|Array<string>} file_name path(s) to create
+     * @see https://docs.ruby-lang.org/en/4.0/FileUtils.html#method-c-mkdir_p
      */
     static mkdirP(file_name) {
         const self = FileUtils;
@@ -192,6 +196,7 @@ class FileUtils {
      * @param {string}  dest
      * @param {Object} options
      * @param {boolean} options.noop=false
+     * @see https://docs.ruby-lang.org/en/4.0/FileUtils.html#method-c-move
      */
     static move(source, dest, options = {}) {
         const self = FileUtils;
@@ -213,6 +218,7 @@ class FileUtils {
      * @param {string}  dest
      * @param {Object} options
      * @param {boolean} options.noop=false
+     * @see https://docs.ruby-lang.org/en/4.0/FileUtils.html#method-c-mv
      */
     static mv(source, dest, options = {}) {
         const self = FileUtils;
@@ -228,6 +234,7 @@ class FileUtils {
      * FileUtils.rmRf('/path/to/delete/directory');
      *
      * @param {string|Array<string>} file_name path(s) to delete recursively
+     * @see https://docs.ruby-lang.org/en/4.0/FileUtils.html#method-c-rm_rf
      */
     static rmRf(file_name) {
         const self = FileUtils;
@@ -246,6 +253,7 @@ class FileUtils {
      *
      * @param {string|Array<string>} file_name path(s) to delete recursively
      * @param {{force: boolean}} opt options
+     * @see https://docs.ruby-lang.org/en/4.0/FileUtils.html#method-c-rm_r
      */
     static rmR(file_name, opt) {
         const self = FileUtils;

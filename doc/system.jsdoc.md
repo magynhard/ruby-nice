@@ -18,6 +18,7 @@ For Node.js only, does not work inside a browser.
 
 ### System.run(command) &rarr; <code>string</code>
 Run a system command synchronously and return the output (stdout/stderr).
+**See**: https://docs.ruby-lang.org/en/4.0/Kernel.html#method-i-60  
 
 | Param | Type |
 | --- | --- |
@@ -32,6 +33,7 @@ let output = System.run('ls -la');
 
 ### System.system(command) &rarr; <code>number</code>
 Run a system command synchronously and return the return code.
+**See**: https://docs.ruby-lang.org/en/4.0/Kernel.html#method-i-system  
 
 | Param | Type |
 | --- | --- |
@@ -48,6 +50,7 @@ let return_code = System.system('ls -la');
 Run a system command synchronously and return the child process Object.
 
 **Returns**: <code>Object</code> - child process object  
+**See**: https://docs.ruby-lang.org/en/4.0/Kernel.html#method-i-exec  
 
 | Param | Type |
 | --- | --- |

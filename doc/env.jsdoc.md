@@ -15,6 +15,7 @@ For Node.js only, does not work inside a browser.
 
 ### Env.get(name) &rarr; <code>string</code>
 Get value of given environment variable name in current process
+**See**: https://docs.ruby-lang.org/en/4.0/ENV.html#method-c-5B-5D  
 
 | Param | Type |
 | --- | --- |
@@ -30,6 +31,7 @@ Get value of given environment variable name in current process
 
 ### Env.set(name, value) &rarr; <code>string</code>
 Set value of given environment variable name in current process
+**See**: https://docs.ruby-lang.org/en/4.0/ENV.html#method-c-5B-5D-3D  
 
 | Param | Type |
 | --- | --- |

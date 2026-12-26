@@ -30,6 +30,7 @@ class File {
      *
      * @param {...string} file_name
      * @returns {number} number of deleted files
+     * @see https://docs.ruby-lang.org/en/4.0/File.html#method-c-delete
      */
     static delete(...file_name) {
         const self = File;
@@ -59,7 +60,7 @@ class File {
      * @param {string} file_name path of the file to expand
      * @param {string} [dir_string] optional starting point of the given path
      * @returns {string} absolute pathname
-     *
+     * @see https://docs.ruby-lang.org/en/4.0/File.html#method-c-absolute_path
      */
     static getAbsolutePath(file_name, dir_string="") {
         const self = File;
@@ -81,6 +82,7 @@ class File {
      *
      * @param {string} file_name
      * @returns {Date}
+     * @see https://docs.ruby-lang.org/en/4.0/File.html#method-c-atime
      */
     static getAccessTime(file_name) {
         RubyNice.ensureRunningInNodeJs();
@@ -138,6 +140,7 @@ class File {
      *
      * @param {string} file_name
      * @returns {Date}
+     * @see https://docs.ruby-lang.org/en/4.0/File.html#method-c-birthtime
      */
     static getBirthTime(file_name) {
         RubyNice.ensureRunningInNodeJs();
@@ -199,6 +202,7 @@ class File {
      *
      * @param {string} file_name
      * @returns {number} size in bytes
+     * @see https://docs.ruby-lang.org/en/4.0/File.html#method-c-size
      */
     static getSize(file_name) {
         const self = File;
@@ -230,7 +234,7 @@ class File {
      * @param {string} file_name path of the file to expand
      * @param {string} [dir_string] optional starting point of the given path
      * @returns {string} absolute pathname
-     *
+     * @see https://docs.ruby-lang.org/en/4.0/File.html#method-c-expand_path
      */
     static expandPath(file_name, dir_string = "") {
         const self = File;
@@ -255,7 +259,7 @@ class File {
      *
      * @param {string} file_name path of the file to check
      * @returns {boolean} true if file exists and is a directory, otherwise false
-     *
+     * @see https://docs.ruby-lang.org/en/4.0/File.html#method-c-directory-3F
      */
     static isDirectory(file_name) {
         const self = File;
@@ -273,7 +277,7 @@ class File {
      *
      * @param {string} file_name path of the file to check
      * @returns {boolean} true if file exists and has zero content, otherwise false
-     *
+     * @see https://docs.ruby-lang.org/en/4.0/File.html#method-c-empty-3F
      */
     static isEmpty(file_name) {
         const self = File;
@@ -291,7 +295,7 @@ class File {
      *
      * @param {string} file_name path of the file to check
      * @returns {boolean} true if file exists, otherwise false
-     *
+     * @see https://docs.ruby-lang.org/en/4.0/File.html#method-c-exist-3F
      */
     static isExisting(file_name) {
         RubyNice.ensureRunningInNodeJs();
@@ -311,7 +315,7 @@ class File {
      *
      * @param {string} file_name path of the file to check
      * @returns {boolean} true if file exists and is a file, otherwise false
-     *
+     * @see https://docs.ruby-lang.org/en/4.0/File.html#method-c-file-3F
      */
     static isFile(file_name) {
         const self = File;
@@ -332,6 +336,7 @@ class File {
      *
      * @param {...string} paths
      * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/File.html#method-c-join
      */
     static join(...paths) {
         const self = File;
@@ -373,6 +378,7 @@ class File {
      * @param {Number} [opt.length]
      * @param {Number} [opt.offset]
      * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/IO.html#method-c-read
      */
     static read(file_name, opt) {
         const self = File;
@@ -396,6 +402,7 @@ class File {
      *
      * @param {string} file_name path to original file
      * @param {string} new_path path to new file
+     * @see https://docs.ruby-lang.org/en/4.0/File.html#method-c-rename
      */
     static rename(file_name, new_path) {
         const self = File;
@@ -438,6 +445,7 @@ class File {
      * @param {'utf8' | 'binary' | 'buffer'} [opt.encoding='utf8']
      * @param {'rs+' | 'ws' | 'as'} [opt.flag='ws']
      * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/IO.html#method-c-write
      */
     static write(name, data, opt) {
         const self = File;

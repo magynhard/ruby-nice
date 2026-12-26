@@ -38,6 +38,7 @@ class Dir {
      * @param {object} options of npm package 'glob'
      * @param {string} base_path shortcut of options.cwd with higher prio
      * @returns {Array<string>}
+     * @see https://docs.ruby-lang.org/en/4.0/Dir.html#method-c-glob
      */
     static glob(pattern, options, base_path) {
         RubyNice.ensureRunningInNodeJs();
@@ -75,6 +76,7 @@ class Dir {
      *  // => /home/user/project
      *
      * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/Dir.html#method-c-pwd
      */
     static pwd() {
         RubyNice.ensureRunningInNodeJs();
@@ -95,6 +97,7 @@ class Dir {
      *
      * @param {string} dir
      * @throws {Error} if directory can not be changed
+     * @see https://docs.ruby-lang.org/en/4.0/Dir.html#method-c-chdir
      */
     static chdir(dir) {
         RubyNice.ensureRunningInNodeJs();
@@ -146,6 +149,7 @@ class Dir {
      *
      * @param {string} file_name
      * @returns {boolean}
+     * @see https://docs.ruby-lang.org/en/4.0/Dir.html#method-c-exist-3F
      */
     static isExisting(file_name) {
         RubyNice.ensureRunningInNodeJs();
@@ -160,6 +164,7 @@ class Dir {
      * Dir.getHome(); // => /home/username
      *
      * @return {string}
+     * @see https://docs.ruby-lang.org/en/4.0/Dir.html#method-c-home
      */
     static getHome() {
         RubyNice.ensureRunningInNodeJs();

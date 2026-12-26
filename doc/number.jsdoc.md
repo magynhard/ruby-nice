@@ -17,6 +17,7 @@ Loops n times
 Breaks if returning false
 
 **Returns**: [<code>Number</code>](#Number) - returns itself  
+**See**: https://docs.ruby-lang.org/en/4.0/Integer.html#method-i-times  
 
 | Param | Type |
 | --- | --- |
@@ -38,7 +39,11 @@ Rounds the number to the nearest integer, rounding half away from zero.
 Throws `FloatDomainError` for `NaN`, `Infinity`, and `-Infinity`.
 
 **Difference to Ruby:** `ndigits` argument not supported yet.
-**See**: https://docs.ruby-lang.org/en/4.0/Float.html#method-i-round  
+**See**
+
+- https://docs.ruby-lang.org/en/4.0/Float.html#method-i-round
+- https://docs.ruby-lang.org/en/4.0/Integer.html#method-i-round
+
 
 **Example**
 ```js
@@ -56,7 +61,11 @@ Returns the largest integer less than or equal to the number.
 Throws `FloatDomainError` for `NaN`, `Infinity`, and `-Infinity`.
 
 **Difference to Ruby:** `ndigits` argument not supported yet.
-**See**: https://docs.ruby-lang.org/en/4.0/Float.html#method-i-floor  
+**See**
+
+- https://docs.ruby-lang.org/en/4.0/Float.html#method-i-floor
+- https://docs.ruby-lang.org/en/4.0/Integer.html#method-i-floor
+
 
 **Example**
 ```js
@@ -74,7 +83,11 @@ Returns the smallest integer greater than or equal to the number.
 Throws `FloatDomainError` for `NaN`, `Infinity`, and `-Infinity`.
 
 **Difference to Ruby:** `ndigits` argument not supported yet.
-**See**: https://docs.ruby-lang.org/en/4.0/Float.html#method-i-ceil  
+**See**
+
+- https://docs.ruby-lang.org/en/4.0/Float.html#method-i-ceil
+- https://docs.ruby-lang.org/en/4.0/Integer.html#method-i-ceil
+
 
 **Example**
 ```js

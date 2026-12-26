@@ -25,6 +25,7 @@ class System {
      *
      * @param {string} command
      * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/Kernel.html#method-i-60
      */
     static run(command) {
         RubyNice.ensureRunningInNodeJs();
@@ -47,6 +48,7 @@ class System {
      *
      * @param {string} command
      * @returns {number}
+     * @see https://docs.ruby-lang.org/en/4.0/Kernel.html#method-i-system
      */
     static system(command) {
         RubyNice.ensureRunningInNodeJs();
@@ -63,6 +65,7 @@ class System {
      *
      * @param {string} command
      * @returns {{pid: number, output: Array, stdout: Buffer|string, stderr: Buffer|string, status: number|null, signal: string|null, error: Error}} child process object
+     * @see https://docs.ruby-lang.org/en/4.0/Kernel.html#method-i-exec
      */
     static exec(command) {
         RubyNice.ensureRunningInNodeJs();

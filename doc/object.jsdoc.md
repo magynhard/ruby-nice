@@ -19,6 +19,7 @@ Iterates over all elements of the object
 Breaks if returning false
 
 **Returns**: <code>Object.&lt;any&gt;</code> - returns itself  
+**See**: https://docs.ruby-lang.org/en/4.0/Enumerable.html#method-i-each_with_index  
 
 | Param | Type |
 | --- | --- |
@@ -38,6 +39,7 @@ Breaks if returning false
 Maps over all first level elements of an object
 
 **Returns**: <code>Array.&lt;any&gt;</code> - new array of the callback results  
+**See**: https://docs.ruby-lang.org/en/4.0/Enumerable.html#method-i-map  
 
 | Param | Type |
 | --- | --- |
@@ -58,6 +60,11 @@ Filter over all first level elements of an object
 The object gets deep cloned, to ensure references of sub objects are not preserved.
 
 **Returns**: [<code>Object</code>](#Object) - new object with the entries the callback returned truthy for  
+**See**
+
+- https://docs.ruby-lang.org/en/4.0/Hash.html#method-i-select
+- https://docs.ruby-lang.org/en/4.0/Hash.html#method-i-filter
+
 
 | Param | Type |
 | --- | --- |
@@ -75,6 +82,7 @@ The object gets deep cloned, to ensure references of sub objects are not preserv
 
 ### object.getFirst() &rarr; [<code>Object</code>](#Object)
 Returns the first element of the object
+**See**: https://docs.ruby-lang.org/en/4.0/Enumerable.html#method-i-first  
 
 **Example**
 ```js

@@ -25,6 +25,7 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
          *
          * @param {eachIndexLoopCallback} loop_function
          * @returns {Number} returns itself
+         * @see https://docs.ruby-lang.org/en/4.0/Integer.html#method-i-times
          */
         timesWithIndex(loop_function) {
         }
@@ -45,6 +46,7 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
          *
          * @returns {Number}
          * @see https://docs.ruby-lang.org/en/4.0/Float.html#method-i-round
+         * @see https://docs.ruby-lang.org/en/4.0/Integer.html#method-i-round
          */
         round() {
         }
@@ -65,6 +67,7 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
          *
          * @returns {Number}
          * @see https://docs.ruby-lang.org/en/4.0/Float.html#method-i-floor
+         * @see https://docs.ruby-lang.org/en/4.0/Integer.html#method-i-floor
          */
         floor() {
         }
@@ -85,6 +88,7 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
          *
          * @returns {Number}
          * @see https://docs.ruby-lang.org/en/4.0/Float.html#method-i-ceil
+         * @see https://docs.ruby-lang.org/en/4.0/Integer.html#method-i-ceil
          */
         ceil() {
         }
@@ -111,6 +115,7 @@ Object.defineProperty(Number.prototype, 'timesWithIndex', {
      *
      * @param {eachIndexLoopCallback} loop_function
      * @returns {Number} returns itself
+     * @see https://docs.ruby-lang.org/en/4.0/Integer.html#method-i-times
      */
     value: function timesWithIndex(loop_function) {
         if (typeof loop_function === 'undefined') {
@@ -148,6 +153,7 @@ Object.defineProperty(Number.prototype, 'round', {
      *
      * @returns {Number}
      * @see https://docs.ruby-lang.org/en/4.0/Float.html#method-i-round
+     * @see https://docs.ruby-lang.org/en/4.0/Integer.html#method-i-round
      */
     value: function round() {
         const num = Number(this);
@@ -185,6 +191,7 @@ Object.defineProperty(Number.prototype, 'ceil', {
      *
      * @returns {Number}
      * @see https://docs.ruby-lang.org/en/4.0/Float.html#method-i-ceil
+     * @see https://docs.ruby-lang.org/en/4.0/Integer.html#method-i-ceil
      */
     value: function ceil() {
         const num = Number(this);
@@ -222,6 +229,7 @@ Object.defineProperty(Number.prototype, 'floor', {
      *
      * @returns {Number}
      * @see https://docs.ruby-lang.org/en/4.0/Float.html#method-i-floor
+     * @see https://docs.ruby-lang.org/en/4.0/Integer.html#method-i-floor
      */
     value: function floor() {
         const num = Number(this);

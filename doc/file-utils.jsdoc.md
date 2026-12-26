@@ -20,6 +20,7 @@ For Node.js only, does not work inside a browser.
 
 ### FileUtils.copy(src, dest, mode)
 Copy file
+**See**: https://docs.ruby-lang.org/en/4.0/FileUtils.html#method-c-copy  
 
 | Param | Type | Description |
 | --- | --- | --- |
@@ -40,6 +41,7 @@ FileUtils.copy(['file1.txt', 'file2.txt'], 'destination_directory');
 
 ### FileUtils.cp(src, dest, mode)
 Copy file (alias for FileUtils.copy)
+**See**: https://docs.ruby-lang.org/en/4.0/FileUtils.html#method-c-cp  
 
 | Param | Type | Description |
 | --- | --- | --- |
@@ -62,6 +64,7 @@ FileUtils.copy(['file1.txt', 'file2.txt'], 'destination_directory');
 Copies src to dest. If src is a directory, this method copies all its contents recursively. If dest is a directory, copies src to dest/src.
 
 src can be a list of files.
+**See**: https://docs.ruby-lang.org/en/4.0/FileUtils.html#method-c-cp_r  
 
 | Param | Type | Description |
 | --- | --- | --- |
@@ -95,6 +98,7 @@ Copies src to dest recursively (alias for FileUtils.cpR).
 
 ### FileUtils.mkdirP(file_name)
 Create directory recursively
+**See**: https://docs.ruby-lang.org/en/4.0/FileUtils.html#method-c-mkdir_p  
 
 | Param | Type | Description |
 | --- | --- | --- |
@@ -109,6 +113,7 @@ FileUtils.mkdirP('/path/to/create/directory');
 
 ### FileUtils.move(source, dest, options)
 Move files from source to dest
+**See**: https://docs.ruby-lang.org/en/4.0/FileUtils.html#method-c-move  
 
 | Param | Type | Default |
 | --- | --- | --- |
@@ -128,6 +133,7 @@ FileUtils.move('/home/user/file.txt', '/home/user/documents/file.txt');
 
 ### FileUtils.mv(source, dest, options)
 Move files from source to dest (alias for FileUtils.move)
+**See**: https://docs.ruby-lang.org/en/4.0/FileUtils.html#method-c-mv  
 
 | Param | Type | Default |
 | --- | --- | --- |
@@ -147,6 +153,7 @@ FileUtils.move('/home/user/file.txt', '/home/user/documents/file.txt');
 
 ### FileUtils.rmRf(file_name)
 Deletes directory recursively including its contents, force=true
+**See**: https://docs.ruby-lang.org/en/4.0/FileUtils.html#method-c-rm_rf  
 
 | Param | Type | Description |
 | --- | --- | --- |
@@ -161,6 +168,7 @@ FileUtils.rmRf('/path/to/delete/directory');
 
 ### FileUtils.rmR(file_name, opt)
 Deletes directory recursively including its contents, optionally force
+**See**: https://docs.ruby-lang.org/en/4.0/FileUtils.html#method-c-rm_r  
 
 | Param | Type | Description |
 | --- | --- | --- |

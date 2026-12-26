@@ -23,6 +23,7 @@ class Env {
      *
      * @param {string} name
      * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/ENV.html#method-c-5B-5D
      */
     static get(name) {
         RubyNice.ensureRunningInNodeJs();
@@ -40,6 +41,7 @@ class Env {
      * @param {string} name
      * @param {string} value
      * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/ENV.html#method-c-5B-5D-3D
      */
     static set(name, value) {
         RubyNice.ensureRunningInNodeJs();

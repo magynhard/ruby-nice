@@ -20,6 +20,7 @@ For Node.js only, does not work inside a browser.
 ### Dir.glob(pattern, options, base_path) &rarr; <code>Array.&lt;string&gt;</code>
 Expands pattern, which is a pattern string or an Array of pattern
 strings, and returns an array containing the matching filenames.
+**See**: https://docs.ruby-lang.org/en/4.0/Dir.html#method-c-glob  
 
 | Param | Type | Description |
 | --- | --- | --- |
@@ -43,6 +44,7 @@ strings, and returns an array containing the matching filenames.
 
 ### Dir.pwd() &rarr; <code>string</code>
 Returns the path to the current working directory of this process as a string.
+**See**: https://docs.ruby-lang.org/en/4.0/Dir.html#method-c-pwd  
 
 **Example**
 ```js
@@ -60,6 +62,7 @@ environment variable HOME, or LOGDIR or the operating systems home directory by 
 
 - <code>Error</code> if directory can not be changed
 
+**See**: https://docs.ruby-lang.org/en/4.0/Dir.html#method-c-chdir  
 
 | Param | Type |
 | --- | --- |
@@ -101,6 +104,7 @@ Dir.delete('/path/to/directory');
 
 ### Dir.isExisting(file_name) &rarr; <code>boolean</code>
 Returns true if the named file is a directory, false otherwise.
+**See**: https://docs.ruby-lang.org/en/4.0/Dir.html#method-c-exist-3F  
 
 | Param | Type |
 | --- | --- |
@@ -116,6 +120,7 @@ Dir.isExisting('/path/to/not_existing_directory'); // => false
 
 ### Dir.getHome() &rarr; <code>string</code>
 Returns the home directory of the current user.
+**See**: https://docs.ruby-lang.org/en/4.0/Dir.html#method-c-home  
 
 **Example**
 ```js

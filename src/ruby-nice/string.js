@@ -116,7 +116,7 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
          *      // => [["cr", "ue"], ["l ", "wo"]]
          *
          * @param {string|RegExp} pattern
-         *
+         * @see https://docs.ruby-lang.org/en/4.0/String.html#method-i-scan
          */
         scan(pattern) {
         }
@@ -268,7 +268,7 @@ Object.defineProperty(String.prototype, 'scan', {
      *      // => [["cr", "ue"], ["l ", "wo"]]
      *
      * @param {string|RegExp} pattern
-     *
+     * @see https://docs.ruby-lang.org/en/4.0/String.html#method-i-scan
      */
     value: function scan(pattern) {
         if(typeof pattern === "undefined") {
