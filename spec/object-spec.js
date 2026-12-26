@@ -228,6 +228,369 @@ describe('Object', function () {
 
 describe('Object', function () {
     beforeEach(function () {
+        require('../src/ruby-nice/object.js');
+    });
+    describe('rejectObject()', function () {
+        it('function is defined', function () {
+            expect(typeof {a: 1}.rejectObject).toEqual('function');
+        });
+        it('Ruby: {a: 1, b: 2, c: 3}.reject { |k, v| v > 1 } == {a: 1}', function () {
+            const sample = {a: 1, b: 2, c: 3};
+            const result = sample.rejectObject((key, value) => value > 1);
+            expect(result).toEqual({a: 1});
+            expect(sample).toEqual({a: 1, b: 2, c: 3});
+        });
+        it('passes (key, value, index) and treats false as predicate result (does not break)', function () {
+            const seen = [];
+            const result = {a: 1, b: 2, c: 3}.rejectObject((key, value, index) => {
+                seen.push([key, value, index]);
+                return false;
+            });
+            expect(seen).toEqual([['a', 1, 0], ['b', 2, 1], ['c', 3, 2]]);
+            expect(result).toEqual({a: 1, b: 2, c: 3});
+        });
+        it('handles empty objects, Unicode keys, function values, and shallow copies without structuredClone', function () {
+            expect({}.rejectObject(() => true)).toEqual({});
+            const fn = () => 42;
+            const nested = {x: 1};
+            const sample = {'ä': fn, '🚀': nested, drop: null};
+            const result = sample.rejectObject((key) => key === 'drop');
+            expect(result['ä']).toBe(fn);
+            expect(result['🚀']).toBe(nested);
+            expect(Object.keys(result)).toEqual(['ä', '🚀']);
+        });
+        it('handles __proto__ keys safely without mutating Object prototype', function () {
+            const sample = JSON.parse('{"__proto__": 1, "a": 2}');
+            const result = sample.rejectObject((key) => key === 'a');
+            expect(Object.getPrototypeOf(result)).toBe(Object.prototype);
+            expect(Object.hasOwn(result, '__proto__')).toBe(true);
+            expect(result['__proto__']).toBe(1);
+            expect(Object.keys(result)).toEqual(['__proto__']);
+        });
+        it('throws NoMethodError on non-plain-object receivers', function () {
+            class User {}
+            expect(() => new User().rejectObject(() => false)).toThrow(new Error("NoMethodError (undefined method 'rejectObject' for an instance of User)"));
+            expect(() => new Map().rejectObject(() => false)).toThrow(new Error("NoMethodError (undefined method 'rejectObject' for an instance of Map)"));
+            expect(() => [1, 2].rejectObject(() => false)).toThrow(new Error("NoMethodError (undefined method 'rejectObject' for an instance of Array)"));
+        });
+        it('throws ArgumentError when callback is missing and TypeError when not a function', function () {
+            expect(() => ({a: 1}).rejectObject()).toThrow(new Error('ArgumentError (wrong number of arguments (given 0, expected 1))'));
+            expect(() => ({a: 1}).rejectObject('x')).toThrow(new Error('TypeError (expected a function, got string)'));
+        });
+    });
+});
+
+describe('Object', function () {
+    beforeEach(function () {
+        require('../src/ruby-nice/object.js');
+    });
+    describe('compactObject()', function () {
+        it('function is defined', function () {
+            expect(typeof {a: 1}.compactObject).toEqual('function');
+        });
+        it('Ruby: {a: 1, b: nil, c: false, d: 0}.compact == {a: 1, c: false, d: 0} (plus undefined)', function () {
+            const fn = () => 1;
+            const nested = {x: 1};
+            const sample = {a: 1, b: null, c: false, d: 0, e: '', f: undefined, g: fn, h: nested};
+            const result = sample.compactObject();
+            expect(result).toEqual({a: 1, c: false, d: 0, e: '', g: fn, h: nested});
+            expect(result.g).toBe(fn);
+            expect(result.h).toBe(nested);
+            expect(Object.hasOwn(result, 'b')).toBe(false);
+            expect(Object.hasOwn(result, 'f')).toBe(false);
+        });
+        it('handles empty objects and __proto__ keys safely', function () {
+            expect({}.compactObject()).toEqual({});
+            const sample = JSON.parse('{"__proto__": null, "keep": 1}');
+            expect(sample.compactObject()).toEqual({keep: 1});
+            const keep_proto = JSON.parse('{"__proto__": 42, "drop": null}');
+            const res = keep_proto.compactObject();
+            expect(Object.getPrototypeOf(res)).toBe(Object.prototype);
+            expect(Object.hasOwn(res, '__proto__')).toBe(true);
+            expect(res['__proto__']).toBe(42);
+        });
+        it('throws NoMethodError on non-plain-object receivers', function () {
+            class User {}
+            expect(() => new User().compactObject()).toThrow(new Error("NoMethodError (undefined method 'compactObject' for an instance of User)"));
+            expect(() => [1, null].compactObject()).toThrow(new Error("NoMethodError (undefined method 'compactObject' for an instance of Array)"));
+        });
+    });
+});
+
+describe('Object', function () {
+    beforeEach(function () {
+        require('../src/ruby-nice/object.js');
+    });
+    describe('isEmptyObject()', function () {
+        it('function is defined', function () {
+            expect(typeof {}.isEmptyObject).toEqual('function');
+        });
+        it('Ruby: {}.empty? == true and {a: nil}.empty? == false', function () {
+            expect({}.isEmptyObject()).toBe(true);
+            expect({a: null}.isEmptyObject()).toBe(false);
+            expect({a: undefined}.isEmptyObject()).toBe(false);
+            expect(JSON.parse('{"__proto__": 1}').isEmptyObject()).toBe(false);
+        });
+        it('throws NoMethodError on non-plain-object receivers', function () {
+            class User {}
+            expect(() => new User().isEmptyObject()).toThrow(new Error("NoMethodError (undefined method 'isEmptyObject' for an instance of User)"));
+            expect(() => [].isEmptyObject()).toThrow(new Error("NoMethodError (undefined method 'isEmptyObject' for an instance of Array)"));
+        });
+    });
+});
+
+describe('Object', function () {
+    beforeEach(function () {
+        require('../src/ruby-nice/object.js');
+    });
+    describe('sliceObject()', function () {
+        it('function is defined', function () {
+            expect(typeof {a: 1}.sliceObject).toEqual('function');
+        });
+        it('Ruby: {a: 1, b: 2, c: 3}.slice(:c, :a, :missing) == {c: 3, a: 1}', function () {
+            const fn = () => 'hi';
+            const sample = {a: 1, b: fn, c: 3, d: undefined};
+            const result = sample.sliceObject('c', 'a', 'missing', 'd');
+            expect(result).toEqual({c: 3, a: 1, d: undefined});
+            expect(Object.keys(result)).toEqual(['c', 'a', 'd']);
+            expect(sample.sliceObject('b').b).toBe(fn);
+        });
+        it('Ruby: {a: 1}.slice == {} and ignores inherited prototype keys', function () {
+            expect({a: 1}.sliceObject()).toEqual({});
+            expect({a: 1}.sliceObject('toString', 'valueOf', 'eachWithIndex')).toEqual({});
+        });
+        it('handles __proto__ keys safely', function () {
+            const sample = JSON.parse('{"__proto__": 99, "a": 1}');
+            const result = sample.sliceObject('__proto__');
+            expect(Object.getPrototypeOf(result)).toBe(Object.prototype);
+            expect(Object.hasOwn(result, '__proto__')).toBe(true);
+            expect(result['__proto__']).toBe(99);
+        });
+        it('throws NoMethodError on non-plain-object receivers', function () {
+            class User {}
+            expect(() => new User().sliceObject('a')).toThrow(new Error("NoMethodError (undefined method 'sliceObject' for an instance of User)"));
+            expect(() => [1, 2].sliceObject(0)).toThrow(new Error("NoMethodError (undefined method 'sliceObject' for an instance of Array)"));
+        });
+    });
+});
+
+describe('Object', function () {
+    beforeEach(function () {
+        require('../src/ruby-nice/object.js');
+    });
+    describe('exceptObject()', function () {
+        it('function is defined', function () {
+            expect(typeof {a: 1}.exceptObject).toEqual('function');
+        });
+        it('Ruby: {a: 1, b: 2, c: 3}.except(:b, :missing) == {a: 1, c: 3}', function () {
+            const fn = () => 1;
+            const sample = {a: 1, b: 2, c: fn};
+            const result = sample.exceptObject('b', 'missing');
+            expect(result).toEqual({a: 1, c: fn});
+            expect(result.c).toBe(fn);
+        });
+        it('Ruby: {a: 1}.except == {a: 1} and handles __proto__', function () {
+            expect({a: 1}.exceptObject()).toEqual({a: 1});
+            const sample = JSON.parse('{"__proto__": 1, "a": 2}');
+            expect(sample.exceptObject('__proto__')).toEqual({a: 2});
+            const keep_proto = sample.exceptObject('a');
+            expect(Object.getPrototypeOf(keep_proto)).toBe(Object.prototype);
+            expect(Object.hasOwn(keep_proto, '__proto__')).toBe(true);
+            expect(keep_proto['__proto__']).toBe(1);
+        });
+        it('throws NoMethodError on non-plain-object receivers', function () {
+            class User {}
+            expect(() => new User().exceptObject('a')).toThrow(new Error("NoMethodError (undefined method 'exceptObject' for an instance of User)"));
+            expect(() => [1, 2].exceptObject(0)).toThrow(new Error("NoMethodError (undefined method 'exceptObject' for an instance of Array)"));
+        });
+    });
+});
+
+describe('Object', function () {
+    beforeEach(function () {
+        require('../src/ruby-nice/object.js');
+    });
+    describe('invertObject()', function () {
+        it('function is defined', function () {
+            expect(typeof {a: 1}.invertObject).toEqual('function');
+        });
+        it('Ruby: {a: 1, b: 2, c: 1}.invert == {"1" => "c", "2" => "b"}', function () {
+            expect({a: 1, b: 2, c: 1}.invertObject()).toEqual({'1': 'c', '2': 'b'});
+            expect({a: null, b: true, '🚀': 'ä'}.invertObject()).toEqual({'null': 'a', 'true': 'b', 'ä': '🚀'});
+            expect({}.invertObject()).toEqual({});
+        });
+        it('handles __proto__ values safely as inverted keys', function () {
+            const result = {a: '__proto__', b: 2}.invertObject();
+            expect(Object.getPrototypeOf(result)).toBe(Object.prototype);
+            expect(Object.hasOwn(result, '__proto__')).toBe(true);
+            expect(result['__proto__']).toBe('a');
+            expect(result['2']).toBe('b');
+        });
+        it('throws NoMethodError on non-plain-object receivers', function () {
+            class User {}
+            expect(() => new User().invertObject()).toThrow(new Error("NoMethodError (undefined method 'invertObject' for an instance of User)"));
+            expect(() => [1, 2].invertObject()).toThrow(new Error("NoMethodError (undefined method 'invertObject' for an instance of Array)"));
+        });
+    });
+});
+
+describe('Object', function () {
+    beforeEach(function () {
+        require('../src/ruby-nice/object.js');
+    });
+    describe('digObject()', function () {
+        it('function is defined', function () {
+            expect(typeof {a: 1}.digObject).toEqual('function');
+        });
+        it('Ruby: {a: {b: [10, 20, 30]}}.dig(:a, :b, ...) across positive, negative, float, and missing paths', function () {
+            const sample = {a: {b: [10, 20, 30]}};
+            expect(sample.digObject('a', 'b', 1)).toBe(20);
+            expect(sample.digObject('a', 'b', -1)).toBe(30);
+            expect(sample.digObject('a', 'b', 1.9)).toBe(20);
+            expect(sample.digObject('a', 'b', -1.9)).toBe(30);
+            expect(sample.digObject('a', 'b', 5)).toBeNull();
+            expect(sample.digObject('a', 'b', -5)).toBeNull();
+            expect(sample.digObject('a', 'c', 0)).toBeNull();
+            expect({a: null}.digObject('a', 'b')).toBeNull();
+            expect({a: undefined}.digObject('a', 'b')).toBeNull();
+            expect({a: undefined}.digObject('a')).toBeNull();
+            expect({a: false}.digObject('a')).toBe(false);
+            expect({a: 0}.digObject('a')).toBe(0);
+        });
+        it('preserves function values and handles __proto__ and inherited keys safely', function () {
+            const fn = () => 'ok';
+            const with_proto = JSON.parse('{"__proto__": {"x": 7}}');
+            expect({a: {fn}}.digObject('a', 'fn')).toBe(fn);
+            expect(with_proto.digObject('__proto__', 'x')).toBe(7);
+            expect({a: 1}.digObject('__proto__')).toBeNull();
+            expect({a: 1}.digObject('toString')).toBeNull();
+        });
+        it('throws ArgumentError, TypeError, RangeError, and NoMethodError matching Ruby', function () {
+            class User {}
+            expect(() => new User().digObject('a')).toThrow(new Error("NoMethodError (undefined method 'digObject' for an instance of User)"));
+            expect(() => [1, 2].digObject(0)).toThrow(new Error("NoMethodError (undefined method 'digObject' for an instance of Array)"));
+            expect(() => ({}).digObject()).toThrow(new Error('ArgumentError (wrong number of arguments (given 0, expected 1+))'));
+            expect(() => ({a: 'str'}).digObject('a', 0)).toThrow(new Error('TypeError (string does not have #dig method)'));
+            expect(() => ({a: 123}).digObject('a', 0)).toThrow(new Error('TypeError (number does not have #dig method)'));
+            expect(() => ({a: new User()}).digObject('a', 'x')).toThrow(new Error('TypeError (User does not have #dig method)'));
+            expect(() => ({a: [1, 2]}).digObject('a', '0')).toThrow(new Error('TypeError (no implicit conversion of string into Integer)'));
+            expect(() => ({a: [1, 2]}).digObject('a', NaN)).toThrow(new Error('TypeError (no implicit conversion of number into Integer)'));
+            expect(() => ({a: [1, 2]}).digObject('a', Infinity)).toThrow(new Error('RangeError (float Infinity out of range of integer)'));
+            expect(() => ({a: [1, 2]}).digObject('a', -Infinity)).toThrow(new Error('RangeError (float -Infinity out of range of integer)'));
+        });
+    });
+});
+
+describe('Object', function () {
+    beforeEach(function () {
+        require('../src/ruby-nice/object.js');
+    });
+    describe('transformKeysObject()', function () {
+        it('function is defined', function () {
+            expect(typeof {a: 1}.transformKeysObject).toEqual('function');
+        });
+        it('Ruby: transform_keys with callback, mapping object, and both', function () {
+            expect({a: 1, b: 2}.transformKeysObject((key) => key.toUpperCase())).toEqual({A: 1, B: 2});
+            expect({a: 1, b: 2, c: 3}.transformKeysObject({a: 'x', b: 'y'})).toEqual({x: 1, y: 2, c: 3});
+            expect({a: 1, b: 2, c: 3}.transformKeysObject({a: 'x'}, (key, value) => `${key}:${value}`)).toEqual({x: 1, 'b:2': 2, 'c:3': 3});
+            expect({a: 1, b: 2}.transformKeysObject(() => 'same')).toEqual({same: 2});
+            expect({a: 1, b: 2}.transformKeysObject({a: 'b', b: 'a'})).toEqual({b: 1, a: 2});
+            expect({}.transformKeysObject((k) => k)).toEqual({});
+        });
+        it('preserves function/object references and handles __proto__ safely', function () {
+            const fn = () => 1;
+            const res = {a: fn}.transformKeysObject(() => '__proto__');
+            expect(Object.getPrototypeOf(res)).toBe(Object.prototype);
+            expect(Object.hasOwn(res, '__proto__')).toBe(true);
+            expect(res['__proto__']).toBe(fn);
+        });
+        it('throws NoMethodError, ArgumentError, and TypeError on invalid receivers or arguments', function () {
+            class User {}
+            expect(() => new User().transformKeysObject((k) => k)).toThrow(new Error("NoMethodError (undefined method 'transformKeysObject' for an instance of User)"));
+            expect(() => [1, 2].transformKeysObject((k) => k)).toThrow(new Error("NoMethodError (undefined method 'transformKeysObject' for an instance of Array)"));
+            expect(() => ({a: 1}).transformKeysObject()).toThrow(new Error('ArgumentError (wrong number of arguments (given 0, expected 1..2))'));
+            expect(() => ({a: 1}).transformKeysObject((k) => k, 'extra')).toThrow(new Error('ArgumentError (wrong number of arguments (given 2, expected 1))'));
+            expect(() => ({a: 1}).transformKeysObject('bad')).toThrow(new Error('TypeError (no implicit conversion of string into Hash or Function)'));
+            expect(() => ({a: 1}).transformKeysObject(null)).toThrow(new Error('TypeError (no implicit conversion of null into Hash or Function)'));
+            expect(() => ({a: 1}).transformKeysObject({a: 'x'}, 'bad')).toThrow(new Error('TypeError (expected a function, got string)'));
+        });
+    });
+});
+
+describe('Object', function () {
+    beforeEach(function () {
+        require('../src/ruby-nice/object.js');
+    });
+    describe('transformValuesObject()', function () {
+        it('function is defined', function () {
+            expect(typeof {a: 1}.transformValuesObject).toEqual('function');
+        });
+        it('Ruby: {a: 1, b: 2}.transform_values { |v| v * 10 } == {a: 10, b: 20}', function () {
+            const seen = [];
+            const result = {a: 1, b: 2}.transformValuesObject((value, key, index) => {
+                seen.push([value, key, index]);
+                return value * 10;
+            });
+            expect(result).toEqual({a: 10, b: 20});
+            expect(seen).toEqual([[1, 'a', 0], [2, 'b', 1]]);
+            expect({}.transformValuesObject((v) => v)).toEqual({});
+        });
+        it('handles __proto__ keys and function values safely', function () {
+            const fn = () => 99;
+            const sample = JSON.parse('{"__proto__": 5}');
+            const result = sample.transformValuesObject(() => fn);
+            expect(Object.getPrototypeOf(result)).toBe(Object.prototype);
+            expect(Object.hasOwn(result, '__proto__')).toBe(true);
+            expect(result['__proto__']).toBe(fn);
+        });
+        it('throws NoMethodError, ArgumentError, and TypeError on invalid receivers or arguments', function () {
+            class User {}
+            expect(() => new User().transformValuesObject((v) => v)).toThrow(new Error("NoMethodError (undefined method 'transformValuesObject' for an instance of User)"));
+            expect(() => [1, 2].transformValuesObject((v) => v)).toThrow(new Error("NoMethodError (undefined method 'transformValuesObject' for an instance of Array)"));
+            expect(() => ({a: 1}).transformValuesObject()).toThrow(new Error('ArgumentError (wrong number of arguments (given 0, expected 1))'));
+            expect(() => ({a: 1}).transformValuesObject('x')).toThrow(new Error('TypeError (expected a function, got string)'));
+        });
+    });
+});
+
+describe('Object', function () {
+    beforeEach(function () {
+        require('../src/ruby-nice/object.js');
+    });
+    describe('fetchObject()', function () {
+        it('function is defined', function () {
+            expect(typeof {a: 1}.fetchObject).toEqual('function');
+        });
+        it('Ruby: fetch with present keys (including nil/undefined) and default/fallback', function () {
+            const fn = () => 123;
+            expect({a: 1, b: null, c: undefined, d: fn}.fetchObject('a')).toBe(1);
+            expect({a: 1, b: null}.fetchObject('b')).toBeNull();
+            expect({c: undefined}.fetchObject('c')).toBeUndefined();
+            expect({d: fn}.fetchObject('d')).toBe(fn);
+            expect({a: 1}.fetchObject('b', 42)).toBe(42);
+            expect({a: 1}.fetchObject('b', null)).toBeNull();
+            expect({a: 1}.fetchObject('b', (key) => `missing:${key}`)).toBe('missing:b');
+            expect({a: 1}.fetchObject('b', 42, (key) => `block:${key}`)).toBe('block:b');
+            expect(JSON.parse('{"__proto__": 7}').fetchObject('__proto__')).toBe(7);
+        });
+        it('throws KeyError on missing key without fallback and ignores inherited prototype keys', function () {
+            expect(() => ({a: 1}).fetchObject('b')).toThrow(new Error('KeyError (key not found: "b")'));
+            expect(() => ({a: 1}).fetchObject('toString')).toThrow(new Error('KeyError (key not found: "toString")'));
+            expect(() => ({a: 1}).fetchObject('__proto__')).toThrow(new Error('KeyError (key not found: "__proto__")'));
+        });
+        it('throws NoMethodError, ArgumentError, and TypeError on invalid receivers or arguments', function () {
+            class User {}
+            expect(() => new User().fetchObject('a')).toThrow(new Error("NoMethodError (undefined method 'fetchObject' for an instance of User)"));
+            expect(() => [1, 2].fetchObject(0)).toThrow(new Error("NoMethodError (undefined method 'fetchObject' for an instance of Array)"));
+            expect(() => ({a: 1}).fetchObject()).toThrow(new Error('ArgumentError (wrong number of arguments (given 0, expected 1..2))'));
+            expect(() => ({a: 1}).fetchObject('b', 42, 'not_fn')).toThrow(new Error('TypeError (expected a function, got string)'));
+        });
+    });
+});
+
+
+describe('Object', function () {
+    beforeEach(function () {
         // require inside, to make not available in other tests but only here in this file
         require('../src/ruby-nice/object.js');
     });

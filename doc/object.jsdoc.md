@@ -10,6 +10,16 @@ RubyNice version to add methods directly to the class by monkey patching
     * [.getFirst()](#Object+getFirst) &rarr; [<code>Object</code>](#Object)
     * [.getLast()](#Object+getLast) &rarr; [<code>Object</code>](#Object)
     * [.getSample()](#Object+getSample) &rarr; [<code>Object</code>](#Object)
+    * [.rejectObject(loop_function)](#Object+rejectObject) &rarr; [<code>Object</code>](#Object)
+    * [.compactObject()](#Object+compactObject) &rarr; [<code>Object</code>](#Object)
+    * [.isEmptyObject()](#Object+isEmptyObject) &rarr; <code>boolean</code>
+    * [.sliceObject(...keys)](#Object+sliceObject) &rarr; [<code>Object</code>](#Object)
+    * [.exceptObject(...keys)](#Object+exceptObject) &rarr; [<code>Object</code>](#Object)
+    * [.invertObject()](#Object+invertObject) &rarr; [<code>Object</code>](#Object)
+    * [.digObject(...keys)](#Object+digObject) &rarr; <code>any</code>
+    * [.transformKeysObject(map_or_fn, [fallback_fn])](#Object+transformKeysObject) &rarr; [<code>Object</code>](#Object)
+    * [.transformValuesObject(loop_function)](#Object+transformValuesObject) &rarr; [<code>Object</code>](#Object)
+    * [.fetchObject(key, [default_or_fn], [fallback_fn])](#Object+fetchObject) &rarr; <code>any</code>
 
 <a name="Object+eachWithIndex"></a>
 
@@ -108,6 +118,179 @@ Returns a random element of the object
 ```js
 { a: 'one', b: 'two', c: 'three'}.getSample() // => { b: 'two' }
 ```
+<a name="Object+rejectObject"></a>
+
+### object.rejectObject(loop_function) &rarr; [<code>Object</code>](#Object)
+Returns a new object containing entries for which the callback returns falsy
+
+**Returns**: [<code>Object</code>](#Object) - new object without the rejected entries  
+**See**: https://docs.ruby-lang.org/en/4.0/Hash.html#method-i-reject  
+
+| Param | Type |
+| --- | --- |
+| loop_function | [<code>eachObjectLoopCallback</code>](#eachObjectLoopCallback) | 
+
+
+**Example**
+```js
+{ a: 1, b: 2, c: 3 }.rejectObject((key, value) => value > 1)
+     // => { a: 1 }
+```
+<a name="Object+compactObject"></a>
+
+### object.compactObject() &rarr; [<code>Object</code>](#Object)
+Returns a new object with all null and undefined values removed
+
+**Difference to Ruby:** Removes both `null` and `undefined` values.
+
+**Returns**: [<code>Object</code>](#Object) - new object without nullish values  
+**See**: https://docs.ruby-lang.org/en/4.0/Hash.html#method-i-compact  
+
+**Example**
+```js
+{ a: 1, b: null, c: false, d: undefined }.compactObject()
+     // => { a: 1, c: false }
+```
+<a name="Object+isEmptyObject"></a>
+
+### object.isEmptyObject() &rarr; <code>boolean</code>
+Returns true if the object has no own enumerable keys
+**See**: https://docs.ruby-lang.org/en/4.0/Hash.html#method-i-empty-3F  
+
+**Example**
+```js
+{}.isEmptyObject() // => true
+     { a: 1 }.isEmptyObject() // => false
+```
+<a name="Object+sliceObject"></a>
+
+### object.sliceObject(...keys) &rarr; [<code>Object</code>](#Object)
+Returns a new object containing only the given own keys present in the object
+
+**Returns**: [<code>Object</code>](#Object) - new object with only the selected keys  
+**See**: https://docs.ruby-lang.org/en/4.0/Hash.html#method-i-slice  
+
+| Param | Type |
+| --- | --- |
+| ...keys | <code>string</code> | 
+
+
+**Example**
+```js
+{ a: 1, b: 2, c: 3 }.sliceObject('c', 'a', 'missing')
+     // => { c: 3, a: 1 }
+```
+<a name="Object+exceptObject"></a>
+
+### object.exceptObject(...keys) &rarr; [<code>Object</code>](#Object)
+Returns a new object excluding the given keys
+
+**Returns**: [<code>Object</code>](#Object) - new object without the excluded keys  
+**See**: https://docs.ruby-lang.org/en/4.0/Hash.html#method-i-except  
+
+| Param | Type |
+| --- | --- |
+| ...keys | <code>string</code> | 
+
+
+**Example**
+```js
+{ a: 1, b: 2, c: 3 }.exceptObject('b', 'missing')
+     // => { a: 1, c: 3 }
+```
+<a name="Object+invertObject"></a>
+
+### object.invertObject() &rarr; [<code>Object</code>](#Object)
+Returns a new object with keys and values swapped
+
+**Difference to Ruby:** JavaScript object keys are coerced to strings.
+
+**Returns**: [<code>Object</code>](#Object) - new object with values as keys and keys as values  
+**See**: https://docs.ruby-lang.org/en/4.0/Hash.html#method-i-invert  
+
+**Example**
+```js
+{ a: 1, b: 2, c: 1 }.invertObject()
+     // => { '1': 'c', '2': 'b' }
+```
+<a name="Object+digObject"></a>
+
+### object.digObject(...keys) &rarr; <code>any</code>
+Extracts the nested value specified by the sequence of keys
+
+**Returns**: <code>any</code> - nested value or null if any intermediate key is missing or nullish  
+**See**: https://docs.ruby-lang.org/en/4.0/Hash.html#method-i-dig  
+
+| Param | Type |
+| --- | --- |
+| ...keys | <code>string</code> \| <code>number</code> | 
+
+
+**Example**
+```js
+{ a: { b: [10, 20, 30] } }.digObject('a', 'b', -1)
+     // => 30
+```
+<a name="Object+transformKeysObject"></a>
+
+### object.transformKeysObject(map_or_fn, [fallback_fn]) &rarr; [<code>Object</code>](#Object)
+Returns a new object with keys transformed by a mapping object, callback, or both
+
+**Difference to Ruby:** JavaScript object keys are coerced to strings.
+
+**Returns**: [<code>Object</code>](#Object) - new object with transformed keys  
+**See**: https://docs.ruby-lang.org/en/4.0/Hash.html#method-i-transform_keys  
+
+| Param | Type |
+| --- | --- |
+| map_or_fn | [<code>Object</code>](#Object) \| [<code>eachObjectLoopCallback</code>](#eachObjectLoopCallback) | 
+| [fallback_fn] | [<code>eachObjectLoopCallback</code>](#eachObjectLoopCallback) | 
+
+
+**Example**
+```js
+{ a: 1, b: 2 }.transformKeysObject((key) => key.toUpperCase())
+     // => { A: 1, B: 2 }
+     { a: 1, b: 2, c: 3 }.transformKeysObject({ a: 'x' }, (key) => `${key}!`)
+     // => { x: 1, 'b!': 2, 'c!': 3 }
+```
+<a name="Object+transformValuesObject"></a>
+
+### object.transformValuesObject(loop_function) &rarr; [<code>Object</code>](#Object)
+Returns a new object with values transformed by the callback
+
+**Returns**: [<code>Object</code>](#Object) - new object with transformed values  
+**See**: https://docs.ruby-lang.org/en/4.0/Hash.html#method-i-transform_values  
+
+| Param | Type |
+| --- | --- |
+| loop_function | [<code>transformValuesObjectCallback</code>](#transformValuesObjectCallback) | 
+
+
+**Example**
+```js
+{ a: 1, b: 2 }.transformValuesObject((value) => value * 10)
+     // => { a: 10, b: 20 }
+```
+<a name="Object+fetchObject"></a>
+
+### object.fetchObject(key, [default_or_fn], [fallback_fn]) &rarr; <code>any</code>
+Returns the value for the given key, or a fallback value/callback result if missing, or throws KeyError
+**See**: https://docs.ruby-lang.org/en/4.0/Hash.html#method-i-fetch  
+
+| Param | Type |
+| --- | --- |
+| key | <code>string</code> | 
+| [default_or_fn] | <code>any</code> | 
+| [fallback_fn] | <code>function</code> | 
+
+
+**Example**
+```js
+{ a: 1 }.fetchObject('a') // => 1
+     { a: 1 }.fetchObject('b', 42) // => 42
+     { a: 1 }.fetchObject('b', (key) => `missing:${key}`) // => 'missing:b'
+```
 <a name="eachObjectLoopCallback"></a>
 
 ## eachObjectLoopCallback : <code>function</code>
@@ -117,5 +300,16 @@ Returns a random element of the object
 | --- | --- |
 | key | <code>any</code> | 
 | value | <code>any</code> | 
+| index | <code>number</code> | 
+
+<a name="transformValuesObjectCallback"></a>
+
+## transformValuesObjectCallback : <code>function</code>
+**Kind**: global typedef  
+
+| Param | Type |
+| --- | --- |
+| value | <code>any</code> | 
+| key | <code>string</code> | 
 | index | <code>number</code> | 
 

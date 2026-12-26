@@ -1,47 +1,47 @@
 # Hash Coverage Matrix
 
-Generated from Ruby 4.0 method list. **Ported:** 2 (2 exact, 0 differs) | **Open:** 39 | **Native:** 11 | **Not portable:** 21 | **Portable coverage:** 4.9%
+Generated from Ruby 4.0 method list. **Ported:** 12 (9 exact, 3 differs) | **Open:** 29 | **Native:** 11 | **Not portable:** 21 | **Portable coverage:** 29.3%
 
 | Ruby | JS | Status | Note |
 | --- | --- | --- | --- |
+| `Hash#compact` | `compactObject()` | ⚠️ ported (differs) | See `src/ruby-nice/object.js` |
+| `Hash#dig` | `digObject()` | ✅ ported |  |
+| `Hash#empty?` | `isEmptyObject()` | ✅ ported |  |
+| `Hash#except` | `exceptObject()` | ✅ ported |  |
+| `Hash#fetch` | `fetchObject()` | ✅ ported |  |
 | `Hash#filter` | `filterObject()` | ✅ ported |  |
+| `Hash#invert` | `invertObject()` | ⚠️ ported (differs) | See `src/ruby-nice/object.js` |
+| `Hash#reject` | `rejectObject()` | ✅ ported |  |
 | `Hash#select` | `filterObject()` | ✅ ported |  |
+| `Hash#slice` | `sliceObject()` | ✅ ported |  |
+| `Hash#transform_keys` | `transformKeysObject()` | ⚠️ ported (differs) | See `src/ruby-nice/object.js` |
+| `Hash#transform_values` | `transformValuesObject()` | ✅ ported |  |
 | `Hash#any?` | `isAny()` | ❌ open |  |
 | `Hash#assoc` | `assoc()` | ❌ open |  |
 | `Hash#clear` | `clearObject()` | ❌ open |  |
-| `Hash#compact` | `compactObject()` | ❌ open |  |
 | `Hash#compact!` | `compactBangObject()` | ❌ open |  |
 | `Hash#delete_if` | `deleteIf()` | ❌ open |  |
-| `Hash#dig` | `digObject()` | ❌ open |  |
 | `Hash#each` | `eachObject()` | ❌ open |  |
 | `Hash#each_key` | `eachKey()` | ❌ open |  |
 | `Hash#each_pair` | `eachPair()` | ❌ open |  |
 | `Hash#each_value` | `eachValue()` | ❌ open |  |
-| `Hash#empty?` | `isEmptyObject()` | ❌ open |  |
-| `Hash#except` | `exceptObject()` | ❌ open |  |
-| `Hash#fetch` | `fetchObject()` | ❌ open |  |
 | `Hash#fetch_values` | `fetchValues()` | ❌ open |  |
 | `Hash#filter!` | `filterBang()` | ❌ open |  |
 | `Hash#flatten` | `flatten()` | ❌ open |  |
 | `Hash#has_value?` | `isHasValue()` | ❌ open |  |
-| `Hash#invert` | `invertObject()` | ❌ open |  |
 | `Hash#keep_if` | `keepIf()` | ❌ open |  |
 | `Hash#key` | `key()` | ❌ open |  |
 | `Hash#length` | `sizeObject()` | ❌ open |  |
 | `Hash#rassoc` | `rassoc()` | ❌ open |  |
-| `Hash#reject` | `rejectObject()` | ❌ open |  |
 | `Hash#reject!` | `rejectBang()` | ❌ open |  |
 | `Hash#replace` | `replace()` | ❌ open |  |
 | `Hash#select!` | `selectBang()` | ❌ open |  |
 | `Hash#shift` | `shift()` | ❌ open |  |
 | `Hash#size` | `sizeObject()` | ❌ open |  |
-| `Hash#slice` | `sliceObject()` | ❌ open |  |
 | `Hash#store` | `store()` | ❌ open |  |
 | `Hash#to_h` | `toH()` | ❌ open |  |
 | `Hash#to_s` | `toS()` | ❌ open |  |
-| `Hash#transform_keys` | `transformKeysObject()` | ❌ open |  |
 | `Hash#transform_keys!` | `transformKeysBang()` | ❌ open |  |
-| `Hash#transform_values` | `transformValuesObject()` | ❌ open |  |
 | `Hash#transform_values!` | `transformValuesBang()` | ❌ open |  |
 | `Hash#value?` | `isValue()` | ❌ open |  |
 | `Hash#values_at` | `valuesAtObject()` | ❌ open |  |
