@@ -32,6 +32,7 @@ yarn setup
 | `yarn test:imports` | Runs isolated CJS/ESM import tests in `spec/imports/` (Linux only). |
 | `yarn lint` | Runs ESLint across the repository. |
 | `yarn doc` | Regenerates `doc/*.jsdoc.md` from JSDoc (Linux only). |
+| `yarn coverage:matrix` | Regenerates Ruby 4.0 coverage matrix tables in `doc/coverage/` (pass `--refresh` to re-query Docker `ruby:4.0`). |
 | `yarn build` | Bumps the patch version and builds browser bundles in `dist/` with Terser. |
 | `yarn build --no-bump` | Builds browser bundles in `dist/` without bumping the version. |
 | `yarn publish_package` | Publishes the package to npm. |

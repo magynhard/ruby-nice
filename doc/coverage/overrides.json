@@ -1,0 +1,355 @@
+{
+  "String": {
+    "native": {
+      "include?": "includes()",
+      "start_with?": "startsWith()",
+      "end_with?": "endsWith()",
+      "length": ".length",
+      "size": ".length",
+      "split": "split()",
+      "concat": "concat()",
+      "index": "indexOf()",
+      "rindex": "lastIndexOf()",
+      "match": "match()",
+      "match?": "RegExp#test()",
+      "replace": "replace()",
+      "unicode_normalize": "normalize()"
+    },
+    "not_portable": {
+      "hash": "Ruby object hashing",
+      "eql?": "Ruby object equality protocol",
+      "freeze": "Ruby object freezing semantics",
+      "dup": "JS strings are immutable primitives",
+      "clone": "JS strings are immutable primitives",
+      "inspect": "Ruby debug representation",
+      "encoding": "Ruby encoding model (JS uses UTF-16)",
+      "force_encoding": "Ruby encoding model (JS uses UTF-16)",
+      "valid_encoding?": "Ruby encoding model (JS uses UTF-16)",
+      "encode": "Ruby encoding conversion model",
+      "b": "Ruby binary encoding view",
+      "ascii_only?": "Ruby encoding model",
+      "crypt": "Unix crypt(3) binding",
+      "intern": "JS has no Ruby Symbol type",
+      "to_sym": "JS has no Ruby Symbol type",
+      "to_r": "JS has no Rational type",
+      "to_c": "JS has no Complex type",
+      "to_str": "Ruby implicit coercion protocol",
+      "dedup": "Ruby string interning optimization",
+      "dump": "Ruby escaped literal representation",
+      "undump": "Ruby escaped literal parser",
+      "unpack": "Ruby binary pack/unpack DSL",
+      "unpack1": "Ruby binary pack/unpack DSL",
+      "bytes": "Ruby byte-oriented string view",
+      "getbyte": "Ruby byte-oriented string view",
+      "setbyte": "JS strings are immutable",
+      "bytesize": "Ruby byte-oriented string view",
+      "byteslice": "Ruby byte-oriented string view",
+      "bytesplice": "JS strings are immutable",
+      "byteindex": "Ruby byte-oriented string view",
+      "byterindex": "Ruby byte-oriented string view",
+      "each_byte": "Ruby byte-oriented string view",
+      "append_as_bytes": "JS strings are immutable",
+      "unicode_normalized?": "No native JS normalization check"
+    },
+    "planned_names": {}
+  },
+  "Array": {
+    "native": {
+      "push": "push()",
+      "append": "push()",
+      "pop": "pop()",
+      "shift": "shift()",
+      "unshift": "unshift()",
+      "prepend": "unshift()",
+      "join": "join()",
+      "concat": "concat()",
+      "slice": "slice()",
+      "at": "at()",
+      "length": ".length",
+      "size": ".length",
+      "include?": "includes()",
+      "index": "indexOf()",
+      "rindex": "lastIndexOf()",
+      "find": "find()",
+      "detect": "find()",
+      "find_index": "findIndex()",
+      "filter": "filter()",
+      "select": "filter()",
+      "map": "map()",
+      "collect": "map()",
+      "all?": "every()",
+      "any?": "some()",
+      "fill": "fill()",
+      "reverse": "toReversed()",
+      "reverse!": "reverse()",
+      "sort": "toSorted()",
+      "sort!": "sort()",
+      "rfind": "findLast()"
+    },
+    "not_portable": {
+      "hash": "Ruby object hashing",
+      "eql?": "Ruby object equality protocol",
+      "freeze": "Ruby object freezing semantics",
+      "inspect": "Ruby debug representation",
+      "deconstruct": "Ruby pattern matching protocol",
+      "to_ary": "Ruby implicit coercion protocol",
+      "pack": "Ruby binary pack/unpack DSL"
+    },
+    "planned_names": {
+      "each_slice": "eachSlice",
+      "empty?": "isEmpty",
+      "compact!": "compactBang",
+      "flatten!": "flattenBang",
+      "uniq!": "uniqBang",
+      "shuffle!": "shuffleBang",
+      "rotate!": "rotateBang"
+    }
+  },
+  "Hash": {
+    "native": {
+      "keys": "Object.keys()",
+      "values": "Object.values()",
+      "to_a": "Object.entries()",
+      "has_key?": "Object.hasOwn()",
+      "key?": "Object.hasOwn()",
+      "include?": "Object.hasOwn()",
+      "member?": "Object.hasOwn()",
+      "delete": "delete obj[k]",
+      "merge": "Object.assign({}, a, b) / {...a, ...b}",
+      "merge!": "Object.assign(a, b)",
+      "update": "Object.assign(a, b)"
+    },
+    "not_portable": {
+      "hash": "Ruby object hashing",
+      "eql?": "Ruby object equality protocol",
+      "freeze": "Ruby object freezing semantics",
+      "inspect": "Ruby debug representation",
+      "deconstruct_keys": "Ruby pattern matching protocol",
+      "to_hash": "Ruby implicit coercion protocol",
+      "to_proc": "Ruby Symbol/Hash#to_proc protocol",
+      "rehash": "Ruby internal hash table operation",
+      "compare_by_identity": "Ruby object-identity Hash mode",
+      "compare_by_identity?": "Ruby object-identity Hash mode",
+      "default": "Ruby Hash default value protocol",
+      "default=": "Ruby Hash default value protocol",
+      "default_proc": "Ruby Hash default proc protocol",
+      "default_proc=": "Ruby Hash default proc protocol"
+    },
+    "planned_names": {
+      "reject": "rejectObject",
+      "compact": "compactObject",
+      "compact!": "compactBangObject",
+      "empty?": "isEmptyObject",
+      "slice": "sliceObject",
+      "except": "exceptObject",
+      "invert": "invertObject",
+      "dig": "digObject",
+      "transform_keys": "transformKeysObject",
+      "transform_values": "transformValuesObject",
+      "fetch": "fetchObject",
+      "each": "eachObject",
+      "size": "sizeObject",
+      "length": "sizeObject",
+      "clear": "clearObject",
+      "values_at": "valuesAtObject"
+    }
+  },
+  "Enumerable": {
+    "native": {
+      "all?": "Array#every()",
+      "any?": "Array#some()",
+      "find": "Array#find()",
+      "detect": "Array#find()",
+      "find_index": "Array#findIndex()",
+      "filter": "Array#filter()",
+      "select": "Array#filter()",
+      "find_all": "Array#filter()",
+      "map": "Array#map()",
+      "collect": "Array#map()",
+      "flat_map": "Array#flatMap()",
+      "collect_concat": "Array#flatMap()",
+      "reduce": "Array#reduce()",
+      "inject": "Array#reduce()",
+      "include?": "Array#includes()",
+      "member?": "Array#includes()",
+      "sort": "Array#toSorted()"
+    },
+    "not_portable": {
+      "lazy": "Ruby lazy Enumerator protocol",
+      "to_set": "Ruby Set integration"
+    },
+    "planned_names": {
+      "each_slice": "eachSlice",
+      "each_cons": "eachCons",
+      "group_by": "groupBy",
+      "sort_by": "sortBy",
+      "filter_map": "filterMap",
+      "take_while": "takeWhile",
+      "drop_while": "dropWhile"
+    }
+  },
+  "Integer": {
+    "native": {
+      "to_s": "toString()",
+      "abs": "Math.abs()",
+      "magnitude": "Math.abs()",
+      "truncate": "Math.trunc()",
+      "pow": "Math.pow() / **",
+      "integer?": "Number.isInteger()"
+    },
+    "not_portable": {
+      "inspect": "Ruby debug representation",
+      "to_r": "JS has no Rational type",
+      "to_c": "JS has no Complex type",
+      "to_int": "Ruby implicit coercion protocol",
+      "coerce": "Ruby numeric coercion protocol",
+      "rationalize": "JS has no Rational type",
+      "numerator": "JS has no Rational type",
+      "denominator": "JS has no Rational type",
+      "fdiv": "Ruby integer/float division distinction",
+      "size": "Ruby machine-word integer size",
+      "allbits?": "Ruby arbitrary-precision bit ops",
+      "anybits?": "Ruby arbitrary-precision bit ops",
+      "nobits?": "Ruby arbitrary-precision bit ops",
+      "bit_length": "Ruby arbitrary-precision bit ops"
+    },
+    "planned_names": {
+      "even?": "isEven",
+      "odd?": "isOdd",
+      "zero?": "isZero",
+      "upto": "upto",
+      "downto": "downto"
+    }
+  },
+  "Float": {
+    "native": {
+      "to_s": "toString()",
+      "abs": "Math.abs()",
+      "magnitude": "Math.abs()",
+      "truncate": "Math.trunc()",
+      "finite?": "Number.isFinite()",
+      "nan?": "Number.isNaN()"
+    },
+    "not_portable": {
+      "hash": "Ruby object hashing",
+      "eql?": "Ruby object equality protocol",
+      "inspect": "Ruby debug representation",
+      "to_r": "JS has no Rational type",
+      "to_c": "JS has no Complex type",
+      "to_int": "Ruby implicit coercion protocol",
+      "coerce": "Ruby numeric coercion protocol",
+      "rationalize": "JS has no Rational type",
+      "numerator": "JS has no Rational type",
+      "denominator": "JS has no Rational type",
+      "angle": "Ruby complex-plane angle",
+      "arg": "Ruby complex-plane angle",
+      "phase": "Ruby complex-plane angle",
+      "next_float": "Ruby IEEE-754 float stepping",
+      "prev_float": "Ruby IEEE-754 float stepping",
+      "quo": "Ruby numeric quotient protocol",
+      "fdiv": "Ruby float division protocol"
+    },
+    "planned_names": {
+      "infinite?": "isInfinite",
+      "positive?": "isPositive",
+      "negative?": "isNegative",
+      "zero?": "isZero"
+    }
+  },
+  "File": {
+    "native": {},
+    "not_portable": {
+      "for_fd": "Ruby IO file descriptor wrapper",
+      "sysopen": "POSIX low-level fd open",
+      "mkfifo": "POSIX named pipe syscall",
+      "pipe": "POSIX pipe syscall",
+      "pipe?": "POSIX named pipe check",
+      "popen": "Ruby IO subprocess stream",
+      "select": "POSIX select(2) syscall",
+      "blockdev?": "POSIX block device check",
+      "chardev?": "POSIX char device check",
+      "socket?": "POSIX socket file check",
+      "setgid?": "POSIX setgid bit check",
+      "setuid?": "POSIX setuid bit check",
+      "sticky?": "POSIX sticky bit check",
+      "grpowned?": "POSIX group ownership check",
+      "owned?": "POSIX ownership check",
+      "world_readable?": "POSIX permission check",
+      "world_writable?": "POSIX permission check",
+      "executable_real?": "POSIX real-uid permission check",
+      "readable_real?": "POSIX real-uid permission check",
+      "writable_real?": "POSIX real-uid permission check",
+      "lchmod": "POSIX symlink chmod syscall",
+      "lchown": "POSIX symlink chown syscall",
+      "try_convert": "Ruby implicit coercion protocol",
+      "new": "Static-only class port (no File instances)",
+      "open": "Static-only class port (no File instances)"
+    },
+    "planned_names": {
+      "extname": "getExtname",
+      "mtime": "getMtime",
+      "ctime": "getCtime",
+      "readlines": "readLines",
+      "absolute_path?": "isAbsolutePath",
+      "realdirpath": "getRealDirpath",
+      "realpath": "getRealpath",
+      "readlink": "readLink",
+      "size?": "getSizeOrNull",
+      "zero?": "isZero"
+    }
+  },
+  "Dir": {
+    "native": {},
+    "not_portable": {
+      "for_fd": "Ruby Dir file descriptor wrapper",
+      "fchdir": "POSIX fchdir(2) syscall",
+      "chroot": "POSIX chroot(2) syscall",
+      "open": "Static-only class port (no Dir instances)"
+    },
+    "planned_names": {
+      "children": "getChildren",
+      "entries": "getEntries",
+      "empty?": "isEmpty",
+      "getwd": "getPwd",
+      "each_child": "eachChild"
+    }
+  },
+  "FileUtils": {
+    "native": {},
+    "not_portable": {
+      "private_module_function": "Ruby module visibility meta-programming",
+      "collect_method": "Ruby FileUtils introspection",
+      "commands": "Ruby FileUtils introspection",
+      "options": "Ruby FileUtils introspection",
+      "options_of": "Ruby FileUtils introspection",
+      "have_option?": "Ruby FileUtils introspection"
+    },
+    "planned_names": {
+      "mkdir_p": "mkdirP",
+      "rm_rf": "rmRf",
+      "rm_r": "rmR",
+      "rm_f": "rmF",
+      "cp_r": "cpR",
+      "chmod_R": "chmodR",
+      "chown_R": "chownR"
+    }
+  },
+  "ENV": {
+    "native": {},
+    "not_portable": {
+      "freeze": "Ruby object freezing semantics",
+      "clone": "Cannot clone process environment",
+      "dup": "Cannot dup process environment",
+      "inspect": "Ruby debug representation",
+      "rehash": "Ruby internal hash table operation",
+      "to_hash": "Ruby implicit coercion protocol"
+    },
+    "planned_names": {
+      "has_key?": "hasKey",
+      "key?": "hasKey",
+      "keys": "getKeys",
+      "values": "getValues",
+      "empty?": "isEmpty"
+    }
+  }
+}

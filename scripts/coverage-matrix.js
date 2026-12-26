@@ -1,0 +1,332 @@
+/**
+ * Generates Ruby 4.0 coverage matrix markdown tables in doc/coverage/.
+ *
+ * Usage:
+ *   node scripts/coverage-matrix.js           # reads committed doc/coverage/ruby-4.0-methods.json
+ *   node scripts/coverage-matrix.js --refresh # refreshes method list via Docker ruby:4.0
+ */
+const fs = require('fs');
+const path = require('path');
+const { execFileSync } = require('child_process');
+
+const COVERAGE_DIR = path.resolve(__dirname, '../doc/coverage');
+const SRC_DIR = path.resolve(__dirname, '../src/ruby-nice');
+const METHODS_JSON = path.join(COVERAGE_DIR, 'ruby-4.0-methods.json');
+const OVERRIDES_JSON = path.join(COVERAGE_DIR, 'overrides.json');
+
+const CLASSES = [
+    { name: 'String', file: 'string.md', separator: '#' },
+    { name: 'Array', file: 'array.md', separator: '#' },
+    { name: 'Hash', file: 'hash.md', separator: '#' },
+    { name: 'Enumerable', file: 'enumerable.md', separator: '#' },
+    { name: 'Integer', file: 'integer.md', separator: '#' },
+    { name: 'Float', file: 'float.md', separator: '#' },
+    { name: 'File', file: 'file.md', separator: '.' },
+    { name: 'Dir', file: 'dir.md', separator: '.' },
+    { name: 'FileUtils', file: 'file-utils.md', separator: '.' },
+    { name: 'ENV', file: 'env.md', separator: '.' },
+];
+
+const IO_METHODS_FOR_FILE = new Set([
+    'read', 'write', 'binread', 'binwrite', 'readlines', 'foreach', 'copy_stream',
+]);
+
+const FORBIDDEN_OBJECT_NAMES = new Set([
+    'then', 'catch', 'finally', 'get', 'set', 'has', 'delete', 'clear', 'add',
+    'size', 'length', 'count', 'keys', 'values', 'entries', 'forEach', 'each',
+    'map', 'filter', 'find', 'select', 'reject', 'toJSON', 'toString', 'valueOf',
+    'constructor', 'next', 'done', 'value', 'on', 'emit', 'pipe', 'call', 'apply', 'bind',
+]);
+
+const STATUS_ORDER = {
+    ported: 0,
+    ported_differs: 0,
+    open: 1,
+    native: 2,
+    not_portable: 3,
+};
+
+function decodeRDocMethodName(anchor) {
+    return anchor.replace(/(?:^|-)([0-9A-F]{2})(?=-|$)/g, (_, hex) => {
+        return String.fromCharCode(parseInt(hex, 16));
+    });
+}
+
+function refreshRubyMethods() {
+    const ruby_script = [
+        'require "json"',
+        'require "fileutils"',
+        'io_file_methods = %w[read write binread binwrite readlines foreach copy_stream].map(&:to_sym)',
+        'data = {',
+        '  "ruby_version" => RUBY_VERSION,',
+        '  "classes" => {',
+        '    "String" => String.public_instance_methods(false).map(&:to_s).sort,',
+        '    "Array" => Array.public_instance_methods(false).map(&:to_s).sort,',
+        '    "Hash" => Hash.public_instance_methods(false).map(&:to_s).sort,',
+        '    "Enumerable" => Enumerable.public_instance_methods(false).map(&:to_s).sort,',
+        '    "Integer" => Integer.public_instance_methods(false).map(&:to_s).sort,',
+        '    "Float" => Float.public_instance_methods(false).map(&:to_s).sort,',
+        '    "File" => (File.singleton_methods(false) | (IO.singleton_methods(false) & io_file_methods)).map(&:to_s).sort,',
+        '    "Dir" => Dir.singleton_methods(false).map(&:to_s).sort,',
+        '    "FileUtils" => FileUtils.singleton_methods(false).map(&:to_s).sort,',
+        '    "ENV" => ENV.singleton_methods(false).map(&:to_s).sort,',
+        '  }',
+        '}',
+        'puts JSON.pretty_generate(data)',
+    ].join('\n');
+
+    const output = execFileSync('docker', ['run', '--rm', 'ruby:4.0', 'ruby', '-e', ruby_script], {
+        encoding: 'utf8',
+    });
+    fs.mkdirSync(COVERAGE_DIR, { recursive: true });
+    fs.writeFileSync(METHODS_JSON, output.trim() + '\n', 'utf8');
+    console.log(`Updated ${path.relative(process.cwd(), METHODS_JSON)}`);
+}
+
+function scanPortedMethods() {
+    const ported = new Map();
+    const files = fs.readdirSync(SRC_DIR).filter((file) => file.endsWith('.js')).sort();
+    const doc_regex = /\/\*\*([\s\S]*?)\*\/\s*(?:static\s+([A-Za-z0-9_]+)\s*\(|value:\s*function\s+([A-Za-z0-9_]+)\s*\(|([A-Za-z0-9_]+)\s*\()/g;
+    const see_regex = /@see\s+https:\/\/docs\.ruby-lang\.org\/en\/4\.0\/([A-Za-z]+)\.html#method-([ic])-([A-Za-z0-9_-]+)/g;
+
+    for (const file of files) {
+        const content = fs.readFileSync(path.join(SRC_DIR, file), 'utf8');
+        let doc_match;
+        while ((doc_match = doc_regex.exec(content)) !== null) {
+            const block = doc_match[1];
+            const js_name = doc_match[2] || doc_match[3] || doc_match[4];
+            if (!js_name || !block.includes('@see')) {
+                continue;
+            }
+            const differs = block.includes('**Difference to Ruby:**');
+            let see_match;
+            see_regex.lastIndex = 0;
+            while ((see_match = see_regex.exec(block)) !== null) {
+                const ruby_class = see_match[1];
+                const kind = see_match[2];
+                const ruby_method = decodeRDocMethodName(see_match[3]);
+                const separator = kind === 'c' ? '.' : '#';
+                const target_keys = [`${ruby_class}${separator}${ruby_method}`];
+                if (ruby_class === 'IO' && kind === 'c' && IO_METHODS_FOR_FILE.has(ruby_method)) {
+                    target_keys.push(`File.${ruby_method}`);
+                }
+                for (const key of target_keys) {
+                    const existing = ported.get(key);
+                    if (existing) {
+                        existing.differs = existing.differs || differs;
+                    } else {
+                        ported.set(key, { js_name, file, differs });
+                    }
+                }
+            }
+        }
+    }
+
+    return ported;
+}
+
+function snakeToCamel(name) {
+    return name.replace(/_([a-zA-Z0-9])/g, (_, ch) => ch.toUpperCase());
+}
+
+function suggestJsName(ruby_class, ruby_method, planned_names) {
+    if (planned_names && planned_names[ruby_method]) {
+        return `${planned_names[ruby_method]}()`;
+    }
+    let name = ruby_method;
+    let prefix = '';
+    let suffix = '';
+    if (name.endsWith('?')) {
+        name = name.slice(0, -1);
+        prefix = 'is';
+    } else if (name.endsWith('!')) {
+        name = name.slice(0, -1);
+        suffix = 'Bang';
+    }
+    let camel = snakeToCamel(name);
+    if (prefix) {
+        camel = prefix + camel.charAt(0).toUpperCase() + camel.slice(1);
+    }
+    camel += suffix;
+    if (ruby_class === 'Hash' && FORBIDDEN_OBJECT_NAMES.has(camel)) {
+        camel += 'Object';
+    }
+    return `${camel}()`;
+}
+
+function escapeCell(text) {
+    return String(text).replace(/\|/g, '\\|');
+}
+
+function buildClassMatrix(class_info, methods, ported, overrides) {
+    const class_overrides = overrides[class_info.name] || {};
+    const native = class_overrides.native || {};
+    const not_portable = class_overrides.not_portable || {};
+    const planned_names = class_overrides.planned_names || {};
+
+    const rows = [];
+    const counts = { total: methods.length, ported: 0, ported_differs: 0, open: 0, native: 0, not_portable: 0 };
+
+    for (const method of methods) {
+        const key = `${class_info.name}${class_info.separator}${method}`;
+        const ruby_label = `\`${class_info.name}${class_info.separator}${method}\``;
+        const ported_info = ported.get(key);
+
+        if (ported_info) {
+            if (ported_info.differs) {
+                counts.ported_differs += 1;
+                rows.push({
+                    ruby: ruby_label,
+                    method,
+                    js: `\`${ported_info.js_name}()\``,
+                    status_key: 'ported_differs',
+                    status: '⚠️ ported (differs)',
+                    note: `See \`src/ruby-nice/${ported_info.file}\``,
+                });
+            } else {
+                counts.ported += 1;
+                rows.push({
+                    ruby: ruby_label,
+                    method,
+                    js: `\`${ported_info.js_name}()\``,
+                    status_key: 'ported',
+                    status: '✅ ported',
+                    note: '',
+                });
+            }
+        } else if (Object.prototype.hasOwnProperty.call(native, method)) {
+            counts.native += 1;
+            rows.push({
+                ruby: ruby_label,
+                method,
+                js: '–',
+                status_key: 'native',
+                status: '🟰 native',
+                note: `\`${native[method]}\``,
+            });
+        } else if (Object.prototype.hasOwnProperty.call(not_portable, method)) {
+            counts.not_portable += 1;
+            rows.push({
+                ruby: ruby_label,
+                method,
+                js: '–',
+                status_key: 'not_portable',
+                status: '🚫 not portable',
+                note: not_portable[method],
+            });
+        } else if (/^[^a-zA-Z_]/.test(method)) {
+            counts.not_portable += 1;
+            rows.push({
+                ruby: ruby_label,
+                method,
+                js: '–',
+                status_key: 'not_portable',
+                status: '🚫 not portable',
+                note: 'Ruby operator',
+            });
+        } else if (class_info.name === 'String' && method.endsWith('!')) {
+            counts.not_portable += 1;
+            rows.push({
+                ruby: ruby_label,
+                method,
+                js: '–',
+                status_key: 'not_portable',
+                status: '🚫 not portable',
+                note: 'JS strings are immutable',
+            });
+        } else {
+            counts.open += 1;
+            rows.push({
+                ruby: ruby_label,
+                method,
+                js: `\`${suggestJsName(class_info.name, method, planned_names)}\``,
+                status_key: 'open',
+                status: '❌ open',
+                note: '',
+            });
+        }
+    }
+
+    rows.sort((a, b) => {
+        const order_diff = STATUS_ORDER[a.status_key] - STATUS_ORDER[b.status_key];
+        if (order_diff !== 0) {
+            return order_diff;
+        }
+        return a.method.localeCompare(b.method);
+    });
+
+    const total_ported = counts.ported + counts.ported_differs;
+    const portable_total = total_ported + counts.open;
+    const pct = portable_total === 0 ? 100 : Math.round((total_ported / portable_total) * 1000) / 10;
+
+    const lines = [
+        `# ${class_info.name} Coverage Matrix`,
+        '',
+        `Generated from Ruby 4.0 method list. **Ported:** ${total_ported} (${counts.ported} exact, ${counts.ported_differs} differs) | **Open:** ${counts.open} | **Native:** ${counts.native} | **Not portable:** ${counts.not_portable} | **Portable coverage:** ${pct}%`,
+        '',
+        '| Ruby | JS | Status | Note |',
+        '| --- | --- | --- | --- |',
+        ...rows.map((row) => `| ${escapeCell(row.ruby)} | ${escapeCell(row.js)} | ${row.status} | ${escapeCell(row.note)} |`),
+        '',
+    ];
+
+    fs.writeFileSync(path.join(COVERAGE_DIR, class_info.file), lines.join('\n'), 'utf8');
+    return { class_info, counts, total_ported, portable_total, pct };
+}
+
+function main() {
+    if (process.argv.includes('--refresh')) {
+        refreshRubyMethods();
+    }
+
+    const ruby_data = JSON.parse(fs.readFileSync(METHODS_JSON, 'utf8'));
+    const overrides = JSON.parse(fs.readFileSync(OVERRIDES_JSON, 'utf8'));
+    const ported = scanPortedMethods();
+
+    const summaries = CLASSES.map((class_info) => {
+        const methods = ruby_data.classes[class_info.name] || [];
+        return buildClassMatrix(class_info, methods, ported, overrides);
+    });
+
+    const totals = summaries.reduce(
+        (acc, item) => {
+            acc.total += item.counts.total;
+            acc.ported += item.total_ported;
+            acc.open += item.counts.open;
+            acc.native += item.counts.native;
+            acc.not_portable += item.counts.not_portable;
+            acc.portable_total += item.portable_total;
+            return acc;
+        },
+        { total: 0, ported: 0, open: 0, native: 0, not_portable: 0, portable_total: 0 }
+    );
+    const total_pct = totals.portable_total === 0 ? 100 : Math.round((totals.ported / totals.portable_total) * 1000) / 10;
+
+    const readme_lines = [
+        '# Ruby 4.0 Coverage Matrix',
+        '',
+        `Generated from Ruby **${ruby_data.ruby_version}** (\`doc/coverage/ruby-4.0-methods.json\`), JSDoc \`@see\` tags in \`src/ruby-nice/\`, and hand-maintained decisions in \`doc/coverage/overrides.json\`.`,
+        '',
+        'Regenerate with:',
+        '',
+        '```bash',
+        'yarn coverage:matrix                      # rebuild tables from committed Ruby method list',
+        'node scripts/coverage-matrix.js --refresh # refresh Ruby 4.0 method list via Docker first',
+        '```',
+        '',
+        '> **Note:** *Portable coverage %* = `Ported / (Ported + Open)`. `Native` and `Not portable` methods are excluded from the denominator.',
+        '',
+        '| Class | Ruby methods | Ported | Open | Native | Not portable | Portable coverage % |',
+        '| --- | ---: | ---: | ---: | ---: | ---: | ---: |',
+        ...summaries.map((item) => {
+            return `| [${item.class_info.name}](${item.class_info.file}) | ${item.counts.total} | ${item.total_ported} | ${item.counts.open} | ${item.counts.native} | ${item.counts.not_portable} | ${item.pct}% |`;
+        }),
+        `| **Total** | **${totals.total}** | **${totals.ported}** | **${totals.open}** | **${totals.native}** | **${totals.not_portable}** | **${total_pct}%** |`,
+        '',
+    ];
+
+    fs.writeFileSync(path.join(COVERAGE_DIR, 'README.md'), readme_lines.join('\n'), 'utf8');
+    console.log(`Generated coverage matrix for ${summaries.length} classes in doc/coverage/`);
+}
+
+main();

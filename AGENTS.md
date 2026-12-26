@@ -34,6 +34,8 @@ Guiding idea: *a Ruby developer should be able to guess the API.* Behaviour shou
 | `.github/workflows/test.yml` | CI workflow running lint and tests on Linux (Node 22, 24). |
 | `scripts/build.js` | Concatenates and minifies browser bundles with Terser (ES2020) into `dist/`. |
 | `scripts/doc.js` | Generates `doc/*.jsdoc.md` from JSDoc. |
+| `scripts/coverage-matrix.js` | Generates Ruby 4.0 coverage matrix tables in `doc/coverage/` from `@see` tags and `doc/coverage/overrides.json`. |
+| `doc/coverage/` | **Generated** Ruby 4.0 coverage matrix (`README.md`, `<class>.md`, `ruby-4.0-methods.json`). `overrides.json` is hand-maintained. |
 | `doc/*.jsdoc.md` | **Generated**. Do not edit by hand. `doc/developer.md` is hand-written. |
 | `dist/` | **Generated** release artefacts, committed. |
 | `spec/helpers/tmp-dir.js` | `useTmpDir()`: per-test temp dir in `os.tmpdir()`, restores `process.cwd()` afterwards. |
@@ -170,12 +172,13 @@ Setup: use Node ≥ 22 (see `.nvmrc`), then run `yarn setup` (installs root deps
 | Command | What it does |
 |---|---|
 | `yarn test` | Unit specs (`vitest run`) and the three import specs (`spec/imports/*` via `node --test`). |
-| `yarn test:unit` | Unit specs only (160 passing at the time of writing). |
+| `yarn test:unit` | Unit specs only (175 passing at the time of writing). |
 | `yarn test:coverage` | Unit specs with v8 coverage report and minimum thresholds. |
 | `yarn test:watch` | Vitest watch mode. |
 | `yarn test:imports` | Isolated CJS/ESM import tests via `node --test` (Linux only). |
 | `yarn lint` | ESLint check across the repository. |
 | `yarn doc` | Regenerate `doc/*.jsdoc.md`. |
+| `yarn coverage:matrix` | Regenerate Ruby 4.0 coverage matrix tables in `doc/coverage/` (pass `--refresh` to re-query Docker `ruby:4.0`). |
 | `yarn build` | **Bumps the patch version** and writes `dist/*`. Pass `--no-bump` to test the build without bumping. |
 | `yarn publish_package` | `npm publish`. |
 
@@ -231,7 +234,7 @@ Steps:
 5. Implement the method following §3.
 6. Add JSDoc with `@example` and `@see <https://docs.ruby-lang.org/en/<x.y>/... link to the method>`. Document any
    unavoidable deviation directly in the JSDoc as `**Difference to Ruby:** ...`.
-7. Run `yarn lint && yarn test && yarn doc`, and update `README.md` if the change is user-facing.
+7. Run `yarn lint && yarn test && yarn test:coverage && yarn doc && yarn coverage:matrix`, and update `README.md` if the change is user-facing.
 
 ### Don't blindly forward to JS/Node APIs
 A similar JS or Node function is only a building block, never assumed equivalent. Compare semantics and re-implement
@@ -245,7 +248,7 @@ where they differ. Verified examples:
 ### Definition of done for a ported method
 - Ruby-derived specs meeting the §5 **Test coverage policy** (normal, edge, error, and loop-break cases as applicable).
 - JSDoc with `@example`, `@see` link to `docs.ruby-lang.org`, and any `**Difference to Ruby:**` notes.
-- Lint, tests, and `yarn test:coverage` green; generated docs regenerated.
+- Lint, tests, and `yarn test:coverage` green; generated docs and coverage matrix regenerated.
 
 ## 8. Checklists
 
@@ -256,16 +259,16 @@ where they differ. Verified examples:
    implementation.
 4. Add specs to `spec/string-spec.js` following the §5 **Test coverage policy** (including the "function is defined" check,
    edge cases, error cases, and Ruby-verified expected values).
-5. `yarn lint`, `yarn test:unit`, `yarn test:coverage`, `yarn doc`, review the diff of `doc/string.jsdoc.md`.
+5. `yarn lint`, `yarn test:unit`, `yarn test:coverage`, `yarn doc`, `yarn coverage:matrix`, review the diff of `doc/string.jsdoc.md` and `doc/coverage/`.
 
 ### Add a ported class (e.g. `Time`, `IO`)
 1. Create `src/ruby-nice/<kebab-name>.js` using the skeleton in §3.2. It requires `./ruby-nice-class`, and guards Node APIs with `ensureRunningInNodeJs()`.
 2. Static methods only. Follow §3.4.
 3. Register it in `src/ruby-nice/ruby-nice.js` and `src/esm/ruby-nice.js` (both default-import and named export).
 4. Add `spec/<name>-spec.js` following the §5 **Test coverage policy** and extend the `spec/imports/*` import tests.
-5. `yarn doc`, then add it to the README feature list.
+5. `yarn doc`, `yarn coverage:matrix`, then add it to the README feature list.
 
 ### Before opening a PR
 - `yarn lint`, `yarn test`, and `yarn test:coverage` are green. New behaviour and bug fixes are covered per §5.
-- JSDoc and `DOC` stubs are in sync. `doc/` is regenerated but `dist/` is **not** rebuilt (that is part of the release).
+- JSDoc and `DOC` stubs are in sync. `doc/` (including `doc/coverage/`) is regenerated but `dist/` is **not** rebuilt (that is part of the release).
 - No new runtime dependency, no Node-only code outside a `MODULE` block, no top-level `const`/`let` that would clash in the concatenated browser bundle.

@@ -22,6 +22,7 @@
     "lint": "eslint .",
     "build": "node scripts/build.js",
     "doc": "node scripts/doc.js",
+    "coverage:matrix": "node scripts/coverage-matrix.js",
     "setup": "yarn && cd spec/imports && npm install",
     "publish_package": "npm publish --access public"
   },
