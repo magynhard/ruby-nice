@@ -83,8 +83,10 @@ Rules:
 - Use `Object.defineProperty(Proto, 'name', { value: function name(...) {...}, writable: true, configurable: true, enumerable: false })`
   so the addition does not leak into `for...in`, loading two copies of the library does not throw
   "Cannot redefine property", and user code can still assign to it.
-- Never override an existing native method with different semantics. When Ruby and JS names collide (`each`,
-  `forEach`, `map`, `flat`), pick a new name instead of shadowing (`eachWithIndex`, `mapObject`, `flatten`).
+- **As a general rule, never override existing built-in JavaScript functions, methods, or globals** (neither on built-in
+  prototypes nor on built-in objects like `Math`), as doing so can break existing JavaScript code and third-party
+  libraries. When Ruby and JS names collide (`each`, `forEach`, `map`, `flat`, `reverse`, `Math.*`), pick a
+  non-colliding name instead of shadowing (`eachWithIndex`, `mapObject`, `flatten`).
 - Object-level patches are shared via `Object.prototype` and handle `Array` and `Object` internally through
   `Typifier`. `array.js` therefore requires `object.js`. Add a method on `Object` first, and only specialise on
   `Array` if the semantics differ.
