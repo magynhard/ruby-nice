@@ -164,13 +164,13 @@ describe('Object', function () {
             let samples = [];
             for (let i = 0; i < 999; i++) {
                 const sample = {a: 'one', b: 'two', c: 'three'}.getSample();
-                expect([{a: 'one'}, {b: 'two'}, {c: 'three'}]).toContain(sample);
+                expect([{a: 'one'}, {b: 'two'}, {c: 'three'}]).toContainEqual(sample);
                 samples.push(sample);
             }
             // we expect after 999 runs, that all three samples have been included at least once
-            expect(samples).toContain({a: 'one'});
-            expect(samples).toContain({b: 'two'});
-            expect(samples).toContain({c: 'three'});
+            expect(samples).toContainEqual({a: 'one'});
+            expect(samples).toContainEqual({b: 'two'});
+            expect(samples).toContainEqual({c: 'three'});
         });
     });
 });
