@@ -105,7 +105,7 @@ class File {
      * @param {string} file_name
      * @param {string} [suffix] If suffix is given and present at the end of file_name, it is removed. If suffix is '.*', any extension will be removed.
      * @returns {string}
-     * @see https://docs.ruby-lang.org/en/4.1/File.html#method-c-basename
+     * @see https://docs.ruby-lang.org/en/4.0/File.html#method-c-basename
      */
     static getBasename(file_name, suffix) {
         const self = File;
@@ -164,7 +164,7 @@ class File {
      *
      * @param {string} file_name
      * @returns {string}
-     * @see https://docs.ruby-lang.org/en/4.1/File.html#method-c-dirname
+     * @see https://docs.ruby-lang.org/en/4.0/File.html#method-c-dirname
      */
     static getDirname(file_name) {
         const self = File;

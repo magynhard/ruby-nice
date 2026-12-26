@@ -207,10 +207,10 @@ These open items are known and tracked for future cleanup. They are not intentio
 
 ## 7. Workflow: porting Ruby behaviour
 
-- **Reference Ruby version: 4.1**
+- **Reference Ruby version: 4.0**
 - Always work against the latest *stable* Ruby release docs at `https://docs.ruby-lang.org/en/<x.y>/` (never `master`).
   Verify the current stable release on `https://www.ruby-lang.org/en/downloads/` and bump the version recorded above
-  deliberately when a new Ruby release ships.
+  deliberately when a new Ruby release ships — only when the official `ruby:<x.y>` docker image exists.
 
 Steps:
 1. Pick the class or method from the Ruby docs and read the full specification including edge cases.

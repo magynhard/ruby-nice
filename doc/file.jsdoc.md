@@ -89,7 +89,7 @@ File.getAccessTime('myFile.txt');
 
 ### File.getBasename(file_name, [suffix]) &rarr; <code>string</code>
 Get the last component of the given file name
-**See**: https://docs.ruby-lang.org/en/4.1/File.html#method-c-basename  
+**See**: https://docs.ruby-lang.org/en/4.0/File.html#method-c-basename  
 
 | Param | Type | Description |
 | --- | --- | --- |
@@ -133,7 +133,7 @@ File.getBirthTime('myFile.txt');
 
 ### File.getDirname(file_name) &rarr; <code>string</code>
 Get all components of the given file name except of the last one
-**See**: https://docs.ruby-lang.org/en/4.1/File.html#method-c-dirname  
+**See**: https://docs.ruby-lang.org/en/4.0/File.html#method-c-dirname  
 
 | Param | Type |
 | --- | --- |

@@ -25,7 +25,7 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
          *      // => 'Hello'
          *
          * @returns {string}
-         * @see https://docs.ruby-lang.org/en/4.1/String.html#method-i-capitalize
+         * @see https://docs.ruby-lang.org/en/4.0/String.html#method-i-capitalize
          */
         capitalize() {
         }
@@ -39,7 +39,7 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
          *      // => 'this-isanexample_string'
          *
          * @returns {string}
-         * @see https://docs.ruby-lang.org/en/4.1/String.html#method-i-downcase
+         * @see https://docs.ruby-lang.org/en/4.0/String.html#method-i-downcase
          */
         toDownCase() {
         }
@@ -53,7 +53,7 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
          *  // => 'THIS-ISANEXAMPLE_STRING'
          *
          * @returns {string}
-         * @see https://docs.ruby-lang.org/en/4.1/String.html#method-i-upcase
+         * @see https://docs.ruby-lang.org/en/4.0/String.html#method-i-upcase
          */
         toUpCase() {
         }
@@ -137,7 +137,7 @@ Object.defineProperty(String.prototype, 'capitalize', {
      *  // => 'Hello'
      *
      * @returns {string}
-     * @see https://docs.ruby-lang.org/en/4.1/String.html#method-i-capitalize
+     * @see https://docs.ruby-lang.org/en/4.0/String.html#method-i-capitalize
      */
     value: function capitalize() {
         const chars = [...this];
@@ -161,7 +161,7 @@ Object.defineProperty(String.prototype, 'toDownCase', {
      *  // => 'this-isanexample_string'
      *
      * @returns {string}
-     * @see https://docs.ruby-lang.org/en/4.1/String.html#method-i-downcase
+     * @see https://docs.ruby-lang.org/en/4.0/String.html#method-i-downcase
      */
     value: function toDownCase() {
         return this.toLowerCase();
@@ -180,7 +180,7 @@ Object.defineProperty(String.prototype, 'toUpCase', {
      *      'this-isAnExample_string'.toUpCase() // => 'THIS-ISANEXAMPLE_STRING'
      *
      * @returns {string}
-     * @see https://docs.ruby-lang.org/en/4.1/String.html#method-i-upcase
+     * @see https://docs.ruby-lang.org/en/4.0/String.html#method-i-upcase
      */
     value: function toUpCase() {
         return this.toUpperCase();

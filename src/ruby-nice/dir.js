@@ -121,7 +121,7 @@ class Dir {
      * @param {number} [opts.max_retries=0] If an EBUSY, EMFILE, ENFILE, ENOTEMPTY, or EPERM error is encountered, Node.js retries the operation with a linear backoff wait of retryDelay milliseconds longer on each try. This option represents the number of retries. This option is ignored if the recursive option is not true
      * @param {number} [opts.retry_delay=100] The amount of time in milliseconds to wait between retries. This option is ignored if the recursive option is not true
      * @returns {number} 0 on success
-     * @see https://docs.ruby-lang.org/en/4.1/Dir.html#method-c-delete
+     * @see https://docs.ruby-lang.org/en/4.0/Dir.html#method-c-delete
      */
     static delete(file_name, opts = {}) {
         RubyNice.ensureRunningInNodeJs();

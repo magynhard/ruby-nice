@@ -45,7 +45,7 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
          *      // => -3
          *
          * @returns {Number}
-         * @see https://docs.ruby-lang.org/en/4.1/Float.html#method-i-round
+         * @see https://docs.ruby-lang.org/en/4.0/Float.html#method-i-round
          */
         round() {
         }
@@ -65,7 +65,7 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
          *      // => -1
          *
          * @returns {Number}
-         * @see https://docs.ruby-lang.org/en/4.1/Float.html#method-i-floor
+         * @see https://docs.ruby-lang.org/en/4.0/Float.html#method-i-floor
          */
         floor() {
         }
@@ -85,7 +85,7 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
          *      // => 0
          *
          * @returns {Number}
-         * @see https://docs.ruby-lang.org/en/4.1/Float.html#method-i-ceil
+         * @see https://docs.ruby-lang.org/en/4.0/Float.html#method-i-ceil
          */
         ceil() {
         }
@@ -148,7 +148,7 @@ Object.defineProperty(Number.prototype, 'round', {
      *      // => -3
      *
      * @returns {Number}
-     * @see https://docs.ruby-lang.org/en/4.1/Float.html#method-i-round
+     * @see https://docs.ruby-lang.org/en/4.0/Float.html#method-i-round
      */
     value: function round() {
         if (Typifier.isNumber(this) || Typifier.isNumberClass(this)) {
@@ -189,7 +189,7 @@ Object.defineProperty(Number.prototype, 'ceil', {
      *      // => 0
      *
      * @returns {Number}
-     * @see https://docs.ruby-lang.org/en/4.1/Float.html#method-i-ceil
+     * @see https://docs.ruby-lang.org/en/4.0/Float.html#method-i-ceil
      */
     value: function ceil() {
         if (Typifier.isNumber(this) || Typifier.isNumberClass(this)) {
@@ -230,7 +230,7 @@ Object.defineProperty(Number.prototype, 'floor', {
      *      // => -1
      *
      * @returns {Number}
-     * @see https://docs.ruby-lang.org/en/4.1/Float.html#method-i-floor
+     * @see https://docs.ruby-lang.org/en/4.0/Float.html#method-i-floor
      */
     value: function floor() {
         if (Typifier.isNumber(this) || Typifier.isNumberClass(this)) {

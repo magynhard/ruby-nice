@@ -38,7 +38,7 @@ Rounds the number to the nearest integer, rounding half away from zero.
 Throws `FloatDomainError` for `NaN`, `Infinity`, and `-Infinity`.
 
 **Difference to Ruby:** `ndigits` argument not supported yet.
-**See**: https://docs.ruby-lang.org/en/4.1/Float.html#method-i-round  
+**See**: https://docs.ruby-lang.org/en/4.0/Float.html#method-i-round  
 
 **Example**
 ```js
@@ -56,7 +56,7 @@ Returns the largest integer less than or equal to the number.
 Throws `FloatDomainError` for `NaN`, `Infinity`, and `-Infinity`.
 
 **Difference to Ruby:** `ndigits` argument not supported yet.
-**See**: https://docs.ruby-lang.org/en/4.1/Float.html#method-i-floor  
+**See**: https://docs.ruby-lang.org/en/4.0/Float.html#method-i-floor  
 
 **Example**
 ```js
@@ -74,7 +74,7 @@ Returns the smallest integer greater than or equal to the number.
 Throws `FloatDomainError` for `NaN`, `Infinity`, and `-Infinity`.
 
 **Difference to Ruby:** `ndigits` argument not supported yet.
-**See**: https://docs.ruby-lang.org/en/4.1/Float.html#method-i-ceil  
+**See**: https://docs.ruby-lang.org/en/4.0/Float.html#method-i-ceil  
 
 **Example**
 ```js

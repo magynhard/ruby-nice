@@ -81,7 +81,7 @@ Deletes the given directory.
 instead of raising `ENOTEMPTY`.
 
 **Returns**: <code>number</code> - 0 on success  
-**See**: https://docs.ruby-lang.org/en/4.1/Dir.html#method-c-delete  
+**See**: https://docs.ruby-lang.org/en/4.0/Dir.html#method-c-delete  
 
 | Param | Type | Default | Description |
 | --- | --- | --- | --- |

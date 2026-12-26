@@ -20,7 +20,7 @@ and the remainder converted to lowercase.
 
 **Difference to Ruby:** Uses uppercase instead of Unicode titlecase for the first character
 (e.g. `"ß".capitalize()` returns `"SS"` instead of `"Ss"`).
-**See**: https://docs.ruby-lang.org/en/4.1/String.html#method-i-capitalize  
+**See**: https://docs.ruby-lang.org/en/4.0/String.html#method-i-capitalize  
 
 **Example**
 ```js
@@ -32,7 +32,7 @@ and the remainder converted to lowercase.
 ### string.toDownCase() &rarr; <code>string</code>
 Convert all characters inside the string
 into lower case (locale-independent)
-**See**: https://docs.ruby-lang.org/en/4.1/String.html#method-i-downcase  
+**See**: https://docs.ruby-lang.org/en/4.0/String.html#method-i-downcase  
 
 **Example**
 ```js
@@ -44,7 +44,7 @@ into lower case (locale-independent)
 ### string.toUpCase() &rarr; <code>string</code>
 Convert all characters inside the string
 into upper case (locale-independent)
-**See**: https://docs.ruby-lang.org/en/4.1/String.html#method-i-upcase  
+**See**: https://docs.ruby-lang.org/en/4.0/String.html#method-i-upcase  
 
 **Example**
 ```js
