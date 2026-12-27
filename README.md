@@ -50,7 +50,11 @@ in `camelCase`:
 | Loops should start with `for`, but they would collide with java script methods, e.g. forEach()<br>In cases of collissions, the orignal ruby name remains if possible. Some other cases have new names. | `[].each` / `[].each_with_index`              | `[1,2,3].eachWithIndex()`                       | 
 | Bang methods mutating in place (`Array` and plain `Object` only) | `[1, nil].compact!` | `[1, null].compactBang()` |
 
-In addition to idiomatic `camelCase` methods, patched JS built-ins (`Array.prototype`, `Object.prototype`, `String.prototype`, `Number.prototype`, and `globalThis.Math`) always register a 1:1 Ruby mirror prefixed with `rb_<snake_case>` (`?` &rarr; `__q`, `!` &rarr; `__b`), e.g. `rb_each_with_index()`, `rb_empty__q()`, `rb_compact__b()`, and `Math.rb_log()`. Native JS methods are never overwritten; `RubyNice.*` static classes (`File`, `Dir`, `FileUtils`, `Env`, `System`, `RubyNice.Math`) expose pure `camelCase` methods only.
+In addition to idiomatic `camelCase` methods, patched JS built-ins (`Array.prototype`, `Object.prototype`, `String.prototype`, `Number.prototype`, and `globalThis.Math`) always register a 1:1 Ruby mirror prefixed with `rb_<snake_case>` (`?` &rarr; `__q`, `!` &rarr; `__b`), e.g. `rb_each_with_index()`, `rb_empty__q()`, `rb_compact__b()`, and `Math.rb_log()`. Native JS methods are never overwritten; colliding Ruby methods (such as `Array#rb_reverse`, `Array#rb_sort`, `String#rb_split`, `String#rb_slice`, `String#rb_sub`) are exposed via their `rb_*` mirrors, while `RubyNice.*` static classes (`File`, `Dir`, `FileUtils`, `Env`, `System`, `RubyNice.Math`) expose pure `camelCase` methods only.
+
+### TypeScript support
+
+Full TypeScript declarations (`.d.ts` / `.d.mts` / `.d.cts`) are included for both root (`ruby-nice`) and subpath (`ruby-nice/file`, `ruby-nice/math`, `ruby-nice/array`, etc.) imports across ESM, CommonJS, and bundler resolutions, including global prototype augmentations for World 1 patches (direct `camelCase` and `rb_*` mirrors) and all World 2 `RubyNice.*` static classes.
 
 ### Usage example
 
@@ -167,15 +171,14 @@ npm install ruby-nice
 
 The browser build contains the core patches (`Array`, `Object`, `String`, `Number`, and hybrid-patched `Math`), `RubyNice.Math`, and the `RubyNice` environment helpers (`File`, `Dir`, `FileUtils`, `Env` and `System` are Node.js-only). Minified builds target ES2020 (no ES5 transpilation).
 
-Download the latest [release on Github](https://github.com/magynhard/ruby-nice/releases) or the from the folder `dist` and put it in an appropriate folder of your project, e.g. `js/lib`
-and reference it by a script tag in your project:
+When using a bundler (e.g. Vite, webpack, esbuild, Rollup) with browser conditions enabled, `import 'ruby-nice'` automatically resolves via the `"browser"` export condition to the browser-safe entry point (`RubyNice` + `RubyNice.Math` + core prototype patches, without Node built-ins).
+
+For direct `<script>` usage, download the latest [release on Github](https://github.com/magynhard/ruby-nice/releases) or use the files in `dist/` (`ruby-nice.js`, `ruby-nice.min.js`, `ruby-nice.bundle.js`, `ruby-nice.bundle.min.js`):
 
 ```html
 
 <script type="text/javascript" src="js/lib/ruby-nice.bundle.js"></script>
 ```
-
-Optionally you may add the source file to your build pipeline, if you are using webpack, brunch or any other packager.
 
 #### Bundle releases
 As `ruby-nice` depends on [Typifier](https://github.com/magynhard/typifier), there is also a bundle release called `ruby-nice.bundle.js` where the latter is included. If you already use [Typifier](https://github.com/magynhard/typifier) separately, use the default version `ruby-nice.js` without included dependencies. If you don't know what you should use, use the bundled release!
@@ -189,8 +192,9 @@ If you prefer minified builds, use the `*.min.js` version. Be aware that they do
 
 ### Feature set
 
-* Tools
-* Loops
+* Core prototype patches & `rb_<snake_case>` mirrors (`Array`, `Object` with shallow `mapObject`/`filterObject`, `String`, `Number` with 100% portable `Float`/`Integer`, hybrid `Math` with 100% portable `Math`)
+* Node.js static classes (`Dir` with 100% portable coverage, `Env`, `File`, `FileUtils`, `System`) and universal `RubyNice.Math`
+* TypeScript `.d.ts` / `.d.mts` / `.d.cts` definitions and browser bundler `"browser"` export condition
 * Classes
     * [Array](doc/array.jsdoc.md)
     * [Dir](doc/dir.jsdoc.md)
@@ -203,6 +207,7 @@ If you prefer minified builds, use the `*.min.js` version. Be aware that they do
     * [String](doc/string.jsdoc.md)
     * [System](doc/system.jsdoc.md)
 * [Ruby 4.0 Coverage Matrix](doc/coverage/README.md)
+* [Changelog](CHANGELOG.md)
 
 <a name="contributing"></a>
 

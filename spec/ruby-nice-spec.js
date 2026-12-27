@@ -1,3 +1,7 @@
+const Fs = require('node:fs');
+const Os = require('node:os');
+const Path = require('node:path');
+const Vm = require('node:vm');
 const RubyNice = require('../src/ruby-nice/ruby-nice-class.js');
 const package_json = require('../package.json');
 
@@ -142,6 +146,87 @@ describe('RubyNice', function () {
             for (const klass of world2_classes) {
                 const rb_keys = Object.getOwnPropertyNames(klass).filter((k) => k.startsWith('rb_'));
                 expect(rb_keys).toEqual([]);
+            }
+        });
+    });
+
+    describe('Browser entry point (ruby-nice.browser.js)', function () {
+        it('exports RubyNice, Math, and World 1 patches without Node-only classes', function () {
+            const browser_entry_path = require.resolve('../src/ruby-nice/ruby-nice.browser.js');
+            const class_path = require.resolve('../src/ruby-nice/ruby-nice-class.js');
+            const math_path = require.resolve('../src/ruby-nice/math.js');
+            delete require.cache[browser_entry_path];
+            delete require.cache[class_path];
+            delete require.cache[math_path];
+
+            const browser_entry = require(browser_entry_path);
+            expect(browser_entry.RubyNice).toBe(browser_entry);
+            expect(typeof browser_entry.getVersion).toEqual('function');
+            expect(typeof browser_entry.Math.erf).toEqual('function');
+            expect(browser_entry.Math.log(8, 2)).toEqual(3);
+            expect(browser_entry.Dir).toBeUndefined();
+            expect(browser_entry.Env).toBeUndefined();
+            expect(browser_entry.File).toBeUndefined();
+            expect(browser_entry.FileUtils).toBeUndefined();
+            expect(browser_entry.System).toBeUndefined();
+            expect([1, null, 2].rb_compact()).toEqual([1, 2]);
+            expect({ a: 1, b: 2 }.mapObject((k, v) => `${k}:${v}`)).toEqual(['a:1', 'b:2']);
+            expect('hello'.rb_include__q('ell')).toEqual(true);
+            expect((4).isEven()).toEqual(true);
+            expect(globalThis.Math.rb_log(8, 2)).toEqual(3);
+        });
+
+        it('bundles cleanly via Vite under browser condition and executes without require/process', async function () {
+            const { build } = await import('vite');
+            const tmp_dir = Fs.realpathSync(Fs.mkdtempSync(Path.join(Os.tmpdir(), 'ruby-nice-vite-')));
+            try {
+                Fs.mkdirSync(Path.join(tmp_dir, 'node_modules'), { recursive: true });
+                Fs.symlinkSync(Path.resolve(__dirname, '..'), Path.join(tmp_dir, 'node_modules', 'ruby-nice'));
+                const entry_file = Path.join(tmp_dir, 'entry.js');
+                Fs.writeFileSync(entry_file, [
+                    "import RubyNice, { Math as RMath } from 'ruby-nice';",
+                    'export function verify() {',
+                    '  return {',
+                    '    version: RubyNice.getVersion(),',
+                    '    gamma5: RMath.gamma(5),',
+                    '    rev: [1, 2, 3].rb_reverse(),',
+                    "    split: ' a  b '.rb_split(),",
+                    '    divmod: (10).divmod(3),',
+                    '  };',
+                    '}',
+                ].join('\n'));
+                const out_dir = Path.join(tmp_dir, 'dist');
+                await build({
+                    root: tmp_dir,
+                    logLevel: 'silent',
+                    resolve: { conditions: ['browser'] },
+                    build: {
+                        outDir: out_dir,
+                        emptyOutDir: true,
+                        minify: false,
+                        lib: {
+                            entry: entry_file,
+                            formats: ['iife'],
+                            name: 'ViteProbe',
+                            fileName: () => 'bundle.js',
+                        },
+                    },
+                });
+                const bundled = Fs.readFileSync(Path.join(out_dir, 'bundle.js'), 'utf8');
+                const sandbox = { console, Intl };
+                sandbox.globalThis = sandbox;
+                sandbox.window = sandbox;
+                sandbox.self = sandbox;
+                const ctx = Vm.createContext(sandbox);
+                Vm.runInContext(bundled, ctx);
+                const result = Vm.runInContext('ViteProbe.verify()', ctx);
+                expect(result.version).toEqual(package_json.version);
+                expect(result.gamma5).toBeCloseTo(24, 12);
+                expect([...result.rev]).toEqual([3, 2, 1]);
+                expect([...result.split]).toEqual(['a', 'b']);
+                expect([...result.divmod]).toEqual([3, 1]);
+            } finally {
+                Fs.rmSync(tmp_dir, { recursive: true, force: true });
             }
         });
     });

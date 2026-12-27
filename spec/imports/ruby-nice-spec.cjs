@@ -46,4 +46,15 @@ describe('Ported classes', function () {
         assert.equal(typeof globalThis.Math.erf, 'function');
         assert.equal(typeof System.getUserName, 'function');
     });
+
+    it('resolves all explicit package.json subpath exports', function () {
+        assert.equal(typeof require('ruby-nice/ruby-nice-class').getVersion, 'function');
+        assert.equal(typeof require('ruby-nice/env').fetch, 'function');
+        assert.equal(typeof require('ruby-nice/file-utils').pwd, 'function');
+        assert.equal(typeof require('ruby-nice/system').getUserName, 'function');
+        assert.equal(require('ruby-nice/object'), 'Object');
+        assert.equal(require('ruby-nice/array'), 'Array');
+        assert.equal(require('ruby-nice/string'), 'String');
+        assert.equal(require('ruby-nice/number'), 'Number');
+    });
 });

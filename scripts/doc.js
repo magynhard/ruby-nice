@@ -16,7 +16,7 @@ if(Os.type().toLowerCase().includes("windows") || Os.release().toLowerCase().inc
     throw new Error(message);
 }
 
-const files_to_doc = Glob.sync('./src/ruby-nice/**/*.js').filter(file => !file.endsWith('ruby-nice.js'));
+const files_to_doc = Glob.sync('./src/ruby-nice/**/*.js').filter(file => !file.endsWith('ruby-nice.js') && !file.endsWith('ruby-nice.browser.js'));
 
 function generateDoc() {
     const generated_files = [];

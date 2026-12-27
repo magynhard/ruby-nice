@@ -64,9 +64,14 @@ function releaseTemplate() {
         .replace('{{date}}', new Date().toISOString());
 }
 
-function updateJsRubyNiceVersion() {
-    const split_version = version().split('.');
-    split_version[split_version.length - 1] = parseInt(split_version[split_version.length - 1], 10) + 1;
+function updateJsRubyNiceVersion(minor_bump = false) {
+    const split_version = version().split('.').map((part) => parseInt(part, 10));
+    if (minor_bump) {
+        split_version[1] += 1;
+        split_version[2] = 0;
+    } else {
+        split_version[split_version.length - 1] += 1;
+    }
     const new_version = split_version.join('.');
 
     // package.json
@@ -98,6 +103,7 @@ function buildSource(source_files) {
 
 async function main() {
     const no_bump = process.argv.includes('--no-bump');
+    const minor_bump = process.argv.includes('--minor');
 
     console.log(chalk.yellow('##############################'));
     console.log(chalk.yellow('# RubyNice build script'));
@@ -106,8 +112,8 @@ async function main() {
     if (no_bump) {
         console.log(`Skipping version bump (--no-bump), keeping ${version()} ...`);
     } else {
-        console.log(`Updating version from ${version()} ...`);
-        console.log(`... to version ${updateJsRubyNiceVersion()}`);
+        console.log(`Updating version from ${version()}${minor_bump ? ' (--minor)' : ''} ...`);
+        console.log(`... to version ${updateJsRubyNiceVersion(minor_bump)}`);
     }
     console.log();
     console.log('Building JS ...');
@@ -132,6 +138,16 @@ async function main() {
             throw minified.error;
         }
         fs.writeFileSync(build.destination_min_file, header + minified.code, 'utf8');
+
+        if (build_key === 'bundle') {
+            console.log(`${chalk.yellow('    - browser ESM (.mjs)')} ...`);
+            const mjs_code = header + raw_code + '\nRubyNice.RubyNice = RubyNice;\nconst _RubyNiceMath = RubyNice.Math;\nexport default RubyNice;\nexport { RubyNice, _RubyNiceMath as Math };\n';
+            fs.writeFileSync(build_destination_dir + 'ruby-nice.bundle.mjs', mjs_code, 'utf8');
+
+            console.log(`${chalk.yellow('    - browser CJS (.cjs)')} ...`);
+            const cjs_code = header + raw_code + "\nRubyNice.RubyNice = RubyNice;\nif (typeof module !== 'undefined' && module.exports) {\n    module.exports = RubyNice;\n}\n";
+            fs.writeFileSync(build_destination_dir + 'ruby-nice.bundle.cjs', cjs_code, 'utf8');
+        }
     }
 
     console.log(chalk.green('All done!'));

@@ -1,24 +1,153 @@
 {
   "name": "ruby-nice",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "The nice javascript library to rubynize your javascript to be a happy programmer again.",
   "engines": {
     "node": ">=22.0.0"
   },
   "exports": {
     ".": {
-      "require": "./src/ruby-nice/ruby-nice.js",
-      "import": "./src/esm/ruby-nice.js"
+      "browser": {
+        "import": {
+          "types": "./types/browser.d.mts",
+          "default": "./dist/ruby-nice.bundle.mjs"
+        },
+        "require": {
+          "types": "./types/browser.d.cts",
+          "default": "./dist/ruby-nice.bundle.cjs"
+        },
+        "default": "./dist/ruby-nice.bundle.js"
+      },
+      "import": {
+        "types": "./types/index.d.mts",
+        "default": "./src/esm/ruby-nice.js"
+      },
+      "require": {
+        "types": "./types/index.d.cts",
+        "default": "./src/ruby-nice/ruby-nice.js"
+      }
+    },
+    "./ruby-nice-class": {
+      "import": {
+        "types": "./types/ruby-nice-class.d.mts",
+        "default": "./src/ruby-nice/ruby-nice-class.js"
+      },
+      "require": {
+        "types": "./types/ruby-nice-class.d.cts",
+        "default": "./src/ruby-nice/ruby-nice-class.js"
+      }
+    },
+    "./dir": {
+      "import": {
+        "types": "./types/dir.d.mts",
+        "default": "./src/ruby-nice/dir.js"
+      },
+      "require": {
+        "types": "./types/dir.d.cts",
+        "default": "./src/ruby-nice/dir.js"
+      }
+    },
+    "./env": {
+      "import": {
+        "types": "./types/env.d.mts",
+        "default": "./src/ruby-nice/env.js"
+      },
+      "require": {
+        "types": "./types/env.d.cts",
+        "default": "./src/ruby-nice/env.js"
+      }
+    },
+    "./file": {
+      "import": {
+        "types": "./types/file.d.mts",
+        "default": "./src/ruby-nice/file.js"
+      },
+      "require": {
+        "types": "./types/file.d.cts",
+        "default": "./src/ruby-nice/file.js"
+      }
+    },
+    "./file-utils": {
+      "import": {
+        "types": "./types/file-utils.d.mts",
+        "default": "./src/ruby-nice/file-utils.js"
+      },
+      "require": {
+        "types": "./types/file-utils.d.cts",
+        "default": "./src/ruby-nice/file-utils.js"
+      }
+    },
+    "./math": {
+      "import": {
+        "types": "./types/math.d.mts",
+        "default": "./src/ruby-nice/math.js"
+      },
+      "require": {
+        "types": "./types/math.d.cts",
+        "default": "./src/ruby-nice/math.js"
+      }
+    },
+    "./system": {
+      "import": {
+        "types": "./types/system.d.mts",
+        "default": "./src/ruby-nice/system.js"
+      },
+      "require": {
+        "types": "./types/system.d.cts",
+        "default": "./src/ruby-nice/system.js"
+      }
+    },
+    "./object": {
+      "import": {
+        "types": "./types/object.d.mts",
+        "default": "./src/ruby-nice/object.js"
+      },
+      "require": {
+        "types": "./types/object.d.cts",
+        "default": "./src/ruby-nice/object.js"
+      }
+    },
+    "./array": {
+      "import": {
+        "types": "./types/array.d.mts",
+        "default": "./src/ruby-nice/array.js"
+      },
+      "require": {
+        "types": "./types/array.d.cts",
+        "default": "./src/ruby-nice/array.js"
+      }
+    },
+    "./string": {
+      "import": {
+        "types": "./types/string.d.mts",
+        "default": "./src/ruby-nice/string.js"
+      },
+      "require": {
+        "types": "./types/string.d.cts",
+        "default": "./src/ruby-nice/string.js"
+      }
+    },
+    "./number": {
+      "import": {
+        "types": "./types/number.d.mts",
+        "default": "./src/ruby-nice/number.js"
+      },
+      "require": {
+        "types": "./types/number.d.cts",
+        "default": "./src/ruby-nice/number.js"
+      }
     },
     "./*": "./src/ruby-nice/*.js"
   },
   "main": "src/ruby-nice/ruby-nice.js",
+  "types": "./types/index.d.ts",
   "scripts": {
     "test": "yarn test:unit && yarn test:imports",
     "test:unit": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
     "test:imports": "cd spec/imports && node --test ruby-nice-spec.cjs ruby-nice-spec.mjs ruby-nice-spec2.mjs",
+    "test:types": "tsc --noEmit -p spec/types/tsconfig.json && tsc --noEmit -p spec/types/tsconfig.bundler.json",
     "lint": "eslint .",
     "build": "node scripts/build.js",
     "doc": "node scripts/doc.js",
@@ -28,11 +157,20 @@
   },
   "files": [
     "dist/ruby-nice.js",
+    "dist/ruby-nice.min.js",
+    "dist/ruby-nice.bundle.js",
+    "dist/ruby-nice.bundle.min.js",
+    "dist/ruby-nice.bundle.mjs",
+    "dist/ruby-nice.bundle.cjs",
     "src/ruby-nice/*.js",
     "src/ruby-nice/*.json",
     "src/esm/*.js",
     "src/esm/*.json",
-    "doc/**/*"
+    "types/**/*.d.ts",
+    "types/**/*.d.mts",
+    "types/**/*.d.cts",
+    "doc/**/*",
+    "CHANGELOG.md"
   ],
   "repository": {
     "type": "git",
@@ -47,6 +185,7 @@
     "jsdoc-to-markdown": "^6.0.1",
     "lucky-case": "^1.1.3",
     "terser": "^5.51.4",
+    "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"
   },

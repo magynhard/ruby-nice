@@ -31,9 +31,13 @@ Guiding idea: *a Ruby developer should be able to guess the API.* Behaviour shou
 | `src/ruby-nice/*.js` | **The source of truth.** CommonJS, one file per feature. |
 | `src/ruby-nice/ruby-nice-class.js` | `RubyNiceClass`: environment helpers (`isRunningInNodeJs()`, `ensureRunningInNodeJs()`, `getVersion()`) and central patch helpers (`toRubyMethodName()`, `definePatchMethod()`). Exported as `RubyNice`. |
 | `src/ruby-nice/ruby-nice.js` | CJS entry point. Loads all patches, attaches the ported classes (`Dir`, `Env`, `File`, `FileUtils`, `Math`, `System`) as properties. |
+| `src/ruby-nice/ruby-nice.browser.js` | Browser CJS entry point without Node-only classes. |
 | `src/esm/ruby-nice.js` | ESM entry point. A thin wrapper that imports the CJS files and re-exports them as named exports. |
+| `src/esm/ruby-nice.browser.js` | Browser ESM entry point without Node-only classes. |
+| `types/` | TypeScript declaration files (`.d.ts`, `.d.mts`, `.d.cts`) for World 1 global patches and World 2 `RubyNice.*` classes. |
 | `docs/spec/` | Technical specifications (`README.md`, `architecture.md`, `math.md`, `jsdoc-and-coverage.md`). |
 | `spec/*-spec.js` | Vitest unit tests, one per source file. |
+| `spec/types/` | TypeScript type tests verified via `tsc --noEmit` (`yarn test:types`). |
 | `spec/imports/` | Isolated consumer project (`file:../..`) that tests real `require`/`import` resolution via `node --test` (`.cjs`, `.mjs`). |
 | `vitest.config.mjs` | Vitest configuration (`pool: 'forks'`, `isolate: true`). |
 | `eslint.config.mjs` | ESLint 9 flat config (`no-undef`, `no-unused-vars`). |
@@ -46,6 +50,7 @@ Guiding idea: *a Ruby developer should be able to guess the API.* Behaviour shou
 | `doc/coverage/` | **Generated** Ruby 4.0 coverage matrix (`README.md`, `<class>.md`, `ruby-4.0-methods.json`). `overrides.json` is hand-maintained. |
 | `doc/*.jsdoc.md` | **Generated**. Do not edit by hand. `doc/developer.md` is hand-written. |
 | `dist/` | **Generated** release artefacts, committed. |
+| `CHANGELOG.md` | Release changelog documenting version changes. |
 | `spec/helpers/tmp-dir.js` | `useTmpDir()`: per-test temp dir in `os.tmpdir()`, restores `process.cwd()` afterwards. |
 
 ## 3. Architectural principles
@@ -221,14 +226,15 @@ Setup: use Node ≥ 22 (see `.nvmrc`), then run `yarn setup` (installs root deps
 | Command | What it does |
 |---|---|
 | `yarn test` | Unit specs (`vitest run`) and the three import specs (`spec/imports/*` via `node --test`). |
-| `yarn test:unit` | Unit specs only (175 passing at the time of writing). |
+| `yarn test:unit` | Unit specs only (785 passing at the time of writing). |
 | `yarn test:coverage` | Unit specs with v8 coverage report and minimum thresholds. |
+| `yarn test:types` | Runs TypeScript type checks via `tsc --noEmit` against `spec/types/`. |
 | `yarn test:watch` | Vitest watch mode. |
 | `yarn test:imports` | Isolated CJS/ESM import tests via `node --test` (Linux only). |
 | `yarn lint` | ESLint check across the repository. |
 | `yarn doc` | Regenerate `doc/*.jsdoc.md`. |
 | `yarn coverage:matrix` | Regenerate Ruby 4.0 coverage matrix tables in `doc/coverage/` (pass `--refresh` to re-query Docker `ruby:4.0`). |
-| `yarn build` | **Bumps the patch version** and writes `dist/*`. Pass `--no-bump` to test the build without bumping. |
+| `yarn build` | **Bumps the patch version** (or minor with `--minor`) and writes `dist/*`. Pass `--no-bump` to test the build without bumping. |
 | `yarn publish_package` | `npm publish`. |
 
 Testing rules:
@@ -253,16 +259,14 @@ Testing rules:
 - `yarn test:coverage` must stay at or above the configured thresholds in `vitest.config.mjs`. Raise the thresholds when
   coverage grows; never lower them.
 
-Release flow: update code, docs and tests → `yarn lint && yarn test && yarn test:coverage` → `yarn doc` → `yarn build` → commit `dist/`,
+Release flow: update code, docs and tests → `yarn lint && yarn test:types && yarn test && yarn test:coverage` → `yarn doc` → `yarn build` → commit `dist/`,
 `doc/`, `package.json`, `src/ruby-nice/ruby-nice-class.js` → tag/release → `yarn publish_package`.
 
 ## 6. Known inconsistencies and cleanup backlog
 
 These open items are known and tracked for future cleanup. They are not intentional design; prefer fixing them over copying them.
 
-1. **`mapObject`/`filterObject` use `structuredClone`**: deep copies values and fails on functions, whereas Ruby's
-   `map`/`select` pass the real values. Decide whether to keep deep-cloning or switch to shallow semantics (breaking).
-2. **Cross-OS CI**: `.github/workflows/test.yml` currently runs only on `ubuntu-latest`. Add macOS/Windows jobs (skipping
+1. **Cross-OS CI**: `.github/workflows/test.yml` currently runs only on `ubuntu-latest`. Add macOS/Windows jobs (skipping
    the Linux-only import tests there) to catch path regressions.
 
 ## 7. Workflow: porting Ruby behaviour
@@ -284,7 +288,7 @@ Steps:
 6. Add mandatory single-entry JSDoc with `@example`, `@param`, `@returns`, `@see <https://docs.ruby-lang.org/en/<x.y>/...>`,
    and `**Ruby alias:** \`rb_…()\`` (for World 1 methods). Document any unavoidable deviation directly in the JSDoc as
    `**Difference to Ruby:** ...`.
-7. Run `yarn lint && yarn test && yarn test:coverage && yarn doc && yarn coverage:matrix` (confirming 0 `## value`
+7. Run `yarn lint && yarn test:types && yarn test && yarn test:coverage && yarn doc && yarn coverage:matrix` (confirming 0 `## value`
    headings and updated 11-class coverage tables including `JS` and `Ruby mirror` columns), and update `README.md` if
    the change is user-facing.
 
@@ -300,7 +304,7 @@ where they differ. Verified examples:
 ### Definition of done for a ported method
 - Ruby-derived specs meeting the §5 **Test coverage policy** (normal, edge, error, and loop-break cases as applicable).
 - JSDoc with `@example`, `@see` link to `docs.ruby-lang.org`, and any `**Difference to Ruby:**` notes.
-- Lint, tests, and `yarn test:coverage` green; generated docs and coverage matrix regenerated.
+- Lint, type checks, tests, and `yarn test:coverage` green; generated docs and coverage matrix regenerated.
 
 ## 8. Checklists
 
@@ -313,7 +317,7 @@ where they differ. Verified examples:
    to the `DOC` block at the top of the file (or under `rb_…` directly if a native JS collision prevents a direct method).
 4. Add specs to `spec/string-spec.js` following the §5 **Test coverage policy** (direct method, `rb_*` mirror, existence
    guard, descriptor flags, edge cases, error cases, and Ruby-verified expected values).
-5. `yarn lint`, `yarn test:unit`, `yarn test:coverage`, `yarn doc` (verify 0 `## value` headings), `yarn coverage:matrix`,
+5. `yarn lint`, `yarn test:types`, `yarn test:unit`, `yarn test:coverage`, `yarn doc` (verify 0 `## value` headings), `yarn coverage:matrix`,
    review the diff of `doc/string.jsdoc.md` and `doc/coverage/`.
 
 ### Add a ported class (e.g. `Time`, `IO`)
@@ -327,7 +331,7 @@ where they differ. Verified examples:
 5. `yarn doc`, `yarn coverage:matrix`, then add it to the README feature list.
 
 ### Before opening a PR
-- `yarn lint`, `yarn test`, and `yarn test:coverage` are green. New behaviour and bug fixes are covered per §5.
+- `yarn lint`, `yarn test:types`, `yarn test`, and `yarn test:coverage` are green. New behaviour and bug fixes are covered per §5.
 - Single-entry JSDoc is complete and yields 0 `## value` headings in `yarn doc`; `docs/spec/` matches the code.
   `doc/` (including `doc/coverage/`) is regenerated, and `dist/` is **not** modified by `yarn build` outside a release
   (restore `git checkout -- dist/` if tested with `node scripts/build.js --no-bump`).

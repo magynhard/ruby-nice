@@ -130,7 +130,7 @@ class RubyNiceClass {
  * @type {string}
  * @private
  */
-RubyNiceClass._version = "0.4.0";
+RubyNiceClass._version = "0.5.0";
 
 // Expose RubyNice as a global in concatenated browser builds
 /* eslint-disable-next-line no-unused-vars */
