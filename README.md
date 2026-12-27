@@ -50,6 +50,8 @@ in `camelCase`:
 | Loops should start with `for`, but they would collide with java script methods, e.g. forEach()<br>In cases of collissions, the orignal ruby name remains if possible. Some other cases have new names. | `[].each` / `[].each_with_index`              | `[1,2,3].eachWithIndex()`                       | 
 | Bang methods mutating in place (`Array` and plain `Object` only) | `[1, nil].compact!` | `[1, null].compactBang()` |
 
+In addition to idiomatic `camelCase` methods, patched JS built-ins (`Array.prototype`, `Object.prototype`, `String.prototype`, `Number.prototype`, and `globalThis.Math`) always register a 1:1 Ruby mirror prefixed with `rb_<snake_case>` (`?` &rarr; `__q`, `!` &rarr; `__b`), e.g. `rb_each_with_index()`, `rb_empty__q()`, `rb_compact__b()`, and `Math.rb_log()`. Native JS methods are never overwritten; `RubyNice.*` static classes (`File`, `Dir`, `FileUtils`, `Env`, `System`, `RubyNice.Math`) expose pure `camelCase` methods only.
+
 ### Usage example
 
 ```js
@@ -163,7 +165,7 @@ npm install ruby-nice
 
 ### Browser
 
-The browser build contains only the core patches (`Array`, `Object`, `String`, `Number`) and the `RubyNice` environment helpers (`File`, `Dir`, `FileUtils`, `Env` and `System` are Node.js-only). Minified builds target ES2020 (no ES5 transpilation).
+The browser build contains the core patches (`Array`, `Object`, `String`, `Number`, and hybrid-patched `Math`), `RubyNice.Math`, and the `RubyNice` environment helpers (`File`, `Dir`, `FileUtils`, `Env` and `System` are Node.js-only). Minified builds target ES2020 (no ES5 transpilation).
 
 Download the latest [release on Github](https://github.com/magynhard/ruby-nice/releases) or the from the folder `dist` and put it in an appropriate folder of your project, e.g. `js/lib`
 and reference it by a script tag in your project:
@@ -195,6 +197,7 @@ If you prefer minified builds, use the `*.min.js` version. Be aware that they do
     * [Env](doc/env.jsdoc.md)
     * [File](doc/file.jsdoc.md)
     * [FileUtils](doc/file-utils.jsdoc.md)
+    * [Math](doc/math.jsdoc.md)
     * [Number](doc/number.jsdoc.md)
     * [Object](doc/object.jsdoc.md)
     * [String](doc/string.jsdoc.md)

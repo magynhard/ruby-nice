@@ -11,10 +11,10 @@ export default defineConfig({
             include: ['src/ruby-nice/**/*.js'],
             reporter: ['text', 'html'],
             thresholds: {
-                statements: 95,
+                statements: 96,
                 branches: 82,
-                functions: 62,
-                lines: 95,
+                functions: 68,
+                lines: 96,
             },
         },
     },
