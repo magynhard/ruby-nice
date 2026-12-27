@@ -1,6 +1,6 @@
 # Dir Coverage Matrix
 
-Generated from Ruby 4.0 method list. **Ported:** 11 (8 exact, 3 differs) | **Open:** 4 | **Native:** 0 | **Not portable:** 5 | **Portable coverage:** 73.3%
+Generated from Ruby 4.0 method list. **Ported:** 15 (11 exact, 4 differs) | **Open:** 0 | **Native:** 0 | **Not portable:** 5 | **Portable coverage:** 100%
 
 | Ruby | JS | Ruby mirror | Status | Note |
 | --- | --- | --- | --- | --- |
@@ -11,14 +11,14 @@ Generated from Ruby 4.0 method list. **Ported:** 11 (8 exact, 3 differs) | **Ope
 | `Dir.empty?` | `isEmpty()` | – | ⚠️ ported (differs) | See `src/ruby-nice/dir.js` |
 | `Dir.entries` | `getEntries()` | – | ✅ ported |  |
 | `Dir.exist?` | `isExisting()` | – | ✅ ported |  |
+| `Dir.foreach` | `foreach()` | – | ⚠️ ported (differs) | See `src/ruby-nice/dir.js` |
+| `Dir.getwd` | `getwd()` | – | ✅ ported |  |
 | `Dir.glob` | `glob()` | – | ✅ ported |  |
 | `Dir.home` | `getHome()` | – | ✅ ported |  |
 | `Dir.mkdir` | `mkdir()` | – | ✅ ported |  |
 | `Dir.pwd` | `pwd()` | – | ✅ ported |  |
-| `Dir.foreach` | `foreach()` | – | ❌ open |  |
-| `Dir.getwd` | `getPwd()` | – | ❌ open |  |
-| `Dir.rmdir` | `rmdir()` | – | ❌ open |  |
-| `Dir.unlink` | `unlink()` | – | ❌ open |  |
+| `Dir.rmdir` | `rmdir()` | – | ✅ ported |  |
+| `Dir.unlink` | `unlink()` | – | ✅ ported |  |
 | `Dir.[]` | – | – | 🚫 not portable | Ruby operator |
 | `Dir.chroot` | – | – | 🚫 not portable | POSIX chroot(2) syscall |
 | `Dir.fchdir` | – | – | 🚫 not portable | POSIX fchdir(2) syscall |

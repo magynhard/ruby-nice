@@ -10,6 +10,7 @@ For Node.js only, does not work inside a browser.
 * [Dir](#Dir)
     * [.glob(pattern, options, base_path)](#Dir.glob) &rarr; <code>Array.&lt;string&gt;</code>
     * [.pwd()](#Dir.pwd) &rarr; <code>string</code>
+    * [.getwd()](#Dir.getwd) &rarr; <code>string</code>
     * [.chdir(dir)](#Dir.chdir)
     * [.delete(file_name, [opts])](#Dir.delete) &rarr; <code>number</code>
     * [.isExisting(file_name)](#Dir.isExisting) &rarr; <code>boolean</code>
@@ -19,6 +20,9 @@ For Node.js only, does not work inside a browser.
     * [.getEntries(dir_name)](#Dir.getEntries) &rarr; <code>Array.&lt;string&gt;</code>
     * [.isEmpty(dir_name)](#Dir.isEmpty) &rarr; <code>boolean</code>
     * [.eachChild(dir_name, loop_function)](#Dir.eachChild) &rarr; <code>null</code>
+    * [.foreach(dir_name, loop_function)](#Dir.foreach) &rarr; <code>null</code>
+    * [.rmdir(dir_name)](#Dir.rmdir) &rarr; <code>number</code>
+    * [.unlink(dir_name)](#Dir.unlink) &rarr; <code>number</code>
 
 <a name="Dir.glob"></a>
 
@@ -54,6 +58,18 @@ Returns the path to the current working directory of this process as a string.
 **Example**
 ```js
 console.log(Dir.pwd());
+ // => /home/user/project
+```
+<a name="Dir.getwd"></a>
+
+### Dir.getwd() &rarr; <code>string</code>
+Returns the path to the current working directory of this process as a string.
+Alias of [pwd](#Dir.pwd).
+**See**: https://docs.ruby-lang.org/en/4.0/Dir.html#method-c-getwd  
+
+**Example**
+```js
+console.log(Dir.getwd());
  // => /home/user/project
 ```
 <a name="Dir.chdir"></a>
@@ -230,4 +246,65 @@ Dir.eachChild('/path/to/dir', (child) => {
     console.log(child);
 });
 // => null
+```
+<a name="Dir.foreach"></a>
+
+### Dir.foreach(dir_name, loop_function) &rarr; <code>null</code>
+Calls the given callback once for each entry in the named directory (including `.` and `..`),
+passing the filename of each entry as a parameter.
+
+Iteration stops early if the callback returns `false`.
+
+**Difference to Ruby:** Requires a callback function (does not return an enumerator when omitted).
+**See**: https://docs.ruby-lang.org/en/4.0/Dir.html#method-c-foreach  
+
+| Param | Type |
+| --- | --- |
+| dir_name | <code>string</code> | 
+| loop_function | <code>function</code> | 
+
+
+**Example**
+```js
+Dir.foreach('/path/to/dir', (entry) => {
+    if (entry === 'stop.txt') return false;
+    console.log(entry);
+});
+// => null
+```
+<a name="Dir.rmdir"></a>
+
+### Dir.rmdir(dir_name) &rarr; <code>number</code>
+Deletes the named empty directory.
+
+**Returns**: <code>number</code> - 0 on success  
+**See**: https://docs.ruby-lang.org/en/4.0/Dir.html#method-c-rmdir  
+
+| Param | Type |
+| --- | --- |
+| dir_name | <code>string</code> | 
+
+
+**Example**
+```js
+Dir.rmdir('/path/to/empty_directory');
+// => 0
+```
+<a name="Dir.unlink"></a>
+
+### Dir.unlink(dir_name) &rarr; <code>number</code>
+Deletes the named empty directory.
+
+**Returns**: <code>number</code> - 0 on success  
+**See**: https://docs.ruby-lang.org/en/4.0/Dir.html#method-c-unlink  
+
+| Param | Type |
+| --- | --- |
+| dir_name | <code>string</code> | 
+
+
+**Example**
+```js
+Dir.unlink('/path/to/empty_directory');
+// => 0
 ```

@@ -77,6 +77,21 @@ describe('Dir', function () {
         });
     });
 
+    describe('getwd()', function () {
+        it('"Dir.getwd" matches Dir.pwd() and process.cwd()', function () {
+            process.chdir(tmp.path);
+            expect(Dir.getwd()).toEqual(Dir.pwd());
+            expect(Dir.getwd()).toEqual(process.cwd());
+            expect(Dir.getwd().replace(/\\/g, '/')).toEqual(tmp.path);
+        });
+
+        it('works when destructured', function () {
+            const { getwd } = Dir;
+            process.chdir(tmp.path);
+            expect(getwd().replace(/\\/g, '/')).toEqual(tmp.path);
+        });
+    });
+
     describe('chdir()', function () {
         let orig_home;
         let orig_logdir;
@@ -479,6 +494,174 @@ describe('Dir', function () {
             }
             expect(caught_file).not.toEqual(null);
             expect(caught_file.code).toEqual('ENOTDIR');
+        });
+    });
+
+    describe('foreach()', function () {
+        it('"Dir.foreach(dir) { ... }" iterates over . , .. , dotfiles, files, and subdirs and returns null', function () {
+            const dir = Path.join(tmp.path, 'foreach_dir');
+            Fs.mkdirSync(dir);
+            Fs.writeFileSync(Path.join(dir, 'a.txt'), 'a');
+            Fs.writeFileSync(Path.join(dir, '.hidden'), 'h');
+            Fs.mkdirSync(Path.join(dir, 'sub'));
+
+            const collected = [];
+            const res = Dir.foreach(dir, (entry) => {
+                collected.push(entry);
+            });
+            expect(res).toBeNull();
+            expect(collected.sort()).toEqual(['.', '..', '.hidden', 'a.txt', 'sub']);
+        });
+
+        it('"Dir.foreach(empty) { ... }" iterates over . and .. and returns null', function () {
+            const empty = Path.join(tmp.path, 'foreach_empty');
+            Fs.mkdirSync(empty);
+            const collected = [];
+            const res = Dir.foreach(empty, (entry) => {
+                collected.push(entry);
+            });
+            expect(res).toBeNull();
+            expect(collected).toEqual(['.', '..']);
+        });
+
+        it('breaks out of loop when callback returns false (and continues on other falsy values)', function () {
+            const dir = Path.join(tmp.path, 'foreach_break');
+            Fs.mkdirSync(dir);
+            Fs.writeFileSync(Path.join(dir, 'one'), '1');
+            Fs.writeFileSync(Path.join(dir, 'two'), '2');
+
+            const collected_break = [];
+            const res = Dir.foreach(dir, (entry) => {
+                collected_break.push(entry);
+                if (collected_break.length === 2) return false;
+            });
+            expect(res).toBeNull();
+            expect(collected_break).toEqual(['.', '..']);
+
+            const collected_falsy = [];
+            Dir.foreach(dir, (entry) => {
+                collected_falsy.push(entry);
+                return 0;
+            });
+            expect(collected_falsy.length).toEqual(4);
+        });
+
+        it('throws ArgumentError when arguments or callback are missing', function () {
+            expect(() => Dir.foreach()).toThrow(new Error('ArgumentError (wrong number of arguments (given 0, expected 2))'));
+            expect(() => Dir.foreach(tmp.path)).toThrow(new Error('ArgumentError (wrong number of arguments (given 1, expected 2))'));
+        });
+
+        it('throws TypeError when callback is not a function', function () {
+            expect(() => Dir.foreach(tmp.path, 'not_fn')).toThrow(new Error('TypeError (expected a function, got string)'));
+            expect(() => Dir.foreach(tmp.path, null)).toThrow(new Error('TypeError (expected a function, got object)'));
+        });
+
+        it('throws ENOENT for missing directory and ENOTDIR for regular file', function () {
+            let caught_missing = null;
+            try {
+                Dir.foreach(Path.join(tmp.path, 'missing'), () => {});
+            } catch (err) {
+                caught_missing = err;
+            }
+            expect(caught_missing).not.toEqual(null);
+            expect(caught_missing.code).toEqual('ENOENT');
+
+            const file = Path.join(tmp.path, 'file.txt');
+            Fs.writeFileSync(file, 'x');
+            let caught_file = null;
+            try {
+                Dir.foreach(file, () => {});
+            } catch (err) {
+                caught_file = err;
+            }
+            expect(caught_file).not.toEqual(null);
+            expect(caught_file.code).toEqual('ENOTDIR');
+        });
+    });
+
+    describe('rmdir()', function () {
+        it('"Dir.rmdir(empty_dir)" deletes an empty directory and returns 0', function () {
+            const empty_dir = Path.join(tmp.path, 'rmdir_empty');
+            Fs.mkdirSync(empty_dir);
+            expect(Dir.rmdir(empty_dir)).toEqual(0);
+            expect(Fs.existsSync(empty_dir)).toEqual(false);
+        });
+
+        it('works when destructured', function () {
+            const { rmdir } = Dir;
+            const empty_dir = Path.join(tmp.path, 'rmdir_destructured');
+            Fs.mkdirSync(empty_dir);
+            expect(rmdir(empty_dir)).toEqual(0);
+            expect(Fs.existsSync(empty_dir)).toEqual(false);
+        });
+
+        it('throws ENOTEMPTY when directory is not empty', function () {
+            const non_empty = Path.join(tmp.path, 'rmdir_non_empty');
+            Fs.mkdirSync(non_empty);
+            Fs.writeFileSync(Path.join(non_empty, 'file.txt'), 'content');
+            let caught = null;
+            try {
+                Dir.rmdir(non_empty);
+            } catch (err) {
+                caught = err;
+            }
+            expect(caught).not.toEqual(null);
+            expect(caught.code).toEqual('ENOTEMPTY');
+            expect(Fs.existsSync(non_empty)).toEqual(true);
+        });
+
+        it('throws ENOENT when directory does not exist', function () {
+            let caught = null;
+            try {
+                Dir.rmdir(Path.join(tmp.path, 'rmdir_missing'));
+            } catch (err) {
+                caught = err;
+            }
+            expect(caught).not.toEqual(null);
+            expect(caught.code).toEqual('ENOENT');
+        });
+    });
+
+    describe('unlink()', function () {
+        it('"Dir.unlink(empty_dir)" deletes an empty directory and returns 0', function () {
+            const empty_dir = Path.join(tmp.path, 'unlink_empty');
+            Fs.mkdirSync(empty_dir);
+            expect(Dir.unlink(empty_dir)).toEqual(0);
+            expect(Fs.existsSync(empty_dir)).toEqual(false);
+        });
+
+        it('works when destructured', function () {
+            const { unlink } = Dir;
+            const empty_dir = Path.join(tmp.path, 'unlink_destructured');
+            Fs.mkdirSync(empty_dir);
+            expect(unlink(empty_dir)).toEqual(0);
+            expect(Fs.existsSync(empty_dir)).toEqual(false);
+        });
+
+        it('throws ENOTEMPTY when directory is not empty', function () {
+            const non_empty = Path.join(tmp.path, 'unlink_non_empty');
+            Fs.mkdirSync(non_empty);
+            Fs.writeFileSync(Path.join(non_empty, 'file.txt'), 'content');
+            let caught = null;
+            try {
+                Dir.unlink(non_empty);
+            } catch (err) {
+                caught = err;
+            }
+            expect(caught).not.toEqual(null);
+            expect(caught.code).toEqual('ENOTEMPTY');
+            expect(Fs.existsSync(non_empty)).toEqual(true);
+        });
+
+        it('throws ENOENT when directory does not exist', function () {
+            let caught = null;
+            try {
+                Dir.unlink(Path.join(tmp.path, 'unlink_missing'));
+            } catch (err) {
+                caught = err;
+            }
+            expect(caught).not.toEqual(null);
+            expect(caught.code).toEqual('ENOENT');
         });
     });
 });

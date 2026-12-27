@@ -84,6 +84,24 @@ class Dir {
     }
 
     /**
+     * Returns the path to the current working directory of this process as a string.
+     * Alias of {@link Dir.pwd}.
+     *
+     * @example
+     *
+     *  console.log(Dir.getwd());
+     *  // => /home/user/project
+     *
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/Dir.html#method-c-getwd
+     */
+    static getwd() {
+        RubyNice.ensureRunningInNodeJs();
+        const self = Dir;
+        return self.pwd();
+    }
+
+    /**
      * Changes the current working directory of the process to the given string.
      *
      * When called without an argument, changes the directory to the value of the
@@ -288,6 +306,83 @@ class Dir {
             }
         }
         return null;
+    }
+
+    /**
+     * Calls the given callback once for each entry in the named directory (including `.` and `..`),
+     * passing the filename of each entry as a parameter.
+     *
+     * Iteration stops early if the callback returns `false`.
+     *
+     * **Difference to Ruby:** Requires a callback function (does not return an enumerator when omitted).
+     *
+     * @example
+     *
+     * Dir.foreach('/path/to/dir', (entry) => {
+     *     if (entry === 'stop.txt') return false;
+     *     console.log(entry);
+     * });
+     * // => null
+     *
+     * @param {string} dir_name
+     * @param {Function} loop_function
+     * @returns {null}
+     * @see https://docs.ruby-lang.org/en/4.0/Dir.html#method-c-foreach
+     */
+    static foreach(dir_name, loop_function) {
+        RubyNice.ensureRunningInNodeJs();
+        if (arguments.length === 0) {
+            throw new Error('ArgumentError (wrong number of arguments (given 0, expected 2))');
+        }
+        if (typeof loop_function === 'undefined') {
+            throw new Error('ArgumentError (wrong number of arguments (given 1, expected 2))');
+        }
+        if (typeof loop_function !== 'function') {
+            throw new Error(`TypeError (expected a function, got ${typeof loop_function})`);
+        }
+        const entries = ['.', '..', ...Fs.readdirSync(dir_name)];
+        for (const entry of entries) {
+            if (loop_function(entry) === false) {
+                break;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Deletes the named empty directory.
+     *
+     * @example
+     *
+     * Dir.rmdir('/path/to/empty_directory');
+     * // => 0
+     *
+     * @param {string} dir_name
+     * @returns {number} 0 on success
+     * @see https://docs.ruby-lang.org/en/4.0/Dir.html#method-c-rmdir
+     */
+    static rmdir(dir_name) {
+        RubyNice.ensureRunningInNodeJs();
+        const self = Dir;
+        return self.delete(dir_name);
+    }
+
+    /**
+     * Deletes the named empty directory.
+     *
+     * @example
+     *
+     * Dir.unlink('/path/to/empty_directory');
+     * // => 0
+     *
+     * @param {string} dir_name
+     * @returns {number} 0 on success
+     * @see https://docs.ruby-lang.org/en/4.0/Dir.html#method-c-unlink
+     */
+    static unlink(dir_name) {
+        RubyNice.ensureRunningInNodeJs();
+        const self = Dir;
+        return self.delete(dir_name);
     }
 }
 
