@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/logo.png" alt="ruby-nice logo" width="220" />
+</p>
+
 # ruby-nice
 
 [![npm package](https://img.shields.io/npm/v/ruby-nice?color=default&style=plastic&logo=npm&logoColor=red)](https://www.npmjs.com/package/ruby-nice)
@@ -50,7 +54,38 @@ in `camelCase`:
 | Loops should start with `for`, but they would collide with java script methods, e.g. forEach()<br>In cases of collissions, the orignal ruby name remains if possible. Some other cases have new names. | `[].each` / `[].each_with_index`              | `[1,2,3].eachWithIndex()`                       | 
 | Bang methods mutating in place (`Array` and plain `Object` only) | `[1, nil].compact!` | `[1, null].compactBang()` |
 
-In addition to idiomatic `camelCase` methods, patched JS built-ins (`Array.prototype`, `Object.prototype`, `String.prototype`, `Number.prototype`, `Date.prototype`, `Set.prototype`, `RegExp.prototype`, and hybrid `globalThis.Math` / `globalThis.RegExp`) always register a 1:1 Ruby mirror prefixed with `rb_<snake_case>` (`?` &rarr; `__q`, `!` &rarr; `__b`), e.g. `rb_each_with_index()`, `rb_empty__q()`, `rb_compact__b()`, `Math.rb_log()`, and `RegExp.rb_escape()`. Native JS methods are never overwritten; colliding Ruby methods (such as `Array#rb_reverse`, `Array#rb_sort`, `String#rb_split`, `Date#rb_year`, `Set#rb_union`) are exposed via their `rb_*` mirrors, while `RubyNice.*` classes (`File`, `Dir`, `FileUtils`, `Env`, `System`, `RubyNice.Math`, `RubyNice.Regexp`, `SecureRandom`, `Shellwords`, `Base64`, `Digest`, `RubyNice.Range`, `Pathname`, `CSV`, `Tempfile`, `Process`) expose pure `camelCase` methods only (zero `rb_` aliases, with instantiable classes supporting both `new ClassName(...)` and `ClassName.new(...)`).
+In addition to idiomatic `camelCase` methods, patched JS built-ins (`Array.prototype`, `Object.prototype`, `String.prototype`, `Number.prototype`, `Date.prototype`, `Set.prototype`, `RegExp.prototype`, and hybrid `globalThis.Math` / `globalThis.RegExp`) always register a 1:1 Ruby mirror prefixed with `rb_<snake_case>` (`?` &rarr; `__q`, `!` &rarr; `__b`), e.g. `rb_each_with_index()`, `rb_empty__q()`, `rb_compact__b()`, `Math.rb_log()`, and `RegExp.rb_escape()`. Native JS methods are never overwritten; colliding Ruby methods (such as `Array#rb_reverse`, `Array#rb_sort`, `String#rb_split`, `Date#rb_year`, `Set#rb_union`) are exposed via their `rb_*` mirrors, while `RubyNice.*` classes (`File`, `Dir`, `FileUtils`, `Env`, `System`, `RubyNice.Math`, `RubyNice.Regexp`, `SecureRandom`, `Shellwords`, `Base64`, `Digest`, `RubyNice.Range`, `Pathname`, `CSV`, `Tempfile`, `Process`, `CGI`, `URI`, `IPAddr`, `Zlib`, `StringIO`, `Benchmark`, `Logger`, `StringScanner`) expose pure `camelCase` methods only (zero `rb_` aliases, with instantiable classes supporting both `new ClassName(...)` and `ClassName.new(...)`).
+
+### `rb_*` Ruby Mirror Examples
+
+Every ported Ruby 4.0 method on a patched built-in (World 1) can be called via its exact `rb_<snake_case>` mirror (`?` &rarr; `__q`, `!` &rarr; `__b`). This is especially useful when Ruby's name collides with a native JavaScript method:
+
+```js
+// Array (native reverse()/sort() mutate in place; rb_* match Ruby semantics)
+[3, 1, 2].rb_sort();               // => [1, 2, 3] (non-mutating copy)
+[1, 2, 3].rb_reverse();            // => [3, 2, 1] (non-mutating copy)
+[1, null, 2].rb_compact__b();      // => [1, 2] (mutates in place, returns receiver or null)
+
+// Object / Hash
+({ a: 1, b: null }).rb_compact();  // => { a: 1 }
+({ a: 1, b: 2 }).rb_select((k, v) => v > 1); // => { b: 2 }
+({}).rb_empty__q();                // => true
+
+// String
+' a  b '.rb_split();               // => ['a', 'b']
+'hello'.rb_include__q('ell');      // => true
+
+// Number (Integer / Float)
+(4).rb_even__q();                  // => true
+(10).rb_divmod(3);                 // => [3, 1]
+
+// Date (Time / Date), Set, Math & RegExp
+new Date(0).rb_utc().rb_month();   // => 1 (1-based month without touching Date#getMonth)
+new Set([1, 2]).rb_empty__q();     // => false
+new Set([1, 2]).rb_union([2, 3]);  // => Set { 1, 2, 3 }
+Math.rb_log(8, 2);                 // => 3
+RegExp.rb_escape('a.b+c');         // => 'a\\.b\\+c'
+```
 
 ### TypeScript support
 
@@ -137,6 +172,22 @@ const content = File.read("/home/user/document.txt");
 File.write("/home/user/document.txt", "some content");
 
 
+// web stdlib helpers
+CGI.escapeHTML('<a href="x">hi</a>');           // => '&lt;a href=&quot;x&quot;&gt;hi&lt;/a&gt;'
+URI.join('https://example.com/a/b', '../c').toS(); // => 'https://example.com/c'
+URI.encodeWwwForm({ q: 'ruby nice', tag: ['a', 'b'] }); // => 'q=ruby+nice&tag=a&tag=b'
+IPAddr.new('192.168.1.0/24').isInclude('192.168.1.42'); // => true
+const gz = Zlib.gzip('hello world');            // Node.js only
+Zlib.gunzip(gz);                                // => 'hello world'
+const sio = StringIO.new('line1\nline2\n');
+sio.gets();                                     // => 'line1\n'
+const elapsed = Benchmark.realtime(() => 1 + 1);
+const log = Logger.new(sio, { level: 'INFO', progname: 'web' });
+log.info('ready');
+const sc = StringScanner.new('hello 123');
+sc.scan(/\w+/);                                 // => 'hello'
+
+
 
 
 ```
@@ -169,7 +220,7 @@ npm install ruby-nice
 
 ### Browser
 
-The browser build contains the core prototype patches (`Array`, `Object`, `String`, `Number`, `Date`, `Set`, `RegExp`, and hybrid-patched `Math` / `RegExp`) plus the browser-safe `RubyNice.*` classes (`RubyNice.Math`, `RubyNice.Regexp`, `SecureRandom`, `Shellwords`, `Base64`, `RubyNice.Range`, and in-memory `CSV`) and `RubyNice` environment helpers. `File`, `Dir`, `FileUtils`, `Env`, `System`, `Digest`, `Pathname`, `Tempfile`, and `Process` (as well as `CSV` file-I/O methods) are Node.js-only. Minified builds target ES2020 (no ES5 transpilation).
+The browser build contains the core prototype patches (`Array`, `Object`, `String`, `Number`, `Date`, `Set`, `RegExp`, and hybrid-patched `Math` / `RegExp`) plus the browser-safe `RubyNice.*` classes (`RubyNice.Math`, `RubyNice.Regexp`, `SecureRandom`, `Shellwords`, `Base64`, `RubyNice.Range`, in-memory `CSV`, `CGI`, `URI`, `IPAddr`, `StringIO`, `Benchmark`, console/stream `Logger`, and `StringScanner`) and `RubyNice` environment helpers. `File`, `Dir`, `FileUtils`, `Env`, `System`, `Digest`, `Pathname`, `Tempfile`, `Process`, and `Zlib` (as well as `CSV` file-I/O and `Logger` file-path destinations) are Node.js-only. Minified builds target ES2020 (no ES5 transpilation).
 
 When using a bundler (e.g. Vite, webpack, esbuild, Rollup) with browser conditions enabled, `import 'ruby-nice'` automatically resolves via the `"browser"` export condition to the browser-safe entry point (`RubyNice` + browser-safe `RubyNice.*` classes + core prototype patches, without Node built-ins).
 
@@ -193,12 +244,14 @@ If you prefer minified builds, use the `*.min.js` version. Be aware that they do
 ### Feature set
 
 * Core prototype patches & `rb_<snake_case>` mirrors (`Array`, `Object` with shallow `mapObject`/`filterObject`, `String`, `Number` with 100% portable `Float`/`Integer`, `Date` (`Time`/`Date`), `Set`, hybrid `Math`, hybrid `RegExp`)
-* Browser-safe `RubyNice.*` classes (`RubyNice.Math`, `RubyNice.Regexp`, `SecureRandom`, `Shellwords`, `Base64`, `RubyNice.Range`, in-memory `CSV`)
-* Node.js-only `RubyNice.*` static and instantiable classes (`Dir`, `Env`, `File`, `FileUtils`, `System`, `Digest`, `Pathname`, `Tempfile`, `Process`, plus `CSV` file-I/O methods)
+* Browser-safe `RubyNice.*` classes (`RubyNice.Math`, `RubyNice.Regexp`, `SecureRandom`, `Shellwords`, `Base64`, `RubyNice.Range`, in-memory `CSV`, `CGI`, `URI`, `IPAddr`, `StringIO`, `Benchmark`, console/stream `Logger`, `StringScanner`)
+* Node.js-only `RubyNice.*` static and instantiable classes (`Dir`, `Env`, `File`, `FileUtils`, `System`, `Digest`, `Pathname`, `Tempfile`, `Process`, `Zlib`, plus `CSV` file-I/O and `Logger` file-path output)
 * TypeScript `.d.ts` / `.d.mts` / `.d.cts` definitions and browser bundler `"browser"` export condition
 * Classes
     * [Array](doc/array.jsdoc.md)
     * [Base64](doc/base64.jsdoc.md)
+    * [Benchmark](doc/benchmark.jsdoc.md)
+    * [CGI](doc/cgi.jsdoc.md)
     * [CSV](doc/csv.jsdoc.md)
     * [Date](doc/date.jsdoc.md)
     * [Digest](doc/digest.jsdoc.md)
@@ -206,6 +259,8 @@ If you prefer minified builds, use the `*.min.js` version. Be aware that they do
     * [Env](doc/env.jsdoc.md)
     * [File](doc/file.jsdoc.md)
     * [FileUtils](doc/file-utils.jsdoc.md)
+    * [IPAddr](doc/ipaddr.jsdoc.md)
+    * [Logger](doc/logger.jsdoc.md)
     * [Math](doc/math.jsdoc.md)
     * [Number](doc/number.jsdoc.md)
     * [Object](doc/object.jsdoc.md)
@@ -218,9 +273,14 @@ If you prefer minified builds, use the `*.min.js` version. Be aware that they do
     * [Set](doc/set.jsdoc.md)
     * [Shellwords](doc/shellwords.jsdoc.md)
     * [String](doc/string.jsdoc.md)
+    * [StringIO](doc/stringio.jsdoc.md)
+    * [StringScanner](doc/string-scanner.jsdoc.md)
     * [System](doc/system.jsdoc.md)
     * [Tempfile](doc/tempfile.jsdoc.md)
+    * [URI](doc/uri.jsdoc.md)
+    * [Zlib](doc/zlib.jsdoc.md)
 * [Ruby 4.0 Coverage Matrix](doc/coverage/README.md)
+* [Roadmap / Ideas](TODO.md)
 * [Changelog](CHANGELOG.md)
 
 <a name="contributing"></a>
