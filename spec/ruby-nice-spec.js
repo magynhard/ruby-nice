@@ -26,6 +26,16 @@ describe('RubyNice', function () {
             { path: '../src/ruby-nice/env.js', key: 'Env', method: 'get' },
             { path: '../src/ruby-nice/math.js', key: 'Math', method: 'erf' },
             { path: '../src/ruby-nice/system.js', key: 'System', method: 'getUserName' },
+            { path: '../src/ruby-nice/secure-random.js', key: 'SecureRandom', method: 'uuid' },
+            { path: '../src/ruby-nice/regexp.js', key: 'Regexp', method: 'escape' },
+            { path: '../src/ruby-nice/shellwords.js', key: 'Shellwords', method: 'escape' },
+            { path: '../src/ruby-nice/base64.js', key: 'Base64', method: 'encode64' },
+            { path: '../src/ruby-nice/digest.js', key: 'Digest', method: 'sha256' },
+            { path: '../src/ruby-nice/range.js', key: 'Range', method: 'new' },
+            { path: '../src/ruby-nice/pathname.js', key: 'Pathname', method: 'pwd' },
+            { path: '../src/ruby-nice/csv.js', key: 'CSV', method: 'parse' },
+            { path: '../src/ruby-nice/tempfile.js', key: 'Tempfile', method: 'new' },
+            { path: '../src/ruby-nice/process.js', key: 'Process', method: 'pid' },
         ];
         const entry_path = require.resolve('../src/ruby-nice/ruby-nice.js');
         for (const test_case of cases) {
@@ -135,23 +145,45 @@ describe('RubyNice', function () {
         });
     });
 
-    describe('World 2 static classes and globalThis.File', function () {
-        it('World 2 classes expose zero rb_ methods and globalThis.File is untouched', function () {
+    describe('World 2 classes and globalThis built-ins', function () {
+        it('World 2 static and instance surfaces expose zero rb_ methods and globalThis.File is untouched', function () {
             const native_file = globalThis.File;
             const entry = require('../src/ruby-nice/ruby-nice.js');
             expect(globalThis.File).toBe(native_file);
             expect(globalThis.File).not.toBe(entry.File);
 
-            const world2_classes = [entry.Dir, entry.Env, entry.File, entry.FileUtils, entry.Math, entry.System];
+            const world2_classes = [
+                entry.Dir,
+                entry.Env,
+                entry.File,
+                entry.FileUtils,
+                entry.Math,
+                entry.System,
+                entry.SecureRandom,
+                entry.Regexp,
+                entry.Shellwords,
+                entry.Base64,
+                entry.Digest,
+                entry.Digest.SHA256,
+                entry.Range,
+                entry.Pathname,
+                entry.CSV,
+                entry.Tempfile,
+                entry.Process,
+            ];
             for (const klass of world2_classes) {
-                const rb_keys = Object.getOwnPropertyNames(klass).filter((k) => k.startsWith('rb_'));
-                expect(rb_keys).toEqual([]);
+                const rb_static = Object.getOwnPropertyNames(klass).filter((k) => k.startsWith('rb_'));
+                expect(rb_static).toEqual([]);
+                if (klass.prototype) {
+                    const rb_proto = Object.getOwnPropertyNames(klass.prototype).filter((k) => k.startsWith('rb_'));
+                    expect(rb_proto).toEqual([]);
+                }
             }
         });
     });
 
     describe('Browser entry point (ruby-nice.browser.js)', function () {
-        it('exports RubyNice, Math, and World 1 patches without Node-only classes', function () {
+        it('exports browser-safe World 2 classes and World 1 patches without Node-only classes', function () {
             const browser_entry_path = require.resolve('../src/ruby-nice/ruby-nice.browser.js');
             const class_path = require.resolve('../src/ruby-nice/ruby-nice-class.js');
             const math_path = require.resolve('../src/ruby-nice/math.js');
@@ -164,16 +196,32 @@ describe('RubyNice', function () {
             expect(typeof browser_entry.getVersion).toEqual('function');
             expect(typeof browser_entry.Math.erf).toEqual('function');
             expect(browser_entry.Math.log(8, 2)).toEqual(3);
+            expect(typeof browser_entry.Regexp.escape).toEqual('function');
+            expect(typeof browser_entry.SecureRandom.uuid).toEqual('function');
+            expect(typeof browser_entry.Shellwords.escape).toEqual('function');
+            expect(typeof browser_entry.Base64.encode64).toEqual('function');
+            expect(browser_entry.Range.new(1, 3).toA()).toEqual([1, 2, 3]);
+            expect(browser_entry.CSV.parse('a,b\n1,2')).toEqual([['a', 'b'], ['1', '2']]);
+
             expect(browser_entry.Dir).toBeUndefined();
             expect(browser_entry.Env).toBeUndefined();
             expect(browser_entry.File).toBeUndefined();
             expect(browser_entry.FileUtils).toBeUndefined();
             expect(browser_entry.System).toBeUndefined();
+            expect(browser_entry.Digest).toBeUndefined();
+            expect(browser_entry.Pathname).toBeUndefined();
+            expect(browser_entry.Tempfile).toBeUndefined();
+            expect(browser_entry.Process).toBeUndefined();
+
             expect([1, null, 2].rb_compact()).toEqual([1, 2]);
             expect({ a: 1, b: 2 }.mapObject((k, v) => `${k}:${v}`)).toEqual(['a:1', 'b:2']);
             expect('hello'.rb_include__q('ell')).toEqual(true);
             expect((4).isEven()).toEqual(true);
+            expect(new Date(0).utc().isThursday()).toEqual(true);
+            expect(new Set([1, 2]).isSuperset(new Set([1]))).toEqual(true);
+            expect(/(?<n>\d+)/.getNames()).toEqual(['n']);
             expect(globalThis.Math.rb_log(8, 2)).toEqual(3);
+            expect(globalThis.RegExp.rb_escape('a.b')).toEqual('a\\.b');
         });
 
         it('bundles cleanly via Vite under browser condition and executes without require/process', async function () {
@@ -184,14 +232,26 @@ describe('RubyNice', function () {
                 Fs.symlinkSync(Path.resolve(__dirname, '..'), Path.join(tmp_dir, 'node_modules', 'ruby-nice'));
                 const entry_file = Path.join(tmp_dir, 'entry.js');
                 Fs.writeFileSync(entry_file, [
-                    "import RubyNice, { Math as RMath } from 'ruby-nice';",
+                    "import RubyNice, { Math as RMath, Regexp as RRegexp, SecureRandom, Shellwords, Base64, Range as RRange, CSV } from 'ruby-nice';",
                     'export function verify() {',
                     '  return {',
                     '    version: RubyNice.getVersion(),',
                     '    gamma5: RMath.gamma(5),',
+                    "    escaped: RRegexp.escape('a.b'),",
+                    '    uuidLen: SecureRandom.uuid().length,',
+                    "    shEsc: Shellwords.escape('a b'),",
+                    "    b64: Base64.strictEncode64('hi'),",
+                    '    rangeArr: RRange.new(1, 3).toA(),',
+                    "    csvRows: CSV.parse('a,b\\n1,2'),",
                     '    rev: [1, 2, 3].rb_reverse(),',
                     "    split: ' a  b '.rb_split(),",
                     '    divmod: (10).divmod(3),',
+                    '    isThu: new Date(0).utc().isThursday(),',
+                    '    setSuper: new Set([1, 2]).isSuperset(new Set([1])),',
+                    '    hasDigest: RubyNice.Digest === undefined,',
+                    '    hasPathname: RubyNice.Pathname === undefined,',
+                    '    hasTempfile: RubyNice.Tempfile === undefined,',
+                    '    hasProcess: RubyNice.Process === undefined,',
                     '  };',
                     '}',
                 ].join('\n'));
@@ -213,7 +273,7 @@ describe('RubyNice', function () {
                     },
                 });
                 const bundled = Fs.readFileSync(Path.join(out_dir, 'bundle.js'), 'utf8');
-                const sandbox = { console, Intl };
+                const sandbox = { console, Intl, crypto: globalThis.crypto, TextEncoder, TextDecoder };
                 sandbox.globalThis = sandbox;
                 sandbox.window = sandbox;
                 sandbox.self = sandbox;
@@ -222,9 +282,21 @@ describe('RubyNice', function () {
                 const result = Vm.runInContext('ViteProbe.verify()', ctx);
                 expect(result.version).toEqual(package_json.version);
                 expect(result.gamma5).toBeCloseTo(24, 12);
+                expect(result.escaped).toEqual('a\\.b');
+                expect(result.uuidLen).toEqual(36);
+                expect(result.shEsc).toEqual('a\\ b');
+                expect(result.b64).toEqual('aGk=');
+                expect([...result.rangeArr]).toEqual([1, 2, 3]);
+                expect(JSON.parse(JSON.stringify(result.csvRows))).toEqual([['a', 'b'], ['1', '2']]);
                 expect([...result.rev]).toEqual([3, 2, 1]);
                 expect([...result.split]).toEqual(['a', 'b']);
                 expect([...result.divmod]).toEqual([3, 1]);
+                expect(result.isThu).toEqual(true);
+                expect(result.setSuper).toEqual(true);
+                expect(result.hasDigest).toEqual(true);
+                expect(result.hasPathname).toEqual(true);
+                expect(result.hasTempfile).toEqual(true);
+                expect(result.hasProcess).toEqual(true);
             } finally {
                 Fs.rmSync(tmp_dir, { recursive: true, force: true });
             }

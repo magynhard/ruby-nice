@@ -22,14 +22,28 @@ const CLASSES = [
     { name: 'Integer', file: 'integer.md', separator: '#' },
     { name: 'Float', file: 'float.md', separator: '#' },
     { name: 'Math', file: 'math.md', separator: '.' },
+    { name: 'Time', file: 'time.md', separator: '#' },
+    { name: 'Date', file: 'date.md', separator: '#' },
+    { name: 'Set', file: 'set.md', separator: '#' },
+    { name: 'Regexp', file: 'regexp.md', separators: ['.', '#'] },
     { name: 'File', file: 'file.md', separator: '.' },
     { name: 'Dir', file: 'dir.md', separator: '.' },
     { name: 'FileUtils', file: 'file-utils.md', separator: '.' },
     { name: 'ENV', file: 'env.md', separator: '.' },
+    { name: 'SecureRandom', file: 'secure-random.md', separator: '.' },
+    { name: 'Shellwords', file: 'shellwords.md', separator: '.' },
+    { name: 'Base64', file: 'base64.md', separator: '.' },
+    { name: 'Digest', file: 'digest.md', separators: ['.', '#'] },
+    { name: 'Range', file: 'range.md', separator: '#' },
+    { name: 'Pathname', file: 'pathname.md', separators: ['.', '#'] },
+    { name: 'CSV', file: 'csv.md', separators: ['.', '#'] },
+    { name: 'Tempfile', file: 'tempfile.md', separators: ['.', '#'] },
+    { name: 'Process', file: 'process.md', separator: '.' },
 ];
 
 const WORLD_1_CLASSES = new Set([
     'String', 'Array', 'Hash', 'Enumerable', 'Integer', 'Float', 'Math',
+    'Time', 'Date', 'Set', 'Regexp',
 ]);
 
 const IO_METHODS_FOR_FILE = new Set([
@@ -62,21 +76,47 @@ function refreshRubyMethods() {
         'require "json"',
         'require "fileutils"',
         'io_file_methods = %w[read write binread binwrite readlines foreach copy_stream].map(&:to_sym)',
+        'core_classes = {',
+        '  "String" => String.public_instance_methods(false).map(&:to_s).sort,',
+        '  "Array" => Array.public_instance_methods(false).map(&:to_s).sort,',
+        '  "Hash" => Hash.public_instance_methods(false).map(&:to_s).sort,',
+        '  "Enumerable" => Enumerable.public_instance_methods(false).map(&:to_s).sort,',
+        '  "Integer" => Integer.public_instance_methods(false).map(&:to_s).sort,',
+        '  "Float" => Float.public_instance_methods(false).map(&:to_s).sort,',
+        '  "Math" => Math.singleton_methods(false).map(&:to_s).sort,',
+        '  "File" => (File.singleton_methods(false) | (IO.singleton_methods(false) & io_file_methods)).map(&:to_s).sort,',
+        '  "Dir" => Dir.singleton_methods(false).map(&:to_s).sort,',
+        '  "FileUtils" => FileUtils.singleton_methods(false).map(&:to_s).sort,',
+        '  "ENV" => ENV.singleton_methods(false).map(&:to_s).sort,',
+        '}',
+        'require "time"',
+        'require "date"',
+        'require "securerandom"',
+        'require "shellwords"',
+        'require "base64"',
+        'require "digest"',
+        'require "pathname"',
+        'require "csv"',
+        'require "tempfile"',
+        'tempfile_io_delegated = %w[read write puts print gets readlines each_line rewind seek tell pos flush fsync truncate eof? closed? stat chmod to_path]',
+        'tempfile_own_i = Tempfile.instance_methods(false).select { |m| Tempfile.instance_method(m).owner == Tempfile }.map(&:to_s)',
         'data = {',
         '  "ruby_version" => RUBY_VERSION,',
-        '  "classes" => {',
-        '    "String" => String.public_instance_methods(false).map(&:to_s).sort,',
-        '    "Array" => Array.public_instance_methods(false).map(&:to_s).sort,',
-        '    "Hash" => Hash.public_instance_methods(false).map(&:to_s).sort,',
-        '    "Enumerable" => Enumerable.public_instance_methods(false).map(&:to_s).sort,',
-        '    "Integer" => Integer.public_instance_methods(false).map(&:to_s).sort,',
-        '    "Float" => Float.public_instance_methods(false).map(&:to_s).sort,',
-        '    "Math" => Math.singleton_methods(false).map(&:to_s).sort,',
-        '    "File" => (File.singleton_methods(false) | (IO.singleton_methods(false) & io_file_methods)).map(&:to_s).sort,',
-        '    "Dir" => Dir.singleton_methods(false).map(&:to_s).sort,',
-        '    "FileUtils" => FileUtils.singleton_methods(false).map(&:to_s).sort,',
-        '    "ENV" => ENV.singleton_methods(false).map(&:to_s).sort,',
-        '  }',
+        '  "classes" => core_classes.merge({',
+        '    "Time" => Time.public_instance_methods(false).map(&:to_s).sort,',
+        '    "Date" => Date.public_instance_methods(false).map(&:to_s).sort,',
+        '    "Set" => Set.public_instance_methods(false).map(&:to_s).sort,',
+        '    "Regexp" => { "singleton" => Regexp.singleton_methods(false).map(&:to_s).sort, "instance" => Regexp.public_instance_methods(false).map(&:to_s).sort },',
+        '    "SecureRandom" => (SecureRandom.singleton_methods(false) | Random::Formatter.public_instance_methods(false)).map(&:to_s).sort,',
+        '    "Shellwords" => Shellwords.singleton_methods(false).map(&:to_s).sort,',
+        '    "Base64" => Base64.singleton_methods(false).map(&:to_s).sort,',
+        '    "Digest" => { "singleton" => (Digest.singleton_methods(false) | Digest::Class.singleton_methods(false)).map(&:to_s).sort, "instance" => Digest::Instance.public_instance_methods(false).map(&:to_s).sort },',
+        '    "Range" => Range.public_instance_methods(false).map(&:to_s).sort,',
+        '    "Pathname" => { "singleton" => Pathname.singleton_methods(false).map(&:to_s).sort, "instance" => Pathname.public_instance_methods(false).map(&:to_s).sort },',
+        '    "CSV" => { "singleton" => CSV.singleton_methods(false).map(&:to_s).sort, "instance" => CSV.public_instance_methods(false).map(&:to_s).sort },',
+        '    "Tempfile" => { "singleton" => Tempfile.singleton_methods(false).map(&:to_s).sort, "instance" => (tempfile_own_i | tempfile_io_delegated).sort },',
+        '    "Process" => Process.singleton_methods(false).map(&:to_s).sort,',
+        '  })',
         '}',
         'puts JSON.pretty_generate(data)',
     ].join('\n');
@@ -93,7 +133,7 @@ function scanPortedMethods() {
     const ported = new Map();
     const files = fs.readdirSync(SRC_DIR).filter((file) => file.endsWith('.js')).sort();
     const doc_regex = /\/\*\*([\s\S]*?)\*\/\s*(?:static\s+([A-Za-z0-9_]+)\s*\(|value:\s*function\s+([A-Za-z0-9_]+)\s*\(|([A-Za-z0-9_]+)\s*\()/g;
-    const see_regex = /@see\s+https:\/\/docs\.ruby-lang\.org\/en\/4\.0\/([A-Za-z]+)\.html#method-([ic])-([A-Za-z0-9_-]+)/g;
+    const see_regex = /@see\s+https:\/\/docs\.ruby-lang\.org\/en\/4\.0\/([A-Za-z0-9_\/]+)\.html#method-([ic])-([A-Za-z0-9_-]+)/g;
 
     for (const file of files) {
         const content = fs.readFileSync(path.join(SRC_DIR, file), 'utf8');
@@ -108,17 +148,36 @@ function scanPortedMethods() {
             let see_match;
             see_regex.lastIndex = 0;
             while ((see_match = see_regex.exec(block)) !== null) {
-                const ruby_class = see_match[1];
+                const raw_class = see_match[1];
                 const kind = see_match[2];
                 const ruby_method = decodeRDocMethodName(see_match[3]);
-                const separator = kind === 'c' ? '.' : '#';
-                const target_keys = [`${ruby_class}${separator}${ruby_method}`];
-                if (ruby_class === 'IO' && kind === 'c' && IO_METHODS_FOR_FILE.has(ruby_method)) {
-                    target_keys.push(`File.${ruby_method}`);
+
+                // Only array.js / object.js document World 1 Enumerable# methods
+                if (raw_class === 'Enumerable' && file !== 'array.js' && file !== 'object.js') {
+                    continue;
                 }
+
+                const target_keys = [];
+                if (raw_class === 'Random/Formatter') {
+                    target_keys.push(`SecureRandom.${ruby_method}`);
+                } else if (raw_class === 'Digest/Class') {
+                    target_keys.push(`Digest.${ruby_method}`);
+                } else if (raw_class === 'Digest/Instance') {
+                    target_keys.push(`Digest#${ruby_method}`);
+                } else {
+                    const separator = kind === 'c' ? '.' : '#';
+                    target_keys.push(`${raw_class}${separator}${ruby_method}`);
+                    if (raw_class === 'IO' && kind === 'c' && IO_METHODS_FOR_FILE.has(ruby_method)) {
+                        target_keys.push(`File.${ruby_method}`);
+                    }
+                }
+
                 for (const key of target_keys) {
                     const existing = ported.get(key);
                     if (existing) {
+                        if (existing.js_name === 'constructor' && js_name !== 'constructor') {
+                            existing.js_name = js_name;
+                        }
                         existing.differs = existing.differs || differs;
                     } else {
                         ported.set(key, { js_name, file, differs });
@@ -174,123 +233,183 @@ function escapeCell(text) {
     return String(text).replace(/\|/g, '\\|');
 }
 
-function buildClassMatrix(class_info, methods, ported, overrides) {
+function lookupOverride(map, sep, method, is_dual) {
+    if (!map) {
+        return { found: false, value: undefined };
+    }
+    if (is_dual) {
+        const qualified = `${sep}${method}`;
+        if (Object.prototype.hasOwnProperty.call(map, qualified)) {
+            return { found: true, value: map[qualified] };
+        }
+    }
+    if (Object.prototype.hasOwnProperty.call(map, method)) {
+        return { found: true, value: map[method] };
+    }
+    return { found: false, value: undefined };
+}
+
+function buildClassMatrix(class_info, methods_data, ported, overrides) {
     const class_overrides = overrides[class_info.name] || {};
     const native = class_overrides.native || {};
     const not_portable = class_overrides.not_portable || {};
     const planned_names = class_overrides.planned_names || {};
     const is_world_1 = WORLD_1_CLASSES.has(class_info.name);
     const is_math = class_info.name === 'Math';
+    const is_dual = Array.isArray(class_info.separators);
+
+    const groups = is_dual
+        ? [
+            { sep: '.', list: (methods_data && methods_data.singleton) || [] },
+            { sep: '#', list: (methods_data && methods_data.instance) || [] },
+        ]
+        : [
+            { sep: class_info.separator, list: Array.isArray(methods_data) ? methods_data : [] },
+        ];
 
     const rows = [];
-    const counts = { total: methods.length, ported: 0, ported_differs: 0, open: 0, native: 0, not_portable: 0 };
+    const counts = { total: 0, ported: 0, ported_differs: 0, open: 0, native: 0, not_portable: 0 };
 
-    for (const method of methods) {
-        const key = `${class_info.name}${class_info.separator}${method}`;
-        const ruby_label = `\`${class_info.name}${class_info.separator}${method}\``;
-        const ported_info = ported.get(key);
+    for (const group of groups) {
+        const sep = group.sep;
+        for (const method of group.list) {
+            counts.total += 1;
+            const key = `${class_info.name}${sep}${method}`;
+            const ruby_label = `\`${key}\``;
+            const ported_info = ported.get(key);
+            const native_entry = lookupOverride(native, sep, method, is_dual);
+            const not_portable_entry = lookupOverride(not_portable, sep, method, is_dual);
+            const is_regexp_singleton = class_info.name === 'Regexp' && sep === '.';
 
-        if (ported_info) {
-            let js_cell;
-            let ruby_mirror_cell = '–';
-            let note_prefix = '';
+            if (ported_info) {
+                let js_cell;
+                let ruby_mirror_cell = '–';
+                let note_prefix = '';
 
-            if (is_math) {
-                const is_native_math = Object.prototype.hasOwnProperty.call(globalThis.Math, method);
-                js_cell = is_native_math
-                    ? `\`RubyNice.Math.${ported_info.js_name}()\``
-                    : `\`RubyNice.Math.${ported_info.js_name}()\` / \`Math.${ported_info.js_name}()\``;
-                ruby_mirror_cell = `\`Math.${toRubyMethodName(method)}()\``;
-                note_prefix = is_native_math
-                    ? `Native \`Math.${method}()\` untouched`
-                    : 'Patched on `globalThis.Math`';
-            } else {
-                js_cell = `\`${ported_info.js_name}()\``;
-                if (is_world_1) {
-                    ruby_mirror_cell = `\`${toRubyMethodName(method)}()\``;
+                if (is_math) {
+                    const is_native_math = Object.prototype.hasOwnProperty.call(globalThis.Math, method);
+                    js_cell = is_native_math
+                        ? `\`RubyNice.Math.${ported_info.js_name}()\``
+                        : `\`RubyNice.Math.${ported_info.js_name}()\` / \`Math.${ported_info.js_name}()\``;
+                    ruby_mirror_cell = `\`Math.${toRubyMethodName(method)}()\``;
+                    note_prefix = is_native_math
+                        ? `Native \`Math.${method}()\` untouched`
+                        : 'Patched on `globalThis.Math`';
+                } else if (is_regexp_singleton) {
+                    const is_native_regexp = Object.prototype.hasOwnProperty.call(globalThis.RegExp, ported_info.js_name);
+                    js_cell = is_native_regexp
+                        ? `\`RubyNice.Regexp.${ported_info.js_name}()\``
+                        : `\`RubyNice.Regexp.${ported_info.js_name}()\` / \`RegExp.${ported_info.js_name}()\``;
+                    ruby_mirror_cell = `\`RegExp.${toRubyMethodName(method)}()\``;
+                    note_prefix = is_native_regexp
+                        ? `Native \`RegExp.${ported_info.js_name}()\` untouched`
+                        : 'Patched on `globalThis.RegExp`';
+                } else {
+                    js_cell = `\`${ported_info.js_name}()\``;
+                    if (is_world_1) {
+                        ruby_mirror_cell = `\`${toRubyMethodName(method)}()\``;
+                    }
                 }
-            }
 
-            if (ported_info.differs) {
-                counts.ported_differs += 1;
-                const differs_note = `See \`src/ruby-nice/${ported_info.file}\``;
+                if (ported_info.differs) {
+                    counts.ported_differs += 1;
+                    const differs_note = `See \`src/ruby-nice/${ported_info.file}\``;
+                    rows.push({
+                        ruby: ruby_label,
+                        sep,
+                        method,
+                        js: js_cell,
+                        ruby_mirror: ruby_mirror_cell,
+                        status_key: 'ported_differs',
+                        status: '⚠️ ported (differs)',
+                        note: note_prefix ? `${note_prefix}. ${differs_note}` : differs_note,
+                    });
+                } else {
+                    counts.ported += 1;
+                    rows.push({
+                        ruby: ruby_label,
+                        sep,
+                        method,
+                        js: js_cell,
+                        ruby_mirror: ruby_mirror_cell,
+                        status_key: 'ported',
+                        status: '✅ ported',
+                        note: note_prefix,
+                    });
+                }
+            } else if (native_entry.found) {
+                counts.native += 1;
                 rows.push({
                     ruby: ruby_label,
+                    sep,
                     method,
-                    js: js_cell,
-                    ruby_mirror: ruby_mirror_cell,
-                    status_key: 'ported_differs',
-                    status: '⚠️ ported (differs)',
-                    note: note_prefix ? `${note_prefix}. ${differs_note}` : differs_note,
+                    js: '–',
+                    ruby_mirror: '–',
+                    status_key: 'native',
+                    status: '🟰 native',
+                    note: `\`${native_entry.value}\``,
+                });
+            } else if (not_portable_entry.found) {
+                counts.not_portable += 1;
+                rows.push({
+                    ruby: ruby_label,
+                    sep,
+                    method,
+                    js: '–',
+                    ruby_mirror: '–',
+                    status_key: 'not_portable',
+                    status: '🚫 not portable',
+                    note: not_portable_entry.value,
+                });
+            } else if (/^[^a-zA-Z_]/.test(method)) {
+                counts.not_portable += 1;
+                rows.push({
+                    ruby: ruby_label,
+                    sep,
+                    method,
+                    js: '–',
+                    ruby_mirror: '–',
+                    status_key: 'not_portable',
+                    status: '🚫 not portable',
+                    note: 'Ruby operator',
+                });
+            } else if (class_info.name === 'String' && method.endsWith('!')) {
+                counts.not_portable += 1;
+                rows.push({
+                    ruby: ruby_label,
+                    sep,
+                    method,
+                    js: '–',
+                    ruby_mirror: '–',
+                    status_key: 'not_portable',
+                    status: '🚫 not portable',
+                    note: 'JS strings are immutable',
                 });
             } else {
-                counts.ported += 1;
+                counts.open += 1;
+                const planned_lookup = lookupOverride(planned_names, sep, method, is_dual);
+                const suggested = suggestJsName(
+                    class_info.name,
+                    method,
+                    planned_lookup.found ? { [method]: planned_lookup.value } : null
+                );
+                let js_open = `\`${suggested}\``;
+                if (is_math) {
+                    js_open = `\`RubyNice.Math.${suggested}\``;
+                } else if (is_regexp_singleton) {
+                    js_open = `\`RubyNice.Regexp.${suggested}\``;
+                }
                 rows.push({
                     ruby: ruby_label,
+                    sep,
                     method,
-                    js: js_cell,
-                    ruby_mirror: ruby_mirror_cell,
-                    status_key: 'ported',
-                    status: '✅ ported',
-                    note: note_prefix,
+                    js: js_open,
+                    ruby_mirror: '–',
+                    status_key: 'open',
+                    status: '❌ open',
+                    note: '',
                 });
             }
-        } else if (Object.prototype.hasOwnProperty.call(native, method)) {
-            counts.native += 1;
-            rows.push({
-                ruby: ruby_label,
-                method,
-                js: '–',
-                ruby_mirror: '–',
-                status_key: 'native',
-                status: '🟰 native',
-                note: `\`${native[method]}\``,
-            });
-        } else if (Object.prototype.hasOwnProperty.call(not_portable, method)) {
-            counts.not_portable += 1;
-            rows.push({
-                ruby: ruby_label,
-                method,
-                js: '–',
-                ruby_mirror: '–',
-                status_key: 'not_portable',
-                status: '🚫 not portable',
-                note: not_portable[method],
-            });
-        } else if (/^[^a-zA-Z_]/.test(method)) {
-            counts.not_portable += 1;
-            rows.push({
-                ruby: ruby_label,
-                method,
-                js: '–',
-                ruby_mirror: '–',
-                status_key: 'not_portable',
-                status: '🚫 not portable',
-                note: 'Ruby operator',
-            });
-        } else if (class_info.name === 'String' && method.endsWith('!')) {
-            counts.not_portable += 1;
-            rows.push({
-                ruby: ruby_label,
-                method,
-                js: '–',
-                ruby_mirror: '–',
-                status_key: 'not_portable',
-                status: '🚫 not portable',
-                note: 'JS strings are immutable',
-            });
-        } else {
-            counts.open += 1;
-            const suggested = suggestJsName(class_info.name, method, planned_names);
-            rows.push({
-                ruby: ruby_label,
-                method,
-                js: is_math ? `\`RubyNice.Math.${suggested}\`` : `\`${suggested}\``,
-                ruby_mirror: '–',
-                status_key: 'open',
-                status: '❌ open',
-                note: '',
-            });
         }
     }
 
@@ -298,6 +417,9 @@ function buildClassMatrix(class_info, methods, ported, overrides) {
         const order_diff = STATUS_ORDER[a.status_key] - STATUS_ORDER[b.status_key];
         if (order_diff !== 0) {
             return order_diff;
+        }
+        if (a.sep !== b.sep) {
+            return a.sep === '.' ? -1 : 1;
         }
         return a.method.localeCompare(b.method);
     });
@@ -331,8 +453,8 @@ function main() {
     const ported = scanPortedMethods();
 
     const summaries = CLASSES.map((class_info) => {
-        const methods = ruby_data.classes[class_info.name] || [];
-        return buildClassMatrix(class_info, methods, ported, overrides);
+        const methods_data = ruby_data.classes[class_info.name] || [];
+        return buildClassMatrix(class_info, methods_data, ported, overrides);
     });
 
     const totals = summaries.reduce(

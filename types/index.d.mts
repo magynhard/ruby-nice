@@ -2,6 +2,8 @@ import './array.js';
 import './object.js';
 import './string.js';
 import './number.js';
+import './date.js';
+import './set.js';
 import { RubyNiceClass } from './ruby-nice-class.js';
 import { Dir } from './dir.js';
 import { Env } from './env.js';
@@ -9,6 +11,16 @@ import { File } from './file.js';
 import { FileUtils } from './file-utils.js';
 import { RubyNiceMath as Math } from './math.js';
 import { System } from './system.js';
+import { SecureRandom } from './secure-random.js';
+import { RubyNiceRegexp as Regexp } from './regexp.js';
+import { Shellwords } from './shellwords.js';
+import { Base64 } from './base64.js';
+import { Digest } from './digest.js';
+import { RubyNiceRange as Range } from './range.js';
+import { Pathname } from './pathname.js';
+import { CSV } from './csv.js';
+import { Tempfile } from './tempfile.js';
+import { Process } from './process.js';
 
 declare class RubyNiceRoot extends RubyNiceClass {
     static RubyNice: typeof RubyNiceClass;
@@ -18,7 +30,35 @@ declare class RubyNiceRoot extends RubyNiceClass {
     static FileUtils: typeof FileUtils;
     static Math: typeof Math;
     static System: typeof System;
+    static SecureRandom: typeof SecureRandom;
+    static Regexp: typeof Regexp;
+    static Shellwords: typeof Shellwords;
+    static Base64: typeof Base64;
+    static Digest: typeof Digest;
+    static Range: typeof Range;
+    static Pathname: typeof Pathname;
+    static CSV: typeof CSV;
+    static Tempfile: typeof Tempfile;
+    static Process: typeof Process;
 }
 
 export default RubyNiceRoot;
-export { RubyNiceRoot as RubyNice, Dir, Env, File, FileUtils, Math, System };
+export {
+    RubyNiceRoot as RubyNice,
+    Dir,
+    Env,
+    File,
+    FileUtils,
+    Math,
+    System,
+    SecureRandom,
+    Regexp,
+    Shellwords,
+    Base64,
+    Digest,
+    Range,
+    Pathname,
+    CSV,
+    Tempfile,
+    Process,
+};

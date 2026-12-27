@@ -8,9 +8,37 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import RubyNiceDefault, { RubyNice, Dir, Env, File, FileUtils, Math as RMath, System } from 'ruby-nice';
+import RubyNiceDefault, {
+    RubyNice,
+    Dir,
+    Env,
+    File,
+    FileUtils,
+    Math as RMath,
+    System,
+    SecureRandom,
+    Regexp as RRegexp,
+    Shellwords,
+    Base64,
+    Digest,
+    Range as RRange,
+    Pathname,
+    CSV,
+    Tempfile,
+    Process as RProcess,
+} from 'ruby-nice';
 import FileDefault from 'ruby-nice/file';
 import MathDefault from 'ruby-nice/math';
+import SecureRandomDefault from 'ruby-nice/secure-random';
+import RegexpDefault from 'ruby-nice/regexp';
+import ShellwordsDefault from 'ruby-nice/shellwords';
+import Base64Default from 'ruby-nice/base64';
+import DigestDefault from 'ruby-nice/digest';
+import RangeDefault from 'ruby-nice/range';
+import PathnameDefault from 'ruby-nice/pathname';
+import CSVDefault from 'ruby-nice/csv';
+import TempfileDefault from 'ruby-nice/tempfile';
+import ProcessDefault from 'ruby-nice/process';
 
 describe('RubyNice', function () {
     it('runs this test in node', function () {
@@ -20,7 +48,7 @@ describe('RubyNice', function () {
 });
 
 describe('Ported classes', function () {
-    it('exports Dir, Env, File, FileUtils, Math, and System', function () {
+    it('exports all World 2 classes cleanly', function () {
         assert.equal(typeof Dir.glob, 'function');
         assert.equal(typeof Env.get, 'function');
         assert.equal(typeof File.read, 'function');
@@ -33,12 +61,36 @@ describe('Ported classes', function () {
         assert.equal(globalThis.Math.rb_log(8, 2), 3);
         assert.equal(typeof globalThis.Math.erf, 'function');
         assert.equal(typeof System.getUserName, 'function');
+        assert.equal(SecureRandom, SecureRandomDefault);
+        assert.equal(SecureRandom.uuid().length, 36);
+        assert.equal(RRegexp, RegexpDefault);
+        assert.equal(RRegexp.escape('a.b'), 'a\\.b');
+        assert.equal(globalThis.RegExp.rb_escape('a.b'), 'a\\.b');
+        assert.equal(Shellwords, ShellwordsDefault);
+        assert.equal(Shellwords.escape('a b'), 'a\\ b');
+        assert.equal(Base64, Base64Default);
+        assert.equal(Base64.strictEncode64('hi'), 'aGk=');
+        assert.equal(Digest, DigestDefault);
+        assert.equal(Digest.sha256('abc').length, 64);
+        assert.equal(RRange, RangeDefault);
+        assert.deepEqual(RRange.new(1, 3).toA(), [1, 2, 3]);
+        assert.equal(Pathname, PathnameDefault);
+        assert.equal(Pathname.new('a/b').dirname().toS(), 'a');
+        assert.equal(CSV, CSVDefault);
+        assert.deepEqual(CSV.parse('a,b\n1,2'), [['a', 'b'], ['1', '2']]);
+        assert.equal(Tempfile, TempfileDefault);
+        assert.equal(typeof Tempfile.new, 'function');
+        assert.equal(RProcess, ProcessDefault);
+        assert.equal(RProcess.pid(), process.pid);
     });
 });
 
-describe('Array', function () {
-    it('ensures that Array is available', function () {
+describe('World 1 patches', function () {
+    it('ensures Array, Date, Set, and RegExp patches are available', function () {
         assert.equal(typeof [1, 2, 3].eachWithIndex, 'function');
         assert.deepEqual([1, 2, 1].rb_uniq(), [1, 2]);
+        assert.equal(new Date(0).utc().isThursday(), true);
+        assert.equal(new Set([1, 2]).isSuperset(new Set([1])), true);
+        assert.equal(/abc/.isMatch('abc'), true);
     });
 });

@@ -4,7 +4,7 @@
  * The nice javascript library to rubynize your javascript to be a happy programmer again.
  *
  * @version 0.5.0
- * @date 2026-12-27T13:27:28.360Z
+ * @date 2026-12-27T18:34:53.214Z
  * @link https://github.com/magynhard/ruby-nice
  * @author Matthäus J. N. Beyrle
  * @copyright Matthäus J. N. Beyrle
@@ -6919,6 +6919,6284 @@ RubyNice.definePatchMethod(Number.prototype, 'digits', 'digits', function digits
         return num - 1;
     });
 }());
+
+
+
+
+
+
+
+/**
+ * @callback dateLoopCallback
+ * @param {Date} date
+ */
+
+(function () {
+    const utc_dates = new WeakSet();
+    const fixed_offsets = new WeakMap();
+
+    const DAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const DAYS_FULL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const MONTHS_FULL = [
+        'January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December',
+    ];
+
+    function _pad2(n) {
+        return n < 10 ? '0' + n : String(n);
+    }
+
+    function _pad3(n) {
+        if (n < 10) {
+            return '00' + n;
+        }
+        if (n < 100) {
+            return '0' + n;
+        }
+        return String(n);
+    }
+
+    function _padYear(year) {
+        if (year < 0) {
+            return '-' + String(-year).padStart(4, '0');
+        }
+        return String(year).padStart(4, '0');
+    }
+
+    function _isLeapYear(year) {
+        return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+    }
+
+    function _daysInMonth(year, month_1based) {
+        if (month_1based === 2) {
+            return _isLeapYear(year) ? 29 : 28;
+        }
+        if (month_1based === 4 || month_1based === 6 || month_1based === 9 || month_1based === 11) {
+            return 30;
+        }
+        return 31;
+    }
+
+    function _assertValidDate(date, method_name) {
+        if (!Typifier.is('Date', date)) {
+            throw new Error(`TypeError (no implicit conversion of ${Typifier.getType(date)} into Date${method_name ? ` in ${method_name}` : ''})`);
+        }
+        if (Number.isNaN(date.getTime())) {
+            throw new Error('ArgumentError (invalid date)');
+        }
+    }
+
+    function _copyMode(source, target) {
+        if (utc_dates.has(source)) {
+            utc_dates.add(target);
+        } else if (fixed_offsets.has(source)) {
+            fixed_offsets.set(target, fixed_offsets.get(source));
+        }
+        return target;
+    }
+
+    function _computeYday(year, month_1based, day) {
+        const cum_days = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+        let yday = cum_days[month_1based - 1] + day;
+        if (month_1based > 2 && _isLeapYear(year)) {
+            yday += 1;
+        }
+        return yday;
+    }
+
+    function _getLocalZoneName(date) {
+        const part = new Intl.DateTimeFormat('en-US', { timeZoneName: 'short' })
+            .formatToParts(date)
+            .find((p) => p.type === 'timeZoneName');
+        return part ? part.value : null;
+    }
+
+    function _getComponents(date, include_zone) {
+        _assertValidDate(date);
+        let year;
+        let month;
+        let day;
+        let hour;
+        let min;
+        let sec;
+        let ms;
+        let wday;
+        let offset_sec;
+        let is_utc = false;
+        let is_fixed = false;
+        let is_dst = false;
+        let zone = null;
+
+        if (utc_dates.has(date)) {
+            year = date.getUTCFullYear();
+            month = date.getUTCMonth() + 1;
+            day = date.getUTCDate();
+            hour = date.getUTCHours();
+            min = date.getUTCMinutes();
+            sec = date.getUTCSeconds();
+            ms = date.getUTCMilliseconds();
+            wday = date.getUTCDay();
+            offset_sec = 0;
+            is_utc = true;
+            zone = 'UTC';
+        } else if (fixed_offsets.has(date)) {
+            offset_sec = fixed_offsets.get(date);
+            const shifted = new Date(date.getTime() + offset_sec * 1000);
+            year = shifted.getUTCFullYear();
+            month = shifted.getUTCMonth() + 1;
+            day = shifted.getUTCDate();
+            hour = shifted.getUTCHours();
+            min = shifted.getUTCMinutes();
+            sec = shifted.getUTCSeconds();
+            ms = shifted.getUTCMilliseconds();
+            wday = shifted.getUTCDay();
+            is_fixed = true;
+            zone = null;
+        } else {
+            year = date.getFullYear();
+            month = date.getMonth() + 1;
+            day = date.getDate();
+            hour = date.getHours();
+            min = date.getMinutes();
+            sec = date.getSeconds();
+            ms = date.getMilliseconds();
+            wday = date.getDay();
+            const raw_off = -date.getTimezoneOffset() * 60;
+            offset_sec = raw_off === 0 ? 0 : raw_off;
+            const jan = new Date(0);
+            jan.setFullYear(year, 0, 1);
+            const jul = new Date(0);
+            jul.setFullYear(year, 6, 1);
+            const jan_off = jan.getTimezoneOffset();
+            const jul_off = jul.getTimezoneOffset();
+            if (jan_off !== jul_off) {
+                is_dst = date.getTimezoneOffset() < Math.max(jan_off, jul_off);
+            }
+            if (include_zone) {
+                zone = _getLocalZoneName(date);
+            }
+        }
+
+        const yday = _computeYday(year, month, day);
+        return {
+            year,
+            month,
+            day,
+            hour,
+            min,
+            sec,
+            ms,
+            wday,
+            yday,
+            offset_sec,
+            is_utc,
+            is_fixed,
+            is_dst,
+            zone,
+        };
+    }
+
+    function _formatOffset(offset_sec, separator, include_seconds) {
+        const sign = offset_sec < 0 ? '-' : '+';
+        const abs_sec = Math.abs(offset_sec);
+        const h = Math.floor(abs_sec / 3600);
+        const m = Math.floor((abs_sec % 3600) / 60);
+        const s = abs_sec % 60;
+        let out = sign + _pad2(h) + separator + _pad2(m);
+        if (include_seconds) {
+            out += separator + _pad2(s);
+        }
+        return out;
+    }
+
+    function _epochDay(year, month_1based, day) {
+        const d = new Date(0);
+        d.setUTCFullYear(year, month_1based - 1, day);
+        d.setUTCHours(0, 0, 0, 0);
+        return Math.floor(d.getTime() / 86400000);
+    }
+
+    function _computeIsoWeek(year, month, day, wday) {
+        const yday = _computeYday(year, month, day);
+        const cwday = wday === 0 ? 7 : wday;
+        // Thursday of the current ISO week determines the ISO week-year
+        const thursday_yday = yday + (4 - cwday);
+        let cwyear = year;
+        let eff_yday = thursday_yday;
+        if (thursday_yday < 1) {
+            cwyear = year - 1;
+            eff_yday = thursday_yday + (_isLeapYear(cwyear) ? 366 : 365);
+        } else {
+            const year_days = _isLeapYear(year) ? 366 : 365;
+            if (thursday_yday > year_days) {
+                cwyear = year + 1;
+                eff_yday = thursday_yday - year_days;
+            }
+        }
+        const cweek = Math.floor((eff_yday - 1) / 7) + 1;
+        return { cwyear, cweek, cwday };
+    }
+
+    function _parseUtcOffset(utc_offset) {
+        if (typeof utc_offset === 'number') {
+            if (!Number.isFinite(utc_offset)) {
+                throw new Error('ArgumentError (utc_offset out of range)');
+            }
+            const sec = Math.trunc(utc_offset);
+            if (sec <= -86400 || sec >= 86400) {
+                throw new Error('ArgumentError (utc_offset out of range)');
+            }
+            return sec === 0 ? 0 : sec;
+        }
+        if (typeof utc_offset === 'string') {
+            if (utc_offset === 'UTC' || utc_offset === 'Z') {
+                return 0;
+            }
+            const match = /^([+-])(\d{2}):?(\d{2})(?::?(\d{2}))?$/.exec(utc_offset);
+            if (!match) {
+                throw new Error(`ArgumentError ("+HH:MM", "-HH:MM", "UTC" or "Z" expected for utc_offset: ${utc_offset})`);
+            }
+            const sign = match[1] === '-' ? -1 : 1;
+            const hh = parseInt(match[2], 10);
+            const mm = parseInt(match[3], 10);
+            const ss = match[4] ? parseInt(match[4], 10) : 0;
+            if (hh > 23 || mm > 59 || ss > 59) {
+                throw new Error('ArgumentError (utc_offset out of range)');
+            }
+            const sec = sign * (hh * 3600 + mm * 60 + ss);
+            return sec === 0 ? 0 : sec;
+        }
+        throw new Error(`TypeError (no implicit conversion of ${typeof utc_offset} into Integer)`);
+    }
+
+    function _buildDateWithComponents(source, year, month_1based, day, comp) {
+        const result = new Date(0);
+        if (comp.is_utc) {
+            result.setUTCFullYear(year, month_1based - 1, day);
+            result.setUTCHours(comp.hour, comp.min, comp.sec, comp.ms);
+        } else if (comp.is_fixed) {
+            result.setUTCFullYear(year, month_1based - 1, day);
+            result.setUTCHours(comp.hour, comp.min, comp.sec, comp.ms);
+            result.setTime(result.getTime() - comp.offset_sec * 1000);
+        } else {
+            result.setFullYear(year, month_1based - 1, day);
+            result.setHours(comp.hour, comp.min, comp.sec, comp.ms);
+        }
+        return _copyMode(source, result);
+    }
+
+    function _parseIntArg(value, default_val) {
+        if (typeof value === 'undefined') {
+            return default_val;
+        }
+        if (typeof value !== 'number') {
+            throw new Error(`TypeError (no implicit conversion of ${typeof value} into Integer)`);
+        }
+        if (!Number.isFinite(value)) {
+            const label = Number.isNaN(value) ? 'NaN' : (value > 0 ? 'Inf' : '-Inf');
+            throw new Error(`RangeError (float ${label} out of range of integer)`);
+        }
+        return Math.trunc(value);
+    }
+
+    function _applyStrftimeToken(comp, date, flag, width_str, colons, spec) {
+        const y = comp.year;
+        const m = comp.month;
+        const d = comp.day;
+        const H = comp.hour;
+        const M = comp.min;
+        const S = comp.sec;
+        const ms = comp.ms;
+        const wday = comp.wday;
+        const yday = comp.yday;
+
+        function padNum(val, def_width, def_pad) {
+            const s = String(Math.abs(val));
+            const sign = val < 0 ? '-' : '';
+            if (flag === '-') {
+                return sign + s;
+            }
+            const pad_char = flag === '_' ? ' ' : (flag === '0' ? '0' : def_pad);
+            const target_width = width_str ? parseInt(width_str, 10) : def_width;
+            return sign + s.padStart(target_width, pad_char);
+        }
+
+        if (colons && spec !== 'z') {
+            return null;
+        }
+
+        switch (spec) {
+            case 'Y':
+                return y < 0 ? '-' + String(-y).padStart(4, '0') : padNum(y, 4, '0');
+            case 'y': {
+                const yy = ((y % 100) + 100) % 100;
+                return padNum(yy, 2, '0');
+            }
+            case 'C': {
+                const century = Math.floor(y / 100);
+                if (century < 0) {
+                    return String(century);
+                }
+                return padNum(century, 2, '0');
+            }
+            case 'm':
+                return padNum(m, 2, '0');
+            case 'B':
+                return flag === '^' ? MONTHS_FULL[m - 1].toUpperCase() : MONTHS_FULL[m - 1];
+            case 'b':
+            case 'h':
+                return flag === '^' ? MONTHS_SHORT[m - 1].toUpperCase() : MONTHS_SHORT[m - 1];
+            case 'd':
+                return padNum(d, 2, '0');
+            case 'e':
+                return padNum(d, 2, ' ');
+            case 'j':
+                return padNum(yday, 3, '0');
+            case 'H':
+                return padNum(H, 2, '0');
+            case 'k':
+                return padNum(H, 2, ' ');
+            case 'I': {
+                const h12 = H % 12 === 0 ? 12 : H % 12;
+                return padNum(h12, 2, '0');
+            }
+            case 'l': {
+                const h12 = H % 12 === 0 ? 12 : H % 12;
+                return padNum(h12, 2, ' ');
+            }
+            case 'P':
+                return H < 12 ? 'am' : 'pm';
+            case 'p':
+                return H < 12 ? 'AM' : 'PM';
+            case 'M':
+                return padNum(M, 2, '0');
+            case 'S':
+                return padNum(S, 2, '0');
+            case 'L':
+                return _pad3(ms);
+            case 'N': {
+                const nano_str = _pad3(ms) + '000000';
+                const digits = width_str ? parseInt(width_str, 10) : 9;
+                if (digits <= 9) {
+                    return nano_str.slice(0, digits);
+                }
+                return nano_str.padEnd(digits, '0');
+            }
+            case 'Z':
+                return comp.zone === null ? '' : comp.zone;
+            case 'z': {
+                if (colons === ':') {
+                    return _formatOffset(comp.offset_sec, ':', false);
+                }
+                if (colons === '::') {
+                    return _formatOffset(comp.offset_sec, ':', true);
+                }
+                return _formatOffset(comp.offset_sec, '', false);
+            }
+            case 'A':
+                return flag === '^' ? DAYS_FULL[wday].toUpperCase() : DAYS_FULL[wday];
+            case 'a':
+                return flag === '^' ? DAYS_SHORT[wday].toUpperCase() : DAYS_SHORT[wday];
+            case 'u':
+                return String(wday === 0 ? 7 : wday);
+            case 'w':
+                return String(wday);
+            case 'G': {
+                const iso = _computeIsoWeek(y, m, d, wday);
+                return _padYear(iso.cwyear);
+            }
+            case 'g': {
+                const iso = _computeIsoWeek(y, m, d, wday);
+                return _pad2(((iso.cwyear % 100) + 100) % 100);
+            }
+            case 'V': {
+                const iso = _computeIsoWeek(y, m, d, wday);
+                return _pad2(iso.cweek);
+            }
+            case 'U': {
+                const u = Math.floor((yday - 1 + 7 - wday) / 7);
+                return padNum(u, 2, '0');
+            }
+            case 'W': {
+                const mon_wday = (wday + 6) % 7;
+                const w = Math.floor((yday - 1 + 7 - mon_wday) / 7);
+                return padNum(w, 2, '0');
+            }
+            case 's': {
+                const sec_epoch = Math.floor(date.getTime() / 1000);
+                return String(sec_epoch === 0 ? 0 : sec_epoch);
+            }
+            case 'F':
+                return `${_padYear(y)}-${_pad2(m)}-${_pad2(d)}`;
+            case 'T':
+            case 'X':
+                return `${_pad2(H)}:${_pad2(M)}:${_pad2(S)}`;
+            case 'R':
+                return `${_pad2(H)}:${_pad2(M)}`;
+            case 'r': {
+                const h12 = H % 12 === 0 ? 12 : H % 12;
+                const ampm = H < 12 ? 'AM' : 'PM';
+                return `${_pad2(h12)}:${_pad2(M)}:${_pad2(S)} ${ampm}`;
+            }
+            case 'D':
+            case 'x': {
+                const yy = ((y % 100) + 100) % 100;
+                return `${_pad2(m)}/${_pad2(d)}/${_pad2(yy)}`;
+            }
+            case 'c': {
+                const day_sp = String(d).padStart(2, ' ');
+                return `${DAYS_SHORT[wday]} ${MONTHS_SHORT[m - 1]} ${day_sp} ${_pad2(H)}:${_pad2(M)}:${_pad2(S)} ${_padYear(y)}`;
+            }
+            case 'n':
+                return '\n';
+            case 't':
+                return '\t';
+            case '%':
+                return '%';
+            default:
+                return null;
+        }
+    }
+
+    // Weekday predicates
+    const weekday_names = [
+        ['isSunday', 'sunday?', 0],
+        ['isMonday', 'monday?', 1],
+        ['isTuesday', 'tuesday?', 2],
+        ['isWednesday', 'wednesday?', 3],
+        ['isThursday', 'thursday?', 4],
+        ['isFriday', 'friday?', 5],
+        ['isSaturday', 'saturday?', 6],
+    ];
+    for (let i = 0; i < weekday_names.length; ++i) {
+        const [js_name, rb_name, target_wday] = weekday_names[i];
+        RubyNice.definePatchMethod(Date.prototype, js_name, rb_name, function () {
+            const comp = _getComponents(this, false);
+            return comp.wday === target_wday;
+        });
+    }
+
+    RubyNice.definePatchMethod(Date.prototype, 'isUtc', ['utc?', 'gmt?'], function isUtc() {
+        _assertValidDate(this, 'isUtc');
+        return utc_dates.has(this);
+    });
+
+    RubyNice.definePatchMethod(Date.prototype, 'isDst', ['dst?', 'isdst'], function isDst() {
+        const comp = _getComponents(this, false);
+        return comp.is_dst;
+    });
+
+    RubyNice.definePatchMethod(Date.prototype, 'isLeap', 'leap?', function isLeap() {
+        const comp = _getComponents(this, false);
+        return _isLeapYear(comp.year);
+    });
+
+    RubyNice.definePatchMethod(Date.prototype, 'isGregorian', 'gregorian?', function isGregorian() {
+        _assertValidDate(this, 'isGregorian');
+        return true;
+    });
+
+    RubyNice.definePatchMethod(Date.prototype, 'isJulian', 'julian?', function isJulian() {
+        _assertValidDate(this, 'isJulian');
+        return false;
+    });
+
+    // Formatting
+    RubyNice.definePatchMethod(Date.prototype, 'strftime', 'strftime', function strftime(format) {
+        const comp = _getComponents(this, true);
+        if (typeof format !== 'string') {
+            throw new Error(`TypeError (no implicit conversion of ${Typifier.getType(format)} into String)`);
+        }
+        return format.replace(/%([-_0^]?)([0-9]*)(:{0,2})([A-Za-z%])/g, (full, flag, width_str, colons, spec) => {
+            const replaced = _applyStrftimeToken(comp, this, flag, width_str, colons, spec);
+            return replaced === null ? full : replaced;
+        });
+    });
+
+    RubyNice.definePatchMethod(Date.prototype, 'iso8601', ['iso8601', 'xmlschema', 'rfc3339'], function iso8601(fraction_digits = 0) {
+        const comp = _getComponents(this, false);
+        const digits = _parseIntArg(fraction_digits, 0);
+        let frac = '';
+        if (digits > 0) {
+            const ms_str = _pad3(comp.ms);
+            frac = '.' + (digits <= 3 ? ms_str.slice(0, digits) : ms_str.padEnd(digits, '0'));
+        }
+        const tz = comp.is_utc ? 'Z' : _formatOffset(comp.offset_sec, ':', false);
+        return `${_padYear(comp.year)}-${_pad2(comp.month)}-${_pad2(comp.day)}T${_pad2(comp.hour)}:${_pad2(comp.min)}:${_pad2(comp.sec)}${frac}${tz}`;
+    });
+
+    RubyNice.definePatchMethod(Date.prototype, 'rfc2822', ['rfc2822', 'rfc822'], function rfc2822() {
+        const comp = _getComponents(this, false);
+        const tz = comp.is_utc ? '-0000' : _formatOffset(comp.offset_sec, '', false);
+        return `${DAYS_SHORT[comp.wday]}, ${_pad2(comp.day)} ${MONTHS_SHORT[comp.month - 1]} ${_padYear(comp.year)} ${_pad2(comp.hour)}:${_pad2(comp.min)}:${_pad2(comp.sec)} ${tz}`;
+    });
+
+    RubyNice.definePatchMethod(Date.prototype, 'httpdate', 'httpdate', function httpdate() {
+        _assertValidDate(this, 'httpdate');
+        const year = this.getUTCFullYear();
+        const mon = this.getUTCMonth();
+        const day = this.getUTCDate();
+        const wday = this.getUTCDay();
+        const hour = this.getUTCHours();
+        const min = this.getUTCMinutes();
+        const sec = this.getUTCSeconds();
+        return `${DAYS_SHORT[wday]}, ${_pad2(day)} ${MONTHS_SHORT[mon]} ${_padYear(year)} ${_pad2(hour)}:${_pad2(min)}:${_pad2(sec)} GMT`;
+    });
+
+    RubyNice.definePatchMethod(Date.prototype, 'asctime', ['asctime', 'ctime'], function asctime() {
+        const comp = _getComponents(this, false);
+        const day_sp = String(comp.day).padStart(2, ' ');
+        return `${DAYS_SHORT[comp.wday]} ${MONTHS_SHORT[comp.month - 1]} ${day_sp} ${_pad2(comp.hour)}:${_pad2(comp.min)}:${_pad2(comp.sec)} ${_padYear(comp.year)}`;
+    });
+
+    RubyNice.definePatchMethod(Date.prototype, 'toS', 'to_s', function toS() {
+        const comp = _getComponents(this, false);
+        const tz = comp.is_utc ? 'UTC' : _formatOffset(comp.offset_sec, '', false);
+        return `${_padYear(comp.year)}-${_pad2(comp.month)}-${_pad2(comp.day)} ${_pad2(comp.hour)}:${_pad2(comp.min)}:${_pad2(comp.sec)} ${tz}`;
+    });
+
+    RubyNice.definePatchMethod(Date.prototype, 'jisx0301', 'jisx0301', function jisx0301() {
+        const comp = _getComponents(this, false);
+        const y = comp.year;
+        const m = comp.month;
+        const d = comp.day;
+        const ymd = y * 10000 + m * 100 + d;
+        const mmdd = `${_pad2(m)}.${_pad2(d)}`;
+        if (ymd >= 20190501) {
+            return `R${_pad2(y - 2018)}.${mmdd}`;
+        }
+        if (ymd >= 19890108) {
+            return `H${_pad2(y - 1988)}.${mmdd}`;
+        }
+        if (ymd >= 19261225) {
+            return `S${_pad2(y - 1925)}.${mmdd}`;
+        }
+        if (ymd >= 19120730) {
+            return `T${_pad2(y - 1911)}.${mmdd}`;
+        }
+        if (ymd >= 18730101) {
+            return `M${_pad2(y - 1867)}.${mmdd}`;
+        }
+        return `${_padYear(y)}-${_pad2(m)}-${_pad2(d)}`;
+    });
+
+    // Numeric & component accessors
+    RubyNice.definePatchMethod(Date.prototype, 'toI', ['to_i', 'tv_sec'], function toI() {
+        _assertValidDate(this, 'toI');
+        const val = Math.floor(this.getTime() / 1000);
+        return val === 0 ? 0 : val;
+    });
+
+    RubyNice.definePatchMethod(Date.prototype, 'toF', 'to_f', function toF() {
+        _assertValidDate(this, 'toF');
+        const val = this.getTime() / 1000;
+        return val === 0 ? 0 : val;
+    });
+
+    RubyNice.definePatchMethod(Date.prototype, 'toA', 'to_a', function toA() {
+        const comp = _getComponents(this, true);
+        return [
+            comp.sec,
+            comp.min,
+            comp.hour,
+            comp.day,
+            comp.month,
+            comp.year,
+            comp.wday,
+            comp.yday,
+            comp.is_dst,
+            comp.zone,
+        ];
+    });
+
+    RubyNice.definePatchMethod(Date.prototype, 'toDate', ['to_date', 'to_time'], function toDate() {
+        _assertValidDate(this, 'toDate');
+        return _copyMode(this, new Date(this.getTime()));
+    });
+
+    RubyNice.definePatchMethod(Date.prototype, 'getMon', ['mon', 'month'], function getMon() {
+        return _getComponents(this, false).month;
+    });
+
+    RubyNice.definePatchMethod(Date.prototype, 'getMday', ['day', 'mday'], function getMday() {
+        return _getComponents(this, false).day;
+    });
+
+    RubyNice.definePatchMethod(Date.prototype, null, 'year', function rb_year() {
+        return _getComponents(this, false).year;
+    });
+
+    RubyNice.definePatchMethod(Date.prototype, 'getHour', 'hour', function getHour() {
+        return _getComponents(this, false).hour;
+    });
+
+    RubyNice.definePatchMethod(Date.prototype, 'getMin', 'min', function getMin() {
+        return _getComponents(this, false).min;
+    });
+
+    RubyNice.definePatchMethod(Date.prototype, 'getSec', 'sec', function getSec() {
+        return _getComponents(this, false).sec;
+    });
+
+    RubyNice.definePatchMethod(Date.prototype, 'getWday', 'wday', function getWday() {
+        return _getComponents(this, false).wday;
+    });
+
+    RubyNice.definePatchMethod(Date.prototype, 'getYday', 'yday', function getYday() {
+        return _getComponents(this, false).yday;
+    });
+
+    RubyNice.definePatchMethod(Date.prototype, 'getUsec', ['usec', 'tv_usec'], function getUsec() {
+        _assertValidDate(this, 'getUsec');
+        return this.getUTCMilliseconds() * 1000;
+    });
+
+    RubyNice.definePatchMethod(Date.prototype, 'getNsec', ['nsec', 'tv_nsec'], function getNsec() {
+        _assertValidDate(this, 'getNsec');
+        return this.getUTCMilliseconds() * 1000000;
+    });
+
+    RubyNice.definePatchMethod(Date.prototype, 'getSubsec', 'subsec', function getSubsec() {
+        _assertValidDate(this, 'getSubsec');
+        return this.getUTCMilliseconds() / 1000;
+    });
+
+    RubyNice.definePatchMethod(Date.prototype, 'getUtcOffset', ['utc_offset', 'gmt_offset', 'gmtoff'], function getUtcOffset() {
+        return _getComponents(this, false).offset_sec;
+    });
+
+    RubyNice.definePatchMethod(Date.prototype, 'getZone', 'zone', function getZone() {
+        return _getComponents(this, true).zone;
+    });
+
+    RubyNice.definePatchMethod(Date.prototype, 'getCwday', 'cwday', function getCwday() {
+        const comp = _getComponents(this, false);
+        return comp.wday === 0 ? 7 : comp.wday;
+    });
+
+    RubyNice.definePatchMethod(Date.prototype, 'getCweek', 'cweek', function getCweek() {
+        const comp = _getComponents(this, false);
+        return _computeIsoWeek(comp.year, comp.month, comp.day, comp.wday).cweek;
+    });
+
+    RubyNice.definePatchMethod(Date.prototype, 'getCwyear', 'cwyear', function getCwyear() {
+        const comp = _getComponents(this, false);
+        return _computeIsoWeek(comp.year, comp.month, comp.day, comp.wday).cwyear;
+    });
+
+    RubyNice.definePatchMethod(Date.prototype, 'getJd', 'jd', function getJd() {
+        const comp = _getComponents(this, false);
+        return _epochDay(comp.year, comp.month, comp.day) + 2440588;
+    });
+
+    RubyNice.definePatchMethod(Date.prototype, 'getMjd', 'mjd', function getMjd() {
+        const comp = _getComponents(this, false);
+        return _epochDay(comp.year, comp.month, comp.day) + 40587;
+    });
+
+    RubyNice.definePatchMethod(Date.prototype, 'getLd', 'ld', function getLd() {
+        const comp = _getComponents(this, false);
+        return _epochDay(comp.year, comp.month, comp.day) + 141428;
+    });
+
+    RubyNice.definePatchMethod(Date.prototype, 'getDayFraction', 'day_fraction', function getDayFraction() {
+        const comp = _getComponents(this, false);
+        return ((comp.hour * 3600 + comp.min * 60 + comp.sec) * 1000 + comp.ms) / 86400000;
+    });
+
+    RubyNice.definePatchMethod(Date.prototype, 'getAjd', 'ajd', function getAjd() {
+        const comp = _getComponents(this, false);
+        const jd = _epochDay(comp.year, comp.month, comp.day) + 2440588;
+        const frac = ((comp.hour * 3600 + comp.min * 60 + comp.sec) * 1000 + comp.ms) / 86400000;
+        return jd - 0.5 + frac;
+    });
+
+    RubyNice.definePatchMethod(Date.prototype, 'getAmjd', 'amjd', function getAmjd() {
+        const comp = _getComponents(this, false);
+        const mjd = _epochDay(comp.year, comp.month, comp.day) + 40587;
+        const frac = ((comp.hour * 3600 + comp.min * 60 + comp.sec) * 1000 + comp.ms) / 86400000;
+        return mjd + frac;
+    });
+
+    // Rounding
+    function _roundWith(date, ndigits, fn) {
+        _assertValidDate(date);
+        const nd = _parseIntArg(ndigits, 0);
+        if (nd < 0) {
+            throw new Error('ArgumentError (negative ndigits given)');
+        }
+        const ms = date.getTime();
+        if (nd >= 3) {
+            return _copyMode(date, new Date(ms));
+        }
+        const factor = Math.pow(10, 3 - nd);
+        let rounded = fn(ms / factor) * factor;
+        if (rounded === 0) {
+            rounded = 0;
+        }
+        return _copyMode(date, new Date(rounded));
+    }
+
+    RubyNice.definePatchMethod(Date.prototype, 'round', 'round', function round(ndigits = 0) {
+        return _roundWith(this, ndigits, Math.round);
+    });
+
+    RubyNice.definePatchMethod(Date.prototype, 'floor', 'floor', function floor(ndigits = 0) {
+        return _roundWith(this, ndigits, Math.floor);
+    });
+
+    RubyNice.definePatchMethod(Date.prototype, 'ceil', 'ceil', function ceil(ndigits = 0) {
+        return _roundWith(this, ndigits, Math.ceil);
+    });
+
+    // Timezone mode
+    RubyNice.definePatchMethod(Date.prototype, 'utc', ['utc', 'gmtime'], function utc() {
+        _assertValidDate(this, 'utc');
+        fixed_offsets.delete(this);
+        utc_dates.add(this);
+        return this;
+    });
+
+    RubyNice.definePatchMethod(Date.prototype, 'getutc', ['getutc', 'getgm'], function getutc() {
+        _assertValidDate(this, 'getutc');
+        const copy = new Date(this.getTime());
+        utc_dates.add(copy);
+        return copy;
+    });
+
+    RubyNice.definePatchMethod(Date.prototype, 'localtime', 'localtime', function localtime(utc_offset) {
+        _assertValidDate(this, 'localtime');
+        utc_dates.delete(this);
+        if (typeof utc_offset === 'undefined' || utc_offset === null) {
+            fixed_offsets.delete(this);
+        } else {
+            fixed_offsets.set(this, _parseUtcOffset(utc_offset));
+        }
+        return this;
+    });
+
+    RubyNice.definePatchMethod(Date.prototype, 'getlocal', 'getlocal', function getlocal(utc_offset) {
+        _assertValidDate(this, 'getlocal');
+        const copy = new Date(this.getTime());
+        if (typeof utc_offset !== 'undefined' && utc_offset !== null) {
+            fixed_offsets.set(copy, _parseUtcOffset(utc_offset));
+        }
+        return copy;
+    });
+
+    // Calendar navigation
+    function _shiftDays(date, n) {
+        const comp = _getComponents(date, false);
+        const days = _parseIntArg(n, 1);
+        return _buildDateWithComponents(date, comp.year, comp.month, comp.day + days, comp);
+    }
+
+    function _shiftMonths(date, n) {
+        const comp = _getComponents(date, false);
+        const months = _parseIntArg(n, 1);
+        const total = comp.year * 12 + (comp.month - 1) + months;
+        const target_year = Math.floor(total / 12);
+        const target_month = ((total % 12) + 12) % 12 + 1;
+        const max_day = _daysInMonth(target_year, target_month);
+        const target_day = Math.min(comp.day, max_day);
+        return _buildDateWithComponents(date, target_year, target_month, target_day, comp);
+    }
+
+    RubyNice.definePatchMethod(Date.prototype, 'nextDay', 'next_day', function nextDay(n = 1) {
+        return _shiftDays(this, n);
+    });
+
+    RubyNice.definePatchMethod(Date.prototype, 'prevDay', 'prev_day', function prevDay(n = 1) {
+        return _shiftDays(this, -_parseIntArg(n, 1));
+    });
+
+    RubyNice.definePatchMethod(Date.prototype, 'nextMonth', 'next_month', function nextMonth(n = 1) {
+        return _shiftMonths(this, n);
+    });
+
+    RubyNice.definePatchMethod(Date.prototype, 'prevMonth', 'prev_month', function prevMonth(n = 1) {
+        return _shiftMonths(this, -_parseIntArg(n, 1));
+    });
+
+    RubyNice.definePatchMethod(Date.prototype, 'nextYear', 'next_year', function nextYear(n = 1) {
+        return _shiftMonths(this, _parseIntArg(n, 1) * 12);
+    });
+
+    RubyNice.definePatchMethod(Date.prototype, 'prevYear', 'prev_year', function prevYear(n = 1) {
+        return _shiftMonths(this, -_parseIntArg(n, 1) * 12);
+    });
+
+    RubyNice.definePatchMethod(Date.prototype, 'succ', ['succ', 'next'], function succ() {
+        return _shiftDays(this, 1);
+    });
+
+    // Iteration
+    function _iterateDays(start_date, limit, step_days, loop_function) {
+        const start_comp = _getComponents(start_date, false);
+        _assertValidDate(limit, 'step');
+        const limit_comp = _getComponents(limit, false);
+        if (typeof loop_function !== 'function') {
+            throw new Error(`TypeError (expected a function, got ${typeof loop_function})`);
+        }
+        const start_epoch_day = _epochDay(start_comp.year, start_comp.month, start_comp.day);
+        const limit_epoch_day = _epochDay(limit_comp.year, limit_comp.month, limit_comp.day);
+
+        let offset_days = 0;
+        if (step_days > 0) {
+            while (start_epoch_day + offset_days <= limit_epoch_day) {
+                const cur = _buildDateWithComponents(
+                    start_date,
+                    start_comp.year,
+                    start_comp.month,
+                    start_comp.day + offset_days,
+                    start_comp
+                );
+                if (loop_function(cur) === false) {
+                    break;
+                }
+                offset_days += step_days;
+            }
+        } else {
+            while (start_epoch_day + offset_days >= limit_epoch_day) {
+                const cur = _buildDateWithComponents(
+                    start_date,
+                    start_comp.year,
+                    start_comp.month,
+                    start_comp.day + offset_days,
+                    start_comp
+                );
+                if (loop_function(cur) === false) {
+                    break;
+                }
+                offset_days += step_days;
+            }
+        }
+        return start_date;
+    }
+
+    RubyNice.definePatchMethod(Date.prototype, 'upto', 'upto', function upto(limit, loop_function) {
+        if (typeof limit === 'undefined') {
+            throw new Error('ArgumentError (wrong number of arguments (given 0, expected 2))');
+        }
+        if (typeof loop_function === 'undefined') {
+            throw new Error('ArgumentError (wrong number of arguments (given 1, expected 2))');
+        }
+        return _iterateDays(this, limit, 1, loop_function);
+    });
+
+    RubyNice.definePatchMethod(Date.prototype, 'downto', 'downto', function downto(limit, loop_function) {
+        if (typeof limit === 'undefined') {
+            throw new Error('ArgumentError (wrong number of arguments (given 0, expected 2))');
+        }
+        if (typeof loop_function === 'undefined') {
+            throw new Error('ArgumentError (wrong number of arguments (given 1, expected 2))');
+        }
+        return _iterateDays(this, limit, -1, loop_function);
+    });
+
+    RubyNice.definePatchMethod(Date.prototype, 'step', 'step', function step(limit, step_or_fn = 1, loop_function) {
+        if (arguments.length === 0) {
+            throw new Error('ArgumentError (wrong number of arguments (given 0, expected 2..3))');
+        }
+        if (arguments.length === 1) {
+            throw new Error('ArgumentError (wrong number of arguments (given 1, expected 2..3))');
+        }
+        let step_days;
+        let fn;
+        if (arguments.length === 2 && typeof step_or_fn === 'function') {
+            step_days = 1;
+            fn = step_or_fn;
+        } else if (arguments.length === 2) {
+            throw new Error('ArgumentError (wrong number of arguments (given 2, expected 3))');
+        } else {
+            step_days = _parseIntArg(step_or_fn, 1);
+            fn = loop_function;
+        }
+        if (step_days === 0) {
+            throw new Error("ArgumentError (step can't be 0)");
+        }
+        return _iterateDays(this, limit, step_days, fn);
+    });
+}());
+
+
+
+
+
+
+
+(function () {
+    const native_add = Set.prototype.add;
+    const native_clear = Set.prototype.clear;
+    const native_delete = Set.prototype.delete;
+
+    function assertSetReceiver(receiver) {
+        if (!(receiver instanceof Set)) {
+            throw new Error('NoMethodError (undefined method called on non-Set)');
+        }
+    }
+
+    function assertOtherSet(other) {
+        if (!(other instanceof Set)) {
+            throw new Error('ArgumentError (value must be a set)');
+        }
+    }
+
+    function assertIterable(enum_obj) {
+        if (
+            enum_obj === null ||
+            typeof enum_obj === 'undefined' ||
+            typeof enum_obj === 'string' ||
+            typeof enum_obj[Symbol.iterator] !== 'function'
+        ) {
+            throw new Error('ArgumentError (value must be enumerable)');
+        }
+    }
+
+    function assertFunction(fn) {
+        if (!Typifier.isFunction(fn)) {
+            throw new Error('ArgumentError (expected a callback function)');
+        }
+    }
+
+    function formatElement(elem, seen) {
+        if (elem instanceof Set) {
+            if (seen.has(elem)) {
+                return 'Set[...]';
+            }
+            return formatSet(elem, seen);
+        }
+        if (typeof elem === 'string') {
+            return JSON.stringify(elem);
+        }
+        if (elem === null) {
+            return 'null';
+        }
+        if (typeof elem === 'undefined') {
+            return 'undefined';
+        }
+        if (typeof elem === 'symbol') {
+            return elem.toString();
+        }
+        if (Array.isArray(elem)) {
+            return '[' + elem.map((item) => formatElement(item, seen)).join(', ') + ']';
+        }
+        if (Typifier.isObject(elem)) {
+            try {
+                return JSON.stringify(elem);
+            } catch {
+                return String(elem);
+            }
+        }
+        return String(elem);
+    }
+
+    function formatSet(set_obj, seen) {
+        seen.add(set_obj);
+        const parts = [];
+        for (const elem of set_obj) {
+            parts.push(formatElement(elem, seen));
+        }
+        seen.delete(set_obj);
+        return `Set[${parts.join(', ')}]`;
+    }
+
+    function flattenRecursive(source_set, target_set, ancestors) {
+        if (ancestors.has(source_set)) {
+            throw new Error('ArgumentError (tried to flatten recursive Set)');
+        }
+        ancestors.add(source_set);
+        for (const elem of source_set) {
+            if (elem instanceof Set) {
+                flattenRecursive(elem, target_set, ancestors);
+            } else {
+                native_add.call(target_set, elem);
+            }
+        }
+        ancestors.delete(source_set);
+    }
+
+    RubyNice.definePatchMethod(Set.prototype, 'isEmpty', 'empty?', function isEmpty() {
+        assertSetReceiver(this);
+        return this.size === 0;
+    });
+
+    RubyNice.definePatchMethod(Set.prototype, 'toA', 'to_a', function toA() {
+        assertSetReceiver(this);
+        return Array.from(this);
+    });
+
+    RubyNice.definePatchMethod(Set.prototype, 'toS', 'to_s', function toS() {
+        assertSetReceiver(this);
+        return formatSet(this, new Set());
+    });
+
+    RubyNice.definePatchMethod(Set.prototype, 'toSet', 'to_set', function toSet() {
+        assertSetReceiver(this);
+        return this;
+    });
+
+    RubyNice.definePatchMethod(Set.prototype, 'join', 'join', function join(separator) {
+        assertSetReceiver(this);
+        const sep = (separator === null || typeof separator === 'undefined') ? '' : String(separator);
+        const parts = [];
+        for (const elem of this) {
+            parts.push((elem === null || typeof elem === 'undefined') ? '' : String(elem));
+        }
+        return parts.join(sep);
+    });
+
+    RubyNice.definePatchMethod(Set.prototype, 'classify', 'classify', function classify(key_function) {
+        assertSetReceiver(this);
+        assertFunction(key_function);
+        const result = {};
+        for (const elem of this) {
+            const key = String(key_function(elem));
+            if (!Object.prototype.hasOwnProperty.call(result, key)) {
+                result[key] = new Set();
+            }
+            native_add.call(result[key], elem);
+        }
+        return result;
+    });
+
+    RubyNice.definePatchMethod(Set.prototype, 'divide', 'divide', function divide(divide_function) {
+        assertSetReceiver(this);
+        assertFunction(divide_function);
+        if (divide_function.length <= 1) {
+            const groups = new Map();
+            for (const elem of this) {
+                const key = divide_function(elem);
+                let bucket = groups.get(key);
+                if (!bucket) {
+                    bucket = new Set();
+                    groups.set(key, bucket);
+                }
+                native_add.call(bucket, elem);
+            }
+            return new Set(groups.values());
+        }
+        const items = Array.from(this);
+        const visited = new Array(items.length).fill(false);
+        const result = new Set();
+        for (let i = 0; i < items.length; ++i) {
+            if (visited[i]) {
+                continue;
+            }
+            visited[i] = true;
+            const component = new Set();
+            native_add.call(component, items[i]);
+            const queue = [items[i]];
+            while (queue.length > 0) {
+                const cur = queue.shift();
+                for (let j = 0; j < items.length; ++j) {
+                    if (!visited[j] && divide_function(cur, items[j]) && divide_function(items[j], cur)) {
+                        visited[j] = true;
+                        native_add.call(component, items[j]);
+                        queue.push(items[j]);
+                    }
+                }
+            }
+            native_add.call(result, component);
+        }
+        return result;
+    });
+
+    RubyNice.definePatchMethod(Set.prototype, 'flatten', 'flatten', function flatten() {
+        assertSetReceiver(this);
+        const result = new Set();
+        flattenRecursive(this, result, new Set());
+        return result;
+    });
+
+    RubyNice.definePatchMethod(Set.prototype, 'flattenBang', 'flatten!', function flattenBang() {
+        assertSetReceiver(this);
+        let has_nested = false;
+        for (const elem of this) {
+            if (elem instanceof Set) {
+                has_nested = true;
+                break;
+            }
+        }
+        if (!has_nested) {
+            return null;
+        }
+        const result = new Set();
+        flattenRecursive(this, result, new Set());
+        native_clear.call(this);
+        for (const elem of result) {
+            native_add.call(this, elem);
+        }
+        return this;
+    });
+
+    RubyNice.definePatchMethod(Set.prototype, 'merge', 'merge', function merge(...enum_objects) {
+        assertSetReceiver(this);
+        for (let i = 0; i < enum_objects.length; ++i) {
+            assertIterable(enum_objects[i]);
+        }
+        for (let i = 0; i < enum_objects.length; ++i) {
+            for (const elem of enum_objects[i]) {
+                native_add.call(this, elem);
+            }
+        }
+        return this;
+    });
+
+    RubyNice.definePatchMethod(Set.prototype, 'subtract', 'subtract', function subtract(enum_obj) {
+        assertSetReceiver(this);
+        assertIterable(enum_obj);
+        for (const elem of enum_obj) {
+            native_delete.call(this, elem);
+        }
+        return this;
+    });
+
+    RubyNice.definePatchMethod(Set.prototype, 'replace', 'replace', function replace(enum_obj) {
+        assertSetReceiver(this);
+        assertIterable(enum_obj);
+        const items = Array.from(enum_obj);
+        native_clear.call(this);
+        for (let i = 0; i < items.length; ++i) {
+            native_add.call(this, items[i]);
+        }
+        return this;
+    });
+
+    RubyNice.definePatchMethod(Set.prototype, 'deleteIf', 'delete_if', function deleteIf(predicate_function) {
+        assertSetReceiver(this);
+        assertFunction(predicate_function);
+        const items = Array.from(this);
+        for (let i = 0; i < items.length; ++i) {
+            if (predicate_function(items[i])) {
+                native_delete.call(this, items[i]);
+            }
+        }
+        return this;
+    });
+
+    RubyNice.definePatchMethod(Set.prototype, 'keepIf', 'keep_if', function keepIf(predicate_function) {
+        assertSetReceiver(this);
+        assertFunction(predicate_function);
+        const items = Array.from(this);
+        for (let i = 0; i < items.length; ++i) {
+            if (!predicate_function(items[i])) {
+                native_delete.call(this, items[i]);
+            }
+        }
+        return this;
+    });
+
+    RubyNice.definePatchMethod(Set.prototype, 'filterBang', ['filter!', 'select!'], function filterBang(predicate_function) {
+        assertSetReceiver(this);
+        assertFunction(predicate_function);
+        const items = Array.from(this);
+        let changed = false;
+        for (let i = 0; i < items.length; ++i) {
+            if (!predicate_function(items[i])) {
+                native_delete.call(this, items[i]);
+                changed = true;
+            }
+        }
+        return changed ? this : null;
+    });
+
+    RubyNice.definePatchMethod(Set.prototype, 'rejectBang', 'reject!', function rejectBang(predicate_function) {
+        assertSetReceiver(this);
+        assertFunction(predicate_function);
+        const items = Array.from(this);
+        let changed = false;
+        for (let i = 0; i < items.length; ++i) {
+            if (predicate_function(items[i])) {
+                native_delete.call(this, items[i]);
+                changed = true;
+            }
+        }
+        return changed ? this : null;
+    });
+
+    RubyNice.definePatchMethod(Set.prototype, 'isSubset', 'subset?', function isSubset(other) {
+        assertSetReceiver(this);
+        assertOtherSet(other);
+        if (this.size > other.size) {
+            return false;
+        }
+        for (const elem of this) {
+            if (!other.has(elem)) {
+                return false;
+            }
+        }
+        return true;
+    });
+
+    RubyNice.definePatchMethod(Set.prototype, 'isProperSubset', 'proper_subset?', function isProperSubset(other) {
+        assertSetReceiver(this);
+        assertOtherSet(other);
+        if (this.size >= other.size) {
+            return false;
+        }
+        for (const elem of this) {
+            if (!other.has(elem)) {
+                return false;
+            }
+        }
+        return true;
+    });
+
+    RubyNice.definePatchMethod(Set.prototype, 'isSuperset', 'superset?', function isSuperset(other) {
+        assertSetReceiver(this);
+        assertOtherSet(other);
+        if (this.size < other.size) {
+            return false;
+        }
+        for (const elem of other) {
+            if (!this.has(elem)) {
+                return false;
+            }
+        }
+        return true;
+    });
+
+    RubyNice.definePatchMethod(Set.prototype, 'isProperSuperset', 'proper_superset?', function isProperSuperset(other) {
+        assertSetReceiver(this);
+        assertOtherSet(other);
+        if (this.size <= other.size) {
+            return false;
+        }
+        for (const elem of other) {
+            if (!this.has(elem)) {
+                return false;
+            }
+        }
+        return true;
+    });
+
+    RubyNice.definePatchMethod(Set.prototype, 'isDisjoint', 'disjoint?', function isDisjoint(other) {
+        assertSetReceiver(this);
+        assertOtherSet(other);
+        const [smaller, larger] = this.size <= other.size ? [this, other] : [other, this];
+        for (const elem of smaller) {
+            if (larger.has(elem)) {
+                return false;
+            }
+        }
+        return true;
+    });
+
+    RubyNice.definePatchMethod(Set.prototype, 'isIntersect', 'intersect?', function isIntersect(other) {
+        assertSetReceiver(this);
+        assertOtherSet(other);
+        const [smaller, larger] = this.size <= other.size ? [this, other] : [other, this];
+        for (const elem of smaller) {
+            if (larger.has(elem)) {
+                return true;
+            }
+        }
+        return false;
+    });
+
+    RubyNice.definePatchMethod(Set.prototype, 'addOrNull', 'add?', function addOrNull(obj) {
+        assertSetReceiver(this);
+        if (this.has(obj)) {
+            return null;
+        }
+        native_add.call(this, obj);
+        return this;
+    });
+
+    RubyNice.definePatchMethod(Set.prototype, 'deleteOrNull', 'delete?', function deleteOrNull(obj) {
+        assertSetReceiver(this);
+        if (!this.has(obj)) {
+            return null;
+        }
+        native_delete.call(this, obj);
+        return this;
+    });
+
+    RubyNice.definePatchMethod(Set.prototype, 'mapSet', 'map', function mapSet(map_function) {
+        assertSetReceiver(this);
+        assertFunction(map_function);
+        const result = [];
+        for (const elem of this) {
+            result.push(map_function(elem));
+        }
+        return result;
+    });
+
+    RubyNice.definePatchMethod(Set.prototype, 'mapBang', ['map!', 'collect!'], function mapBang(map_function) {
+        assertSetReceiver(this);
+        assertFunction(map_function);
+        const mapped = [];
+        for (const elem of this) {
+            mapped.push(map_function(elem));
+        }
+        native_clear.call(this);
+        for (let i = 0; i < mapped.length; ++i) {
+            native_add.call(this, mapped[i]);
+        }
+        return this;
+    });
+
+    RubyNice.definePatchMethod(Set.prototype, 'rejectSet', 'reject', function rejectSet(predicate_function) {
+        assertSetReceiver(this);
+        assertFunction(predicate_function);
+        const result = new Set();
+        for (const elem of this) {
+            if (!predicate_function(elem)) {
+                native_add.call(result, elem);
+            }
+        }
+        return result;
+    });
+
+    RubyNice.definePatchMethod(Set.prototype, 'reset', 'reset', function reset() {
+        assertSetReceiver(this);
+        return this;
+    });
+
+    RubyNice.definePatchMethod(Set.prototype, 'compareByIdentity', 'compare_by_identity', function compareByIdentity() {
+        assertSetReceiver(this);
+        return this;
+    });
+
+    RubyNice.definePatchMethod(Set.prototype, 'isCompareByIdentity', 'compare_by_identity?', function isCompareByIdentity() {
+        assertSetReceiver(this);
+        return true;
+    });
+
+    // Native-colliding rb_* mirrors only (js_name = null)
+
+    RubyNice.definePatchMethod(Set.prototype, null, 'union', function rb_union(enum_obj) {
+        assertSetReceiver(this);
+        assertIterable(enum_obj);
+        const result = new Set(this);
+        for (const elem of enum_obj) {
+            native_add.call(result, elem);
+        }
+        return result;
+    });
+
+    RubyNice.definePatchMethod(Set.prototype, null, 'intersection', function rb_intersection(enum_obj) {
+        assertSetReceiver(this);
+        assertIterable(enum_obj);
+        const other_set = enum_obj instanceof Set ? enum_obj : new Set(enum_obj);
+        const result = new Set();
+        for (const elem of this) {
+            if (other_set.has(elem)) {
+                native_add.call(result, elem);
+            }
+        }
+        return result;
+    });
+
+    RubyNice.definePatchMethod(Set.prototype, null, 'difference', function rb_difference(enum_obj) {
+        assertSetReceiver(this);
+        assertIterable(enum_obj);
+        const other_set = enum_obj instanceof Set ? enum_obj : new Set(enum_obj);
+        const result = new Set(this);
+        for (const elem of other_set) {
+            native_delete.call(result, elem);
+        }
+        return result;
+    });
+
+    RubyNice.definePatchMethod(Set.prototype, null, ['include?', 'member?'], function rb_include(obj) {
+        assertSetReceiver(this);
+        return this.has(obj);
+    });
+
+    RubyNice.definePatchMethod(Set.prototype, null, 'each', function rb_each(loop_function) {
+        assertSetReceiver(this);
+        assertFunction(loop_function);
+        for (const elem of this) {
+            if (loop_function(elem) === false) {
+                break;
+            }
+        }
+        return this;
+    });
+
+    RubyNice.definePatchMethod(Set.prototype, null, ['add', 'append'], function rb_add(obj) {
+        assertSetReceiver(this);
+        native_add.call(this, obj);
+        return this;
+    });
+
+    RubyNice.definePatchMethod(Set.prototype, null, 'delete', function rb_delete(obj) {
+        assertSetReceiver(this);
+        native_delete.call(this, obj);
+        return this;
+    });
+
+    RubyNice.definePatchMethod(Set.prototype, null, 'clear', function rb_clear() {
+        assertSetReceiver(this);
+        native_clear.call(this);
+        return this;
+    });
+
+    RubyNice.definePatchMethod(Set.prototype, null, ['size', 'length'], function rb_size() {
+        assertSetReceiver(this);
+        return this.size;
+    });
+}());
+
+
+
+
+
+
+
+/**
+ * Regexp class port of Ruby.
+ *
+ * Provides Ruby 4.0 `Regexp` constants and static helper methods in both Node.js
+ * and browser environments, and hybrid-patches `globalThis.RegExp` and `RegExp.prototype`.
+ *
+ */
+class RubyNiceRegexp {
+
+    /**
+     * Escapes any characters that would have special meaning in a regular expression
+     * using Ruby 4.0 rules (`\`, `[`, `]`, `{`, `}`, `(`, `)`, `|`, `-`, `*`, `+`, `?`, `.`, `^`, `$`, `#`, and whitespace).
+     *
+     * **Ruby alias:** `RegExp.rb_escape()` (and `RegExp.escape()` where not already natively defined).
+     *
+     * @example
+     *      RubyNice.Regexp.escape('a.b+c?') // => 'a\\.b\\+c\\?'
+     *      RubyNice.Regexp.escape("a b\tc\n") // => 'a\\ b\\tc\\n'
+     *
+     * @param {string} str
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/Regexp.html#method-c-escape
+     */
+    static escape(str) {
+        if (typeof str !== 'string') {
+            const type_name = str === null ? 'nil' : Typifier.getType(str);
+            throw new Error(`TypeError (no implicit conversion of ${type_name} into String)`);
+        }
+        return str.replace(/[\\[\]{}()|\-*+?.^$#\s]/g, (ch) => {
+            if (ch === '\t') {
+                return '\\t';
+            }
+            if (ch === '\n') {
+                return '\\n';
+            }
+            if (ch === '\r') {
+                return '\\r';
+            }
+            if (ch === '\f') {
+                return '\\f';
+            }
+            if (ch === '\v') {
+                return '\\v';
+            }
+            return '\\' + ch;
+        });
+    }
+
+    /**
+     * Alias for `RubyNice.Regexp.escape(str)`.
+     *
+     * **Ruby alias:** `RegExp.rb_quote()` (also patched onto `RegExp.quote()`).
+     *
+     * @example
+     *      RubyNice.Regexp.quote('foo.bar') // => 'foo\\.bar'
+     *
+     * @param {string} str
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/Regexp.html#method-c-quote
+     */
+    static quote(str) {
+        return RubyNiceRegexp.escape(str);
+    }
+
+    /**
+     * Returns a `RegExp` object that is the union of the given `patterns` (strings are escaped,
+     * `RegExp` instances are wrapped in `(?:source)` and their flags merged).
+     * With no arguments or an empty array, returns `/(?!)/`.
+     *
+     * **Difference to Ruby:** JavaScript (ES2022/Node 22) does not support scoped inline modifiers like `(?i:...)` across subpatterns, so each `RegExp` subpattern is wrapped in `(?:source)` and flags are unioned across the resulting `RegExp` (stripping stateful `g`/`y` flags).
+     *
+     * **Ruby alias:** `RegExp.rb_union()` (also patched onto `RegExp.union()`).
+     *
+     * @example
+     *      RubyNice.Regexp.union() // => /(?!)/
+     *      RubyNice.Regexp.union('a.b', /c/i) // => /a\.b|(?:c)/i
+     *      RubyNice.Regexp.union(['x', 'y']) // => /x|y/
+     *
+     * @param {...(string|RegExp|Array<string|RegExp>)} patterns
+     * @returns {RegExp}
+     * @see https://docs.ruby-lang.org/en/4.0/Regexp.html#method-c-union
+     */
+    static union(...patterns) {
+        const self = RubyNiceRegexp;
+        let items = patterns;
+        if (items.length === 1 && Array.isArray(items[0])) {
+            items = items[0];
+        }
+        if (items.length === 0) {
+            return /(?!)/;
+        }
+        const sources = [];
+        const flags_set = new Set();
+        for (let i = 0; i < items.length; ++i) {
+            const p = items[i];
+            if (typeof p === 'string') {
+                sources.push(self.escape(p));
+            } else if (p instanceof globalThis.RegExp) {
+                sources.push(`(?:${p.source})`);
+                for (const flag of p.flags) {
+                    if (flag !== 'g' && flag !== 'y') {
+                        flags_set.add(flag);
+                    }
+                }
+            } else {
+                const type_name = p === null ? 'nil' : Typifier.getType(p);
+                throw new Error(`TypeError (no implicit conversion of ${type_name} into String)`);
+            }
+        }
+        if (flags_set.has('v') && flags_set.has('u')) {
+            flags_set.delete('u');
+        }
+        return new globalThis.RegExp(sources.join('|'), Array.from(flags_set).sort().join(''));
+    }
+
+    /**
+     * Compiles a `RegExp` from a pattern string or existing `RegExp` and optional flags/bitmask.
+     *
+     * **Ruby alias:** `RegExp.rb_compile()` (also patched onto `RegExp.compile()`).
+     *
+     * @example
+     *      RubyNice.Regexp.compile('abc', RubyNice.Regexp.IGNORECASE) // => /abc/i
+     *      RubyNice.Regexp.compile('a.b', RubyNice.Regexp.IGNORECASE | RubyNice.Regexp.MULTILINE) // => /a.b/is
+     *
+     * @param {string|RegExp} pattern
+     * @param {number|string|boolean|null} [options]
+     * @returns {RegExp}
+     * @see https://docs.ruby-lang.org/en/4.0/Regexp.html#method-c-compile
+     */
+    static compile(pattern, options) {
+        const self = RubyNiceRegexp;
+        if (pattern instanceof globalThis.RegExp) {
+            return new globalThis.RegExp(pattern.source, pattern.flags);
+        }
+        if (typeof pattern !== 'string') {
+            const type_name = pattern === null ? 'nil' : Typifier.getType(pattern);
+            throw new Error(`TypeError (no implicit conversion of ${type_name} into String)`);
+        }
+        let source = pattern;
+        let flags = '';
+        if (options === true) {
+            flags = 'i';
+        } else if (typeof options === 'number') {
+            if ((options & self.IGNORECASE) !== 0) {
+                flags += 'i';
+            }
+            if ((options & self.MULTILINE) !== 0) {
+                flags += 's';
+            }
+            if ((options & self.EXTENDED) !== 0) {
+                source = self._stripExtended(source);
+            }
+        } else if (typeof options === 'string') {
+            if (options.includes('x')) {
+                source = self._stripExtended(source);
+                flags = options.replace(/x/g, '');
+            } else {
+                flags = options;
+            }
+        } else if (options !== null && typeof options !== 'undefined' && options !== false) {
+            flags = 'i';
+        }
+        return new globalThis.RegExp(source, flags);
+    }
+
+    /**
+     * Converts `obj` to a `RegExp` if it is already a `RegExp`, or returns `null`.
+     *
+     * **Ruby alias:** `RegExp.rb_try_convert()` (also patched onto `RegExp.tryConvert()`).
+     *
+     * @example
+     *      RubyNice.Regexp.tryConvert(/abc/) // => /abc/
+     *      RubyNice.Regexp.tryConvert('abc') // => null
+     *
+     * @param {any} obj
+     * @returns {RegExp|null}
+     * @see https://docs.ruby-lang.org/en/4.0/Regexp.html#method-c-try_convert
+     */
+    static tryConvert(obj) {
+        return obj instanceof globalThis.RegExp ? obj : null;
+    }
+
+    /**
+     * Checks whether matching `re` can execute without backreferences (linear-time heuristic).
+     *
+     * **Difference to Ruby:** JavaScript V8 uses a backtracking engine rather than Ruby's memoized Onigmo check; this method detects backreferences (`\1`–`\9`, `\k<...>`) outside character classes.
+     *
+     * **Ruby alias:** `RegExp.rb_linear_time__q()` (also patched onto `RegExp.isLinearTime()`).
+     *
+     * @example
+     *      RubyNice.Regexp.isLinearTime(/abc/) // => true
+     *      RubyNice.Regexp.isLinearTime(/(a)\1/) // => false
+     *
+     * @param {RegExp|string} re
+     * @param {number|string|boolean} [options]
+     * @returns {boolean}
+     * @see https://docs.ruby-lang.org/en/4.0/Regexp.html#method-c-linear_time-3F
+     */
+    static isLinearTime(re, options) {
+        const self = RubyNiceRegexp;
+        let target = re;
+        if (typeof re === 'string') {
+            target = self.compile(re, options);
+        } else if (!(re instanceof globalThis.RegExp)) {
+            const type_name = re === null ? 'nil' : Typifier.getType(re);
+            throw new Error(`TypeError (no implicit conversion of ${type_name} into Regexp)`);
+        }
+        return !self._hasBackreference(target.source);
+    }
+
+    /**
+     * Returns the match result (or the `n`-th capture / named capture) of the most recent successful match.
+     *
+     * **Difference to Ruby:** Uses the last result from `RegExp#match()` when available, or falls back to JS legacy `RegExp.lastMatch` / `$1`–`$9`. Native JS `RegExp.lastMatch` is left untouched.
+     *
+     * **Ruby alias:** `RegExp.rb_last_match()`.
+     *
+     * @example
+     *      /(h\w+) (\w+)/.match('hello world');
+     *      RubyNice.Regexp.lastMatch(1) // => 'hello'
+     *      RubyNice.Regexp.lastMatch(99) // => null
+     *
+     * @param {number|string} [n]
+     * @returns {RegExpExecArray|string|null}
+     * @see https://docs.ruby-lang.org/en/4.0/Regexp.html#method-c-last_match
+     */
+    static lastMatch(n) {
+        const self = RubyNiceRegexp;
+        const m = self._resolveLastMatch();
+        if (m === null) {
+            return null;
+        }
+        if (typeof n === 'undefined' || n === null) {
+            return m;
+        }
+        if (typeof n === 'number') {
+            const idx = n < 0 ? m.length + n : Math.trunc(n);
+            return (idx >= 0 && idx < m.length && typeof m[idx] !== 'undefined') ? m[idx] : null;
+        }
+        if (typeof n === 'string') {
+            return (m.groups && Object.prototype.hasOwnProperty.call(m.groups, n) && typeof m.groups[n] !== 'undefined')
+                ? m.groups[n]
+                : null;
+        }
+        throw new Error(`TypeError (no implicit conversion of ${Typifier.getType(n)} into Integer)`);
+    }
+
+    /**
+     * Strip unescaped whitespace and `#...` comments outside `[...]` for EXTENDED mode.
+     *
+     * @param {string} pattern
+     * @returns {string}
+     * @private
+     */
+    static _stripExtended(pattern) {
+        let out = '';
+        let in_class = false;
+        for (let i = 0; i < pattern.length; ++i) {
+            const ch = pattern[i];
+            if (ch === '\\' && i + 1 < pattern.length) {
+                out += ch + pattern[i + 1];
+                i += 1;
+                continue;
+            }
+            if (ch === '[') {
+                in_class = true;
+                out += ch;
+                continue;
+            }
+            if (ch === ']' && in_class) {
+                in_class = false;
+                out += ch;
+                continue;
+            }
+            if (!in_class) {
+                if (ch === '#') {
+                    while (i < pattern.length && pattern[i] !== '\n') {
+                        i += 1;
+                    }
+                    continue;
+                }
+                if (ch === ' ' || ch === '\t' || ch === '\n' || ch === '\r' || ch === '\f' || ch === '\v') {
+                    continue;
+                }
+            }
+            out += ch;
+        }
+        return out;
+    }
+
+    /**
+     * Detect backreferences outside character classes.
+     *
+     * @param {string} source
+     * @returns {boolean}
+     * @private
+     */
+    static _hasBackreference(source) {
+        let in_class = false;
+        for (let i = 0; i < source.length; ++i) {
+            const ch = source[i];
+            if (ch === '[') {
+                in_class = true;
+                continue;
+            }
+            if (ch === ']' && in_class) {
+                in_class = false;
+                continue;
+            }
+            if (ch === '\\' && i + 1 < source.length) {
+                const next = source[i + 1];
+                if (!in_class && ((next >= '1' && next <= '9') || next === 'k')) {
+                    return true;
+                }
+                i += 1;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Resolve the active match data from tracked `match()` or native legacy `RegExp` properties.
+     *
+     * @returns {RegExpExecArray|Array<string>|null}
+     * @private
+     */
+    static _resolveLastMatch() {
+        const self = RubyNiceRegexp;
+        const native_last = globalThis.RegExp.lastMatch;
+        if (self._has_tracked_match) {
+            if (native_last === self._tracked_native_str || native_last === self._ignored_native_str) {
+                return self._last_match;
+            }
+        }
+        if (typeof native_last === 'string' && native_last.length > 0) {
+            const arr = [native_last];
+            for (let i = 1; i <= 9; ++i) {
+                const cap = globalThis.RegExp['$' + i];
+                if (typeof cap === 'string' && cap.length > 0) {
+                    arr.push(cap);
+                } else {
+                    break;
+                }
+            }
+            return arr;
+        }
+        return null;
+    }
+}
+
+/**
+ * Case-insensitive matching flag (`1`).
+ *
+ * @type {number}
+ * @see https://docs.ruby-lang.org/en/4.0/Regexp.html#IGNORECASE
+ */
+RubyNiceRegexp.IGNORECASE = 1;
+
+/**
+ * Ignore whitespace and comments in pattern flag (`2`).
+ *
+ * @type {number}
+ * @see https://docs.ruby-lang.org/en/4.0/Regexp.html#EXTENDED
+ */
+RubyNiceRegexp.EXTENDED = 2;
+
+/**
+ * Multiline (dot matches newline) flag (`4`).
+ *
+ * @type {number}
+ * @see https://docs.ruby-lang.org/en/4.0/Regexp.html#MULTILINE
+ */
+RubyNiceRegexp.MULTILINE = 4;
+
+/**
+ * Fixed encoding flag (`16`).
+ *
+ * @type {number}
+ * @see https://docs.ruby-lang.org/en/4.0/Regexp.html#FIXEDENCODING
+ */
+RubyNiceRegexp.FIXEDENCODING = 16;
+
+/**
+ * No encoding flag (`32`).
+ *
+ * @type {number}
+ * @see https://docs.ruby-lang.org/en/4.0/Regexp.html#NOENCODING
+ */
+RubyNiceRegexp.NOENCODING = 32;
+
+RubyNiceRegexp._last_match = null;
+RubyNiceRegexp._has_tracked_match = false;
+RubyNiceRegexp._tracked_native_str = null;
+RubyNiceRegexp._ignored_native_str = null;
+
+RubyNice.Regexp = RubyNiceRegexp;
+
+(function () {
+    function assertRegExpReceiver(receiver) {
+        if (!(receiver instanceof globalThis.RegExp)) {
+            throw new Error('NoMethodError (undefined method called on non-RegExp)');
+        }
+    }
+
+    function parseNamedCaptures(source) {
+        const captures = {};
+        const names = [];
+        let group_index = 0;
+        let in_class = false;
+
+        for (let i = 0; i < source.length; ++i) {
+            const ch = source[i];
+            if (ch === '\\') {
+                i += 1;
+                continue;
+            }
+            if (ch === '[') {
+                in_class = true;
+                continue;
+            }
+            if (ch === ']' && in_class) {
+                in_class = false;
+                continue;
+            }
+            if (!in_class && ch === '(') {
+                if (source[i + 1] !== '?') {
+                    group_index += 1;
+                } else if (source[i + 2] === '<' && source[i + 3] !== '=' && source[i + 3] !== '!') {
+                    const end = source.indexOf('>', i + 3);
+                    if (end !== -1) {
+                        const name = source.slice(i + 3, end);
+                        group_index += 1;
+                        if (!Object.prototype.hasOwnProperty.call(captures, name)) {
+                            captures[name] = [];
+                            names.push(name);
+                        }
+                        captures[name].push(group_index);
+                        i = end;
+                    }
+                }
+            }
+        }
+        return { captures, names };
+    }
+
+    function execNonMutating(re, str, pos) {
+        if (str === null || typeof str === 'undefined') {
+            return null;
+        }
+        if (typeof str !== 'string') {
+            throw new Error(`TypeError (no implicit conversion of ${Typifier.getType(str)} into String)`);
+        }
+        let start = 0;
+        if (typeof pos !== 'undefined' && pos !== null) {
+            if (typeof pos !== 'number') {
+                throw new Error(`TypeError (no implicit conversion of ${Typifier.getType(pos)} into Integer)`);
+            }
+            start = Math.trunc(pos);
+            if (start < 0) {
+                start = str.length + start;
+            }
+        }
+        if (start < 0 || start > str.length) {
+            return null;
+        }
+
+        const base_flags = re.flags.replace(/[gy]/g, '');
+        if (re.sticky) {
+            const clone = new globalThis.RegExp(re.source, base_flags + 'y');
+            clone.lastIndex = start;
+            return clone.exec(str);
+        }
+        if (start === 0) {
+            const clone = new globalThis.RegExp(re.source, base_flags);
+            return clone.exec(str);
+        }
+        const clone = new globalThis.RegExp(re.source, base_flags + 'g');
+        clone.lastIndex = start;
+        return clone.exec(str);
+    }
+
+    // Hybrid-patch globalThis.RegExp (static)
+    RubyNice.definePatchMethod(globalThis.RegExp, 'escape', 'escape', RubyNiceRegexp.escape);
+    RubyNice.definePatchMethod(globalThis.RegExp, 'quote', 'quote', RubyNiceRegexp.quote);
+    RubyNice.definePatchMethod(globalThis.RegExp, 'union', 'union', RubyNiceRegexp.union);
+    RubyNice.definePatchMethod(globalThis.RegExp, 'compile', 'compile', RubyNiceRegexp.compile);
+    RubyNice.definePatchMethod(globalThis.RegExp, 'tryConvert', 'try_convert', RubyNiceRegexp.tryConvert);
+    RubyNice.definePatchMethod(globalThis.RegExp, 'isLinearTime', 'linear_time?', RubyNiceRegexp.isLinearTime);
+    RubyNice.definePatchMethod(globalThis.RegExp, 'lastMatch', 'last_match', RubyNiceRegexp.lastMatch);
+
+    // Patch RegExp.prototype (instance)
+    RubyNice.definePatchMethod(globalThis.RegExp.prototype, 'isMatch', 'match?', function isMatch(str, pos) {
+        assertRegExpReceiver(this);
+        const res = execNonMutating(this, str, pos);
+        RubyNiceRegexp._ignored_native_str = globalThis.RegExp.lastMatch;
+        return res !== null;
+    });
+
+    RubyNice.definePatchMethod(globalThis.RegExp.prototype, 'match', 'match', function match(str, pos, fn) {
+        assertRegExpReceiver(this);
+        let position = pos;
+        let callback = fn;
+        if (typeof pos === 'function' && typeof fn === 'undefined') {
+            callback = pos;
+            position = 0;
+        }
+        const res = execNonMutating(this, str, position);
+        RubyNiceRegexp._last_match = res;
+        RubyNiceRegexp._has_tracked_match = true;
+        RubyNiceRegexp._tracked_native_str = globalThis.RegExp.lastMatch;
+        if (res !== null && typeof callback === 'function') {
+            return callback(res);
+        }
+        return res;
+    });
+
+    RubyNice.definePatchMethod(globalThis.RegExp.prototype, 'getNamedCaptures', 'named_captures', function getNamedCaptures() {
+        assertRegExpReceiver(this);
+        return parseNamedCaptures(this.source).captures;
+    });
+
+    RubyNice.definePatchMethod(globalThis.RegExp.prototype, 'getNames', 'names', function getNames() {
+        assertRegExpReceiver(this);
+        return parseNamedCaptures(this.source).names;
+    });
+
+    RubyNice.definePatchMethod(globalThis.RegExp.prototype, 'isCasefold', 'casefold?', function isCasefold() {
+        assertRegExpReceiver(this);
+        return this.ignoreCase;
+    });
+
+    RubyNice.definePatchMethod(globalThis.RegExp.prototype, 'getSource', 'source', function getSource() {
+        assertRegExpReceiver(this);
+        return this.source;
+    });
+
+    RubyNice.definePatchMethod(globalThis.RegExp.prototype, 'getOptions', 'options', function getOptions() {
+        assertRegExpReceiver(this);
+        return (this.ignoreCase ? RubyNiceRegexp.IGNORECASE : 0) | (this.dotAll ? RubyNiceRegexp.MULTILINE : 0);
+    });
+
+    RubyNice.definePatchMethod(globalThis.RegExp.prototype, 'toS', 'to_s', function toS() {
+        assertRegExpReceiver(this);
+        const on = (this.dotAll ? 'm' : '') + (this.ignoreCase ? 'i' : '');
+        const off = (!this.dotAll ? 'm' : '') + (!this.ignoreCase ? 'i' : '') + 'x';
+        return `(?${on}-${off}:${this.source})`;
+    });
+
+    RubyNice.definePatchMethod(globalThis.RegExp.prototype, 'isFixedEncoding', 'fixed_encoding?', function isFixedEncoding() {
+        assertRegExpReceiver(this);
+        return this.unicode || this.unicodeSets;
+    });
+
+    RubyNice.definePatchMethod(globalThis.RegExp.prototype, 'getEncoding', 'encoding', function getEncoding() {
+        assertRegExpReceiver(this);
+        return 'UTF-16';
+    });
+}());
+
+
+
+
+
+/**
+ * SecureRandom module port of Ruby.
+ *
+ * Provides cryptographically secure random bytes, formatted strings, UUIDs
+ * (v4 and v7), and random numbers using Web Crypto (`globalThis.crypto`) in
+ * both Node.js and browser environments.
+ *
+ */
+class SecureRandom {
+
+    /**
+     * Generates a random alphanumeric string of length `n`.
+     *
+     * By default, characters are drawn uniformly from `A-Z`, `a-z`, and `0-9`
+     * using unbiased rejection sampling. Pass `{ chars }` to use a custom
+     * character array.
+     *
+     * @example
+     *      RubyNice.SecureRandom.alphanumeric()
+     *      // => "2BuBuLf3WfSKyQbR" (16 characters)
+     *
+     *      RubyNice.SecureRandom.alphanumeric(6, { chars: ['a', 'b', 'c'] })
+     *      // => "bcabca"
+     *
+     * @param {number|null} [n=16] - Length of the generated string
+     * @param {Object} [options={}] - Options object
+     * @param {Array<string>} [options.chars] - Custom character list to draw from
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/Random/Formatter.html#method-i-alphanumeric
+     */
+    static alphanumeric(n = 16, options = {}) {
+        const self = SecureRandom;
+        const length = self._coerceLength(n, true);
+        let chars = self._ALPHANUMERIC;
+        if (options !== undefined && options !== null) {
+            if (!Typifier.isObject(options)) {
+                throw new Error(`TypeError (no implicit conversion of ${Typifier.getType(options)} into Hash)`);
+            }
+            if (Object.prototype.hasOwnProperty.call(options, 'chars')) {
+                if (!Array.isArray(options.chars)) {
+                    throw new Error(`TypeError (no implicit conversion of ${Typifier.getType(options.chars)} into Array)`);
+                }
+                chars = options.chars;
+            }
+        }
+        if (chars.length === 0) {
+            throw new Error('ArgumentError (chars must not be empty)');
+        }
+        if (length === 0) {
+            return '';
+        }
+        const size = chars.length;
+        if (size === 1) {
+            return String(chars[0]).repeat(length);
+        }
+        let result = '';
+        for (let i = 0; i < length; ++i) {
+            result += String(chars[self._randomIntBelow(size)]);
+        }
+        return result;
+    }
+
+    /**
+     * Generates a random strict Base64 string from `n` random bytes.
+     *
+     * The result has no embedded or trailing newline characters.
+     *
+     * @example
+     *      RubyNice.SecureRandom.base64()
+     *      // => "6BbW0pxO0YENxn38HMUbcQ=="
+     *
+     *      RubyNice.SecureRandom.base64(4)
+     *      // => "bsQ3fQ=="
+     *
+     * @param {number|null} [n=16] - Number of random bytes to encode
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/Random/Formatter.html#method-i-base64
+     */
+    static base64(n = 16) {
+        const self = SecureRandom;
+        const buf = self.randomBytes(n);
+        return self._bytesToBase64(buf);
+    }
+
+    /**
+     * Generates `n` cryptographically random bytes.
+     *
+     * **Difference to Ruby:** Defaults `n` to `16` when omitted (like `randomBytes`),
+     * and returns a `Uint8Array` instead of a Ruby binary `String`.
+     *
+     * @example
+     *      RubyNice.SecureRandom.bytes(8)
+     *      // => Uint8Array(8) [...]
+     *
+     * @param {number} [n=16] - Number of random bytes to generate
+     * @returns {Uint8Array}
+     * @see https://docs.ruby-lang.org/en/4.0/SecureRandom.html#method-c-bytes
+     */
+    static bytes(n = 16) {
+        const self = SecureRandom;
+        const length = self._coerceLength(n, false);
+        const buf = new Uint8Array(length);
+        self._fillRandomBytes(buf);
+        return buf;
+    }
+
+    /**
+     * Generates a random lowercase hexadecimal string from `n` random bytes.
+     *
+     * The length of the returned string is `2 * n`.
+     *
+     * @example
+     *      RubyNice.SecureRandom.hex()
+     *      // => "05b45376a30c67238eb93b16499e50cf"
+     *
+     *      RubyNice.SecureRandom.hex(4)
+     *      // => "a1b2c3d4"
+     *
+     * @param {number|null} [n=16] - Number of random bytes to encode
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/Random/Formatter.html#method-i-hex
+     */
+    static hex(n = 16) {
+        const self = SecureRandom;
+        const buf = self.randomBytes(n);
+        const hex_chars = self._HEX;
+        let out = '';
+        for (let i = 0; i < buf.length; ++i) {
+            const b = buf[i];
+            out += hex_chars[(b >>> 4) & 0x0f] + hex_chars[b & 0x0f];
+        }
+        return out;
+    }
+
+    /**
+     * Alias for `SecureRandom.randomNumber(limit)`.
+     *
+     * @example
+     *      RubyNice.SecureRandom.rand()
+     *      // => 0.42...
+     *
+     *      RubyNice.SecureRandom.rand(10)
+     *      // => 7
+     *
+     * @param {number|Object|null} [limit=0] - Upper bound or Range-like object
+     * @returns {number}
+     * @see https://docs.ruby-lang.org/en/4.0/Random/Formatter.html#method-i-rand
+     */
+    static rand(limit = 0) {
+        const self = SecureRandom;
+        return self.randomNumber(limit);
+    }
+
+    /**
+     * Generates `n` cryptographically random bytes.
+     *
+     * **Difference to Ruby:** Returns a `Uint8Array` instead of a Ruby binary `String`.
+     *
+     * @example
+     *      RubyNice.SecureRandom.randomBytes()
+     *      // => Uint8Array(16) [...]
+     *
+     *      RubyNice.SecureRandom.randomBytes(32)
+     *      // => Uint8Array(32) [...]
+     *
+     * @param {number|null} [n=16] - Number of random bytes to generate
+     * @returns {Uint8Array}
+     * @see https://docs.ruby-lang.org/en/4.0/Random/Formatter.html#method-i-random_bytes
+     */
+    static randomBytes(n = 16) {
+        const self = SecureRandom;
+        const length = self._coerceLength(n, true);
+        const buf = new Uint8Array(length);
+        self._fillRandomBytes(buf);
+        return buf;
+    }
+
+    /**
+     * Generates a random number.
+     *
+     * - When `limit` is omitted, `0`, `0.0`, `null`, or negative, returns a random
+     *   float in `[0, 1)`.
+     * - When `limit` is a positive integer `n`, returns a random integer in `[0, n)`.
+     * - When `limit` is a positive float `f`, returns a random float in `[0, f)`.
+     * - When `limit` is a Range-like object (`{ getBegin, getEnd, isExcludeEnd }` or
+     *   `{ begin, end, excludeEnd }`), returns a random integer or float within the range.
+     *
+     * @example
+     *      RubyNice.SecureRandom.randomNumber()
+     *      // => 0.731...
+     *
+     *      RubyNice.SecureRandom.randomNumber(10)
+     *      // => 4
+     *
+     *      RubyNice.SecureRandom.randomNumber({ begin: 1, end: 6, excludeEnd: false })
+     *      // => 5
+     *
+     * @param {number|Object|null} [limit=0] - Upper bound or Range-like object
+     * @returns {number}
+     * @see https://docs.ruby-lang.org/en/4.0/Random/Formatter.html#method-i-random_number
+     */
+    static randomNumber(limit = 0) {
+        const self = SecureRandom;
+        if (limit === undefined || limit === null) {
+            return self._randomFloat01();
+        }
+        if (typeof limit === 'number') {
+            if (Number.isNaN(limit) || !Number.isFinite(limit)) {
+                throw new Error('RangeError (Numerical argument out of domain)');
+            }
+            if (limit <= 0) {
+                return self._randomFloat01();
+            }
+            if (Number.isInteger(limit)) {
+                return self._randomIntBelow(limit);
+            }
+            return self._randomFloat01() * limit;
+        }
+        if (typeof limit === 'object' && !Array.isArray(limit)) {
+            const has_ruby_range_methods = typeof limit.getBegin === 'function' && typeof limit.getEnd === 'function';
+            const has_plain_range_props = Object.prototype.hasOwnProperty.call(limit, 'begin') && Object.prototype.hasOwnProperty.call(limit, 'end');
+            if (!has_ruby_range_methods && !has_plain_range_props) {
+                throw new Error('ArgumentError (invalid argument)');
+            }
+            const begin = has_ruby_range_methods ? limit.getBegin() : limit.begin;
+            const end = has_ruby_range_methods ? limit.getEnd() : limit.end;
+            let exclude_end = false;
+            if (has_ruby_range_methods && typeof limit.isExcludeEnd === 'function') {
+                exclude_end = Boolean(limit.isExcludeEnd());
+            } else if (Object.prototype.hasOwnProperty.call(limit, 'excludeEnd')) {
+                exclude_end = Boolean(limit.excludeEnd);
+            } else if (Object.prototype.hasOwnProperty.call(limit, 'exclude_end')) {
+                exclude_end = Boolean(limit.exclude_end);
+            }
+            if (typeof begin !== 'number' || typeof end !== 'number' || Number.isNaN(begin) || Number.isNaN(end) || !Number.isFinite(begin) || !Number.isFinite(end)) {
+                throw new Error('RangeError (Numerical argument out of domain)');
+            }
+            if (begin > end || (begin === end && exclude_end)) {
+                return self._randomFloat01();
+            }
+            if (Number.isInteger(begin) && Number.isInteger(end)) {
+                const span = exclude_end ? (end - begin) : (end - begin + 1);
+                return begin + self._randomIntBelow(span);
+            }
+            return begin + self._randomFloat01() * (end - begin);
+        }
+        throw new Error(`ArgumentError (invalid argument - ${String(limit)})`);
+    }
+
+    /**
+     * Generates a random URL-safe Base64 string from `n` random bytes.
+     *
+     * Uses `-` and `_` instead of `+` and `/`. By default padding `=` is omitted.
+     *
+     * @example
+     *      RubyNice.SecureRandom.urlsafeBase64()
+     *      // => "b4GOKm4pOYU_-BOXcrUGDg"
+     *
+     *      RubyNice.SecureRandom.urlsafeBase64(16, true)
+     *      // => "i0XQ-7gglIsHGV2_BNPrdQ=="
+     *
+     *      RubyNice.SecureRandom.urlsafeBase64(16, { padding: true })
+     *      // => "i0XQ-7gglIsHGV2_BNPrdQ=="
+     *
+     * @param {number|null} [n=16] - Number of random bytes to encode
+     * @param {boolean|Object} [padding_or_opts=false] - Whether to include `=` padding (boolean or `{ padding }`)
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/Random/Formatter.html#method-i-urlsafe_base64
+     */
+    static urlsafeBase64(n = 16, padding_or_opts = false) {
+        const self = SecureRandom;
+        let padding = false;
+        if (typeof padding_or_opts === 'boolean') {
+            padding = padding_or_opts;
+        } else if (padding_or_opts === null || padding_or_opts === undefined) {
+            padding = false;
+        } else if (Typifier.isObject(padding_or_opts)) {
+            padding = Boolean(padding_or_opts.padding);
+        } else {
+            padding = Boolean(padding_or_opts);
+        }
+        let encoded = self.base64(n).replace(/\+/g, '-').replace(/\//g, '_');
+        if (!padding) {
+            encoded = encoded.replace(/=+$/, '');
+        }
+        return encoded;
+    }
+
+    /**
+     * Generates a random version 4 UUID (RFC 9562).
+     *
+     * @example
+     *      RubyNice.SecureRandom.uuid()
+     *      // => "2d931510-d99f-494a-8c67-87feb05e1594"
+     *
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/Random/Formatter.html#method-i-uuid
+     */
+    static uuid() {
+        const self = SecureRandom;
+        const c = self._getCrypto();
+        if (typeof c.randomUUID === 'function') {
+            return c.randomUUID();
+        }
+        const buf = self.randomBytes(16);
+        buf[6] = (buf[6] & 0x0f) | 0x40;
+        buf[8] = (buf[8] & 0x3f) | 0x80;
+        const h = self._HEX;
+        let s = '';
+        for (let i = 0; i < 16; ++i) {
+            if (i === 4 || i === 6 || i === 8 || i === 10) {
+                s += '-';
+            }
+            s += h[(buf[i] >>> 4) & 0x0f] + h[buf[i] & 0x0f];
+        }
+        return s;
+    }
+
+    /**
+     * Alias for `SecureRandom.uuid()`. Generates a random version 4 UUID.
+     *
+     * @example
+     *      RubyNice.SecureRandom.uuidV4()
+     *      // => "2d931510-d99f-494a-8c67-87feb05e1594"
+     *
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/Random/Formatter.html#method-i-uuid_v4
+     */
+    static uuidV4() {
+        const self = SecureRandom;
+        return self.uuid();
+    }
+
+    /**
+     * Generates a time-ordered version 7 UUID (RFC 9562).
+     *
+     * Starts with a 48-bit Unix millisecond timestamp, optionally followed by up to
+     * 12 sub-millisecond timestamp bits via `{ extra_timestamp_bits }`.
+     *
+     * @example
+     *      RubyNice.SecureRandom.uuidV7()
+     *      // => "0188d4c3-1311-7f96-85c7-242a7aa58f1e"
+     *
+     *      RubyNice.SecureRandom.uuidV7({ extra_timestamp_bits: 12 })
+     *      // => "0188d4c7-13da-74f9-8b53-22a786ffdd5a"
+     *
+     * @param {Object} [options={}] - Options object
+     * @param {number} [options.extra_timestamp_bits=0] - Additional sub-millisecond bits (`0..12`)
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/Random/Formatter.html#method-i-uuid_v7
+     */
+    static uuidV7(options = {}) {
+        const self = SecureRandom;
+        let extra_bits_count = 0;
+        if (options !== undefined && options !== null) {
+            if (!Typifier.isObject(options)) {
+                throw new Error(`TypeError (no implicit conversion of ${Typifier.getType(options)} into Hash)`);
+            }
+            if (Object.prototype.hasOwnProperty.call(options, 'extra_timestamp_bits')) {
+                const raw = options.extra_timestamp_bits;
+                if (raw === null) {
+                    throw new Error("TypeError (can't convert nil into Integer)");
+                }
+                if (typeof raw !== 'number' || Number.isNaN(raw) || !Number.isFinite(raw)) {
+                    throw new Error(`ArgumentError (invalid value for Integer(): ${String(raw)})`);
+                }
+                extra_bits_count = Math.trunc(raw);
+            }
+        }
+        if (extra_bits_count < 0 || extra_bits_count > 12) {
+            throw new Error('ArgumentError (extra_timestamp_bits must be in 0..12)');
+        }
+
+        const { ms, ns } = self._nowMsAndNs();
+        const bytes = new Uint8Array(16);
+        self._fillRandomBytes(bytes.subarray(6));
+
+        // 48-bit big-endian Unix timestamp in milliseconds
+        const hi_32 = Math.floor(ms / 65536);
+        const lo_16 = ms - hi_32 * 65536;
+        bytes[0] = (hi_32 >>> 24) & 0xff;
+        bytes[1] = (hi_32 >>> 16) & 0xff;
+        bytes[2] = (hi_32 >>> 8) & 0xff;
+        bytes[3] = hi_32 & 0xff;
+        bytes[4] = (lo_16 >>> 8) & 0xff;
+        bytes[5] = lo_16 & 0xff;
+
+        // Version 7 + optional sub-ms timestamp bits in bytes[6..7]
+        if (extra_bits_count === 0) {
+            bytes[6] = (bytes[6] & 0x0f) | 0x70;
+        } else if (extra_bits_count === 12) {
+            const sub = Math.floor((ns * 4096) / 1000000) & 0x0fff;
+            bytes[6] = 0x70 | ((sub >>> 8) & 0x0f);
+            bytes[7] = sub & 0xff;
+        } else {
+            const rand_mask_bits = 12 - extra_bits_count;
+            const sub = Math.floor((ns * (1 << extra_bits_count)) / 1000000);
+            const rand_12 = ((bytes[6] & 0x0f) << 8) | bytes[7];
+            const val_12 = (sub << rand_mask_bits) | (rand_12 & ((1 << rand_mask_bits) - 1));
+            bytes[6] = 0x70 | ((val_12 >>> 8) & 0x0f);
+            bytes[7] = val_12 & 0xff;
+        }
+
+        // RFC 9562 variant (10xx)
+        bytes[8] = (bytes[8] & 0x3f) | 0x80;
+
+        const h = self._HEX;
+        let out = '';
+        for (let i = 0; i < 16; ++i) {
+            if (i === 4 || i === 6 || i === 8 || i === 10) {
+                out += '-';
+            }
+            out += h[(bytes[i] >>> 4) & 0x0f] + h[bytes[i] & 0x0f];
+        }
+        return out;
+    }
+
+    /**
+     * Validate and coerce byte-length argument.
+     *
+     * @param {*} n
+     * @param {boolean} allow_null
+     * @returns {number}
+     * @private
+     */
+    static _coerceLength(n, allow_null) {
+        if (n === undefined) {
+            return 16;
+        }
+        if (n === null) {
+            if (allow_null) {
+                return 16;
+            }
+            throw new Error('TypeError (no implicit conversion of nil into Integer)');
+        }
+        if (typeof n !== 'number' || Number.isNaN(n) || !Number.isFinite(n)) {
+            throw new Error(`TypeError (no implicit conversion of ${Typifier.getType(n)} into Integer)`);
+        }
+        const int_n = Math.trunc(n);
+        if (int_n < 0) {
+            throw new Error('ArgumentError (negative string size (or size too big))');
+        }
+        return int_n;
+    }
+
+    /**
+     * Obtain Web Crypto API object.
+     *
+     * @returns {Crypto}
+     * @private
+     */
+    static _getCrypto() {
+        if (typeof globalThis !== 'undefined' && globalThis.crypto && typeof globalThis.crypto.getRandomValues === 'function') {
+            return globalThis.crypto;
+        }
+        throw new Error('NotImplementedError (No random device)');
+    }
+
+    /**
+     * Fill `buf` with cryptographically secure random bytes in chunks of at most
+     * 65536 bytes to satisfy Web Crypto `getRandomValues` quota limits.
+     *
+     * @param {Uint8Array} buf
+     * @returns {Uint8Array}
+     * @private
+     */
+    static _fillRandomBytes(buf) {
+        const self = SecureRandom;
+        const c = self._getCrypto();
+        const max_chunk = 65536;
+        for (let offset = 0; offset < buf.length; offset += max_chunk) {
+            const end = Math.min(offset + max_chunk, buf.length);
+            c.getRandomValues(buf.subarray(offset, end));
+        }
+        return buf;
+    }
+
+    /**
+     * Return a uniform random integer in `[0, max)` using rejection sampling.
+     *
+     * @param {number} max - Positive integer
+     * @returns {number}
+     * @private
+     */
+    static _randomIntBelow(max) {
+        const self = SecureRandom;
+        if (max <= 1) {
+            return 0;
+        }
+        if (max <= 0x100000000) {
+            const limit = 0x100000000 - (0x100000000 % max);
+            const word = new Uint32Array(1);
+            const c = self._getCrypto();
+            while (true) {
+                c.getRandomValues(word);
+                if (word[0] < limit) {
+                    return word[0] % max;
+                }
+            }
+        }
+        // Up to Number.MAX_SAFE_INTEGER (2^53 - 1)
+        const max_53 = 9007199254740992; // 2^53
+        const effective_max = Math.min(max, max_53);
+        const limit_53 = max_53 - (max_53 % effective_max);
+        const buf = new Uint32Array(2);
+        const c = self._getCrypto();
+        while (true) {
+            c.getRandomValues(buf);
+            const r53 = (buf[0] & 0x001fffff) * 0x100000000 + buf[1];
+            if (r53 < limit_53) {
+                return r53 % effective_max;
+            }
+        }
+    }
+
+    /**
+     * Return a uniform random float in `[0, 1)` with 53 bits of precision.
+     *
+     * @returns {number}
+     * @private
+     */
+    static _randomFloat01() {
+        const self = SecureRandom;
+        const buf = new Uint32Array(2);
+        self._getCrypto().getRandomValues(buf);
+        const r53 = (buf[0] & 0x001fffff) * 0x100000000 + buf[1];
+        return r53 / 9007199254740992;
+    }
+
+    /**
+     * Encode a Uint8Array as strict RFC 2045 Base64 without newlines.
+     *
+     * @param {Uint8Array} bytes
+     * @returns {string}
+     * @private
+     */
+    static _bytesToBase64(bytes) {
+        const alphabet = SecureRandom._B64;
+        const len = bytes.length;
+        if (len === 0) {
+            return '';
+        }
+        const chunks = [];
+        let i = 0;
+        for (; i + 2 < len; i += 3) {
+            const n = (bytes[i] << 16) | (bytes[i + 1] << 8) | bytes[i + 2];
+            chunks.push(
+                alphabet[(n >>> 18) & 63] +
+                alphabet[(n >>> 12) & 63] +
+                alphabet[(n >>> 6) & 63] +
+                alphabet[n & 63]
+            );
+        }
+        const rem = len - i;
+        if (rem === 1) {
+            const n = bytes[i];
+            chunks.push(alphabet[(n >>> 2) & 63] + alphabet[(n << 4) & 63] + '==');
+        } else if (rem === 2) {
+            const n = (bytes[i] << 8) | bytes[i + 1];
+            chunks.push(alphabet[(n >>> 10) & 63] + alphabet[(n >>> 4) & 63] + alphabet[(n << 2) & 63] + '=');
+        }
+        return chunks.join('');
+    }
+
+    /**
+     * Return current Unix milliseconds and sub-millisecond nanoseconds (`0..999999`).
+     *
+     * @returns {{ ms: number, ns: number }}
+     * @private
+     */
+    static _nowMsAndNs() {
+        if (typeof performance !== 'undefined' && typeof performance.now === 'function' && typeof performance.timeOrigin === 'number') {
+            const total_ms = performance.timeOrigin + performance.now();
+            const ms = Math.floor(total_ms);
+            const ns = Math.min(999999, Math.max(0, Math.floor((total_ms - ms) * 1000000)));
+            return { ms, ns };
+        }
+        return { ms: Date.now(), ns: 0 };
+    }
+}
+
+/**
+ * @private
+ */
+SecureRandom._HEX = '0123456789abcdef';
+
+/**
+ * @private
+ */
+SecureRandom._B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+
+/**
+ * @private
+ */
+SecureRandom._ALPHANUMERIC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'.split('');
+
+RubyNice.SecureRandom = SecureRandom;
+
+
+
+
+
+/**
+ * Shellwords module port of Ruby.
+ *
+ * Manipulates strings according to the word parsing and quoting rules of the
+ * UNIX Bourne shell (IEEE Std 1003.1-2008). Works in both Node.js and browser
+ * environments.
+ *
+ */
+class Shellwords {
+
+    /**
+     * Escapes a string so that it can be safely used in a Bourne shell command line.
+     *
+     * Alias for `Shellwords.shellescape(str)`.
+     *
+     * @example
+     *      RubyNice.Shellwords.escape("It's better to give than to receive")
+     *      // => "It\\'s\\ better\\ to\\ give\\ than\\ to\\ receive"
+     *
+     *      RubyNice.Shellwords.escape("")
+     *      // => "''"
+     *
+     * @param {string|number|boolean|null|undefined|*} str - Value to escape
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/Shellwords.html#method-c-escape
+     */
+    static escape(str) {
+        const self = Shellwords;
+        return self.shellescape(str);
+    }
+
+    /**
+     * Builds a command line string from an argument list, escaping each element
+     * and joining with spaces.
+     *
+     * Alias for `Shellwords.shelljoin(array)`.
+     *
+     * @example
+     *      RubyNice.Shellwords.join(["There's", "a", "time", "and", "place"])
+     *      // => "There\\'s a time and place"
+     *
+     * @param {Array<*>} array - Array of command line arguments
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/Shellwords.html#method-c-join
+     */
+    static join(array) {
+        const self = Shellwords;
+        return self.shelljoin(array);
+    }
+
+    /**
+     * Escapes a string so that it can be safely used in a Bourne shell command line.
+     *
+     * Returns `"''"` if the stringified input is empty. Throws `ArgumentError` if
+     * the input contains a NUL (`\0`) character.
+     *
+     * @example
+     *      RubyNice.Shellwords.shellescape("Funny GIFs")
+     *      // => "Funny\\ GIFs"
+     *
+     *      RubyNice.Shellwords.shellescape("a\nb")
+     *      // => "a'\n'b"
+     *
+     * @param {string|number|boolean|null|undefined|*} str - Value to escape
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/Shellwords.html#method-c-shellescape
+     */
+    static shellescape(str) {
+        let s;
+        if (str === null || str === undefined) {
+            s = '';
+        } else if (typeof str === 'string') {
+            s = str;
+        } else {
+            s = String(str);
+        }
+        if (s.length === 0) {
+            return "''";
+        }
+        if (s.indexOf('\0') !== -1) {
+            throw new Error('ArgumentError (NUL character)');
+        }
+        s = s.replace(/[^A-Za-z0-9_\-.,:+/@\n]/gu, '\\$&');
+        s = s.replace(/\n/g, "'\n'");
+        return s;
+    }
+
+    /**
+     * Builds a command line string from an argument list `array`.
+     *
+     * All elements are escaped via `shellescape` and joined by a single space.
+     *
+     * @example
+     *      RubyNice.Shellwords.shelljoin(["ls", "-l", "Funny GIFs"])
+     *      // => "ls -l Funny\\ GIFs"
+     *
+     * @param {Array<*>} array - Array of command line arguments
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/Shellwords.html#method-c-shelljoin
+     */
+    static shelljoin(array) {
+        const self = Shellwords;
+        if (!Array.isArray(array)) {
+            throw new Error(`TypeError (no implicit conversion of ${array === null ? 'nil' : Typifier.getType(array)} into Array)`);
+        }
+        const escaped = new Array(array.length);
+        for (let i = 0; i < array.length; ++i) {
+            escaped[i] = self.shellescape(array[i]);
+        }
+        return escaped.join(' ');
+    }
+
+    /**
+     * Splits a string into an array of tokens in the same way the UNIX Bourne
+     * shell does.
+     *
+     * Throws `ArgumentError` on unmatched quotes or NUL (`\0`) characters.
+     *
+     * @example
+     *      RubyNice.Shellwords.shellsplit('here are "two words"')
+     *      // => ['here', 'are', 'two words']
+     *
+     * @param {string} line - Shell command line string
+     * @returns {Array<string>}
+     * @see https://docs.ruby-lang.org/en/4.0/Shellwords.html#method-c-shellsplit
+     */
+    static shellsplit(line) {
+        if (typeof line !== 'string') {
+            if (line === null || line === undefined) {
+                throw new Error(`NoMethodError (undefined method 'scan' for ${line === null ? 'nil' : 'undefined'})`);
+            }
+            throw new Error(`TypeError (no implicit conversion of ${Typifier.getType(line)} into String)`);
+        }
+        const words = [];
+        let field = '';
+        const token_regex = /\s*(?:([^\0\s\\'"]+)|'([^\0']*)'|"((?:[^\0"\\]|\\[^\0])*)"|(\\[^\0]?)|(\S))(\s)?/y;
+        let match;
+        while ((match = token_regex.exec(line)) !== null) {
+            const word = match[1];
+            const sq = match[2];
+            const dq = match[3];
+            const esc = match[4];
+            const garbage = match[5];
+            const sep = match[6];
+            if (garbage !== undefined) {
+                const b = match.index;
+                let snippet = match[0];
+                if (b > 0) {
+                    snippet = '...' + snippet;
+                }
+                const kind = garbage === '\0' ? 'Nul character' : 'Unmatched quote';
+                throw new Error(`ArgumentError (${kind} at ${b}: ${snippet})`);
+            }
+            if (word !== undefined) {
+                field += word;
+            } else if (sq !== undefined) {
+                field += sq;
+            } else if (dq !== undefined) {
+                field += dq.replace(/\\([$`"\\\n])/g, '$1');
+            } else if (esc !== undefined) {
+                field += esc.replace(/\\(.)/g, '$1');
+            }
+            if (sep !== undefined || token_regex.lastIndex === line.length) {
+                words.push(field);
+                field = '';
+            }
+        }
+        return words;
+    }
+
+    /**
+     * Alias for `Shellwords.shellsplit(line)`.
+     *
+     * @example
+     *      RubyNice.Shellwords.shellwords('foo "bar baz"')
+     *      // => ['foo', 'bar baz']
+     *
+     * @param {string} line - Shell command line string
+     * @returns {Array<string>}
+     * @see https://docs.ruby-lang.org/en/4.0/Shellwords.html#method-c-shellwords
+     */
+    static shellwords(line) {
+        const self = Shellwords;
+        return self.shellsplit(line);
+    }
+
+    /**
+     * Alias for `Shellwords.shellsplit(line)`.
+     *
+     * @example
+     *      RubyNice.Shellwords.split('three blind "mice"')
+     *      // => ['three', 'blind', 'mice']
+     *
+     * @param {string} line - Shell command line string
+     * @returns {Array<string>}
+     * @see https://docs.ruby-lang.org/en/4.0/Shellwords.html#method-c-split
+     */
+    static split(line) {
+        const self = Shellwords;
+        return self.shellsplit(line);
+    }
+}
+
+RubyNice.Shellwords = Shellwords;
+
+
+
+
+
+/**
+ * Base64 module port of Ruby.
+ *
+ * Provides RFC 2045 and RFC 4648 Base64 encoding and decoding in both Node.js
+ * and browser environments without `node:buffer`.
+ *
+ * **Difference to Ruby:** Accepts UTF-8 `string` or `Uint8Array` inputs and
+ * returns UTF-8 `string` values (instead of Ruby ASCII-8BIT binary strings).
+ *
+ */
+class Base64 {
+
+    /**
+     * Returns the RFC-2045-compliant Base64-decoded string for `str`.
+     *
+     * Non-Base64 characters and padding errors are ignored.
+     *
+     * **Difference to Ruby:** Returns a UTF-8 `string` instead of a Ruby binary `String`.
+     *
+     * @example
+     *      RubyNice.Base64.decode64("U2VuZCByZWluZm9yY2VtZW50cw==\n")
+     *      // => "Send reinforcements"
+     *
+     * @param {string} str - Base64-encoded string
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/Base64.html#method-c-decode64
+     */
+    static decode64(str) {
+        const self = Base64;
+        self._assertString(str, 'unpack1');
+        if (str.length === 0) {
+            return '';
+        }
+        const lut = self._DECODE_LUT;
+        const out = [];
+        let buf = 0;
+        let count = 0;
+        for (let i = 0; i < str.length; ++i) {
+            const code = str.charCodeAt(i);
+            if (code === 61) { // '='
+                if (count > 0) {
+                    if (count === 2) {
+                        out.push((buf >>> 4) & 0xff);
+                    } else if (count === 3) {
+                        out.push((buf >>> 10) & 0xff, (buf >>> 2) & 0xff);
+                    }
+                    count = 0;
+                    break;
+                }
+                continue;
+            }
+            if (code >= 128) {
+                continue;
+            }
+            const val = lut[code];
+            if (val === 255) {
+                continue;
+            }
+            buf = (buf << 6) | val;
+            count += 1;
+            if (count === 4) {
+                out.push((buf >>> 16) & 0xff, (buf >>> 8) & 0xff, buf & 0xff);
+                buf = 0;
+                count = 0;
+            }
+        }
+        if (count === 2) {
+            out.push((buf >>> 4) & 0xff);
+        } else if (count === 3) {
+            out.push((buf >>> 10) & 0xff, (buf >>> 2) & 0xff);
+        }
+        return self._decodeUtf8(new Uint8Array(out));
+    }
+
+    /**
+     * Returns the RFC-2045-compliant Base64 encoding of `bin`.
+     *
+     * Line-wraps output at 60 characters and appends a trailing newline `\n`
+     * whenever the input is non-empty.
+     *
+     * **Difference to Ruby:** Accepts `string` (UTF-8) or `Uint8Array`.
+     *
+     * @example
+     *      RubyNice.Base64.encode64("Send reinforcements")
+     *      // => "U2VuZCByZWluZm9yY2VtZW50cw==\n"
+     *
+     *      RubyNice.Base64.encode64("")
+     *      // => ""
+     *
+     * @param {string|Uint8Array} bin - Input string or byte array
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/Base64.html#method-c-encode64
+     */
+    static encode64(bin) {
+        const self = Base64;
+        const encoded = self.strictEncode64(bin);
+        if (encoded.length === 0) {
+            return '';
+        }
+        const lines = [];
+        for (let i = 0; i < encoded.length; i += 60) {
+            lines.push(encoded.slice(i, i + 60));
+        }
+        return lines.join('\n') + '\n';
+    }
+
+    /**
+     * Returns the RFC-4648-compliant Base64-decoded string for `str`.
+     *
+     * Strictly rejects non-Base64 characters (including newlines), incorrect
+     * length, and invalid or non-canonical padding with `ArgumentError`.
+     *
+     * **Difference to Ruby:** Returns a UTF-8 `string` instead of a Ruby binary `String`.
+     *
+     * @example
+     *      RubyNice.Base64.strictDecode64("U2VuZCByZWluZm9yY2VtZW50cw==")
+     *      // => "Send reinforcements"
+     *
+     * @param {string} str - Strict Base64-encoded string
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/Base64.html#method-c-strict_decode64
+     */
+    static strictDecode64(str) {
+        const self = Base64;
+        self._assertString(str, 'unpack1');
+        if (str.length === 0) {
+            return '';
+        }
+        if (str.length % 4 !== 0 || !/^[A-Za-z0-9+/]*={0,2}$/.test(str)) {
+            throw new Error('ArgumentError (invalid base64)');
+        }
+        const lut = self._DECODE_LUT;
+        const len = str.length;
+        let pad = 0;
+        if (str.charCodeAt(len - 1) === 61) {
+            pad += 1;
+        }
+        if (str.charCodeAt(len - 2) === 61) {
+            pad += 1;
+        }
+        if (pad === 2) {
+            const c1 = lut[str.charCodeAt(len - 3)];
+            if ((c1 & 0x0f) !== 0) {
+                throw new Error('ArgumentError (invalid base64)');
+            }
+        } else if (pad === 1) {
+            const c2 = lut[str.charCodeAt(len - 2)];
+            if ((c2 & 0x03) !== 0) {
+                throw new Error('ArgumentError (invalid base64)');
+            }
+        }
+
+        const out_len = (len / 4) * 3 - pad;
+        const out = new Uint8Array(out_len);
+        let j = 0;
+        const limit = pad > 0 ? len - 4 : len;
+        for (let i = 0; i < limit; i += 4) {
+            const n =
+                (lut[str.charCodeAt(i)] << 18) |
+                (lut[str.charCodeAt(i + 1)] << 12) |
+                (lut[str.charCodeAt(i + 2)] << 6) |
+                lut[str.charCodeAt(i + 3)];
+            out[j++] = (n >>> 16) & 0xff;
+            out[j++] = (n >>> 8) & 0xff;
+            out[j++] = n & 0xff;
+        }
+        if (pad === 2) {
+            const n = (lut[str.charCodeAt(limit)] << 6) | lut[str.charCodeAt(limit + 1)];
+            out[j++] = (n >>> 4) & 0xff;
+        } else if (pad === 1) {
+            const n =
+                (lut[str.charCodeAt(limit)] << 12) |
+                (lut[str.charCodeAt(limit + 1)] << 6) |
+                lut[str.charCodeAt(limit + 2)];
+            out[j++] = (n >>> 10) & 0xff;
+            out[j++] = (n >>> 2) & 0xff;
+        }
+        return self._decodeUtf8(out);
+    }
+
+    /**
+     * Returns the strict RFC-4648 Base64 encoding of `bin` without line wraps or
+     * trailing newlines.
+     *
+     * **Difference to Ruby:** Accepts `string` (UTF-8) or `Uint8Array`.
+     *
+     * @example
+     *      RubyNice.Base64.strictEncode64("Send reinforcements")
+     *      // => "U2VuZCByZWluZm9yY2VtZW50cw=="
+     *
+     * @param {string|Uint8Array} bin - Input string or byte array
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/Base64.html#method-c-strict_encode64
+     */
+    static strictEncode64(bin) {
+        const self = Base64;
+        const bytes = self._toBytes(bin);
+        const len = bytes.length;
+        if (len === 0) {
+            return '';
+        }
+        const alphabet = self._ENCODE_ALPHABET;
+        const chunks = [];
+        let i = 0;
+        for (; i + 2 < len; i += 3) {
+            const n = (bytes[i] << 16) | (bytes[i + 1] << 8) | bytes[i + 2];
+            chunks.push(
+                alphabet[(n >>> 18) & 63] +
+                alphabet[(n >>> 12) & 63] +
+                alphabet[(n >>> 6) & 63] +
+                alphabet[n & 63]
+            );
+        }
+        const rem = len - i;
+        if (rem === 1) {
+            const n = bytes[i];
+            chunks.push(alphabet[(n >>> 2) & 63] + alphabet[(n << 4) & 63] + '==');
+        } else if (rem === 2) {
+            const n = (bytes[i] << 8) | bytes[i + 1];
+            chunks.push(alphabet[(n >>> 10) & 63] + alphabet[(n >>> 4) & 63] + alphabet[(n << 2) & 63] + '=');
+        }
+        return chunks.join('');
+    }
+
+    /**
+     * Returns the decoding of an RFC-4648 URL-safe Base64-encoded string `str`.
+     *
+     * Accepts both padded and unpadded inputs; rejects non-Base64 characters
+     * and invalid padding with `ArgumentError`.
+     *
+     * **Difference to Ruby:** Returns a UTF-8 `string` instead of a Ruby binary `String`.
+     *
+     * @example
+     *      RubyNice.Base64.urlsafeDecode64("MDEyMzQ1Njc")
+     *      // => "01234567"
+     *
+     *      RubyNice.Base64.urlsafeDecode64("MDEyMzQ1Njc=")
+     *      // => "01234567"
+     *
+     * @param {string} str - URL-safe Base64-encoded string
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/Base64.html#method-c-urlsafe_decode64
+     */
+    static urlsafeDecode64(str) {
+        const self = Base64;
+        self._assertString(str, 'end_with?');
+        let normalized = str;
+        if (!normalized.endsWith('=') && normalized.length % 4 !== 0) {
+            const pad_len = (4 - (normalized.length % 4)) % 4;
+            normalized = normalized + '='.repeat(pad_len);
+        }
+        normalized = normalized.replace(/-/g, '+').replace(/_/g, '/');
+        return self.strictDecode64(normalized);
+    }
+
+    /**
+     * Returns the RFC-4648 URL-safe Base64 encoding of `bin`.
+     *
+     * Uses `-` and `_` instead of `+` and `/`, with no newlines. Padding `=` is
+     * included by default; pass `{ padding: false }` to omit it.
+     *
+     * **Difference to Ruby:** Accepts `string` (UTF-8) or `Uint8Array`.
+     *
+     * @example
+     *      RubyNice.Base64.urlsafeEncode64('*')
+     *      // => "Kg=="
+     *
+     *      RubyNice.Base64.urlsafeEncode64('*', { padding: false })
+     *      // => "Kg"
+     *
+     * @param {string|Uint8Array} bin - Input string or byte array
+     * @param {Object} [options={}] - Options object
+     * @param {boolean} [options.padding=true] - Whether to include `=` padding
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/Base64.html#method-c-urlsafe_encode64
+     */
+    static urlsafeEncode64(bin, options = {}) {
+        const self = Base64;
+        let padding = true;
+        if (typeof options === 'boolean') {
+            padding = options;
+        } else if (options === null) {
+            padding = false;
+        } else if (options !== undefined) {
+            if (!Typifier.isObject(options)) {
+                throw new Error(`TypeError (no implicit conversion of ${Typifier.getType(options)} into Hash)`);
+            }
+            if (Object.prototype.hasOwnProperty.call(options, 'padding')) {
+                padding = Boolean(options.padding);
+            }
+        }
+        let encoded = self.strictEncode64(bin).replace(/\+/g, '-').replace(/\//g, '_');
+        if (!padding) {
+            encoded = encoded.replace(/=+$/, '');
+        }
+        return encoded;
+    }
+
+    /**
+     * Validate string input for decode methods.
+     *
+     * @param {*} str
+     * @param {string} ruby_method
+     * @private
+     */
+    static _assertString(str, ruby_method) {
+        if (typeof str !== 'string') {
+            if (str === null || str === undefined) {
+                throw new Error(`NoMethodError (undefined method '${ruby_method}' for ${str === null ? 'nil' : 'undefined'})`);
+            }
+            throw new Error(`TypeError (no implicit conversion of ${Typifier.getType(str)} into String)`);
+        }
+    }
+
+    /**
+     * Convert `string` or `Uint8Array` to `Uint8Array`.
+     *
+     * @param {string|Uint8Array} bin
+     * @returns {Uint8Array}
+     * @private
+     */
+    static _toBytes(bin) {
+        const self = Base64;
+        if (typeof bin === 'string') {
+            return self._TEXT_ENCODER.encode(bin);
+        }
+        if (bin instanceof Uint8Array) {
+            return bin;
+        }
+        if (bin === null) {
+            throw new Error('TypeError (no implicit conversion of nil into String)');
+        }
+        throw new Error(`TypeError (no implicit conversion of ${Typifier.getType(bin)} into String)`);
+    }
+
+    /**
+     * Decode UTF-8 byte array to string.
+     *
+     * @param {Uint8Array} bytes
+     * @returns {string}
+     * @private
+     */
+    static _decodeUtf8(bytes) {
+        return Base64._TEXT_DECODER.decode(bytes);
+    }
+}
+
+/**
+ * @private
+ */
+Base64._ENCODE_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+
+/**
+ * @private
+ */
+Base64._DECODE_LUT = (function () {
+    const lut = new Uint8Array(128);
+    lut.fill(255);
+    const alphabet = Base64._ENCODE_ALPHABET;
+    for (let i = 0; i < alphabet.length; ++i) {
+        lut[alphabet.charCodeAt(i)] = i;
+    }
+    return lut;
+}());
+
+/**
+ * @private
+ */
+Base64._TEXT_ENCODER = new TextEncoder();
+
+/**
+ * @private
+ */
+Base64._TEXT_DECODER = new TextDecoder('utf-8');
+
+RubyNice.Base64 = Base64;
+
+
+
+
+
+/**
+ * Range represents an interval - a set of values with a beginning and an end.
+ *
+ * Pure JavaScript implementation of Ruby 4.0 `Range`, supporting numbers, strings
+ * (with Ruby `succ` semantics), `Date` objects, and beginless/endless (`null`) bounds.
+ * Works in both Node.js and browser environments.
+ */
+class RubyNiceRange {
+    /**
+     * Creates a new `RubyNice.Range` from `begin` to `end`.
+     *
+     * Pass `null` for `begin` to create a beginless range, or `null` for `end` to
+     * create an endless range. Set `exclude_end` to `true` to exclude the end value (`...`).
+     *
+     * @example
+     *
+     * const r = new RubyNice.Range(1, 5);
+     * r.toA(); // => [1, 2, 3, 4, 5]
+     *
+     * const exclusive = new RubyNice.Range(1, 5, true);
+     * exclusive.toA(); // => [1, 2, 3, 4]
+     *
+     * @param {number|string|Date|null} begin
+     * @param {number|string|Date|null} end
+     * @param {boolean} [exclude_end=false]
+     * @see https://docs.ruby-lang.org/en/4.0/Range.html#method-c-new
+     */
+    constructor(begin, end, exclude_end = false) {
+        if (arguments.length < 2 || arguments.length > 3) {
+            throw new Error(`ArgumentError (wrong number of arguments (given ${arguments.length}, expected 2..3))`);
+        }
+        const norm_begin = typeof begin === 'undefined' ? null : begin;
+        const norm_end = typeof end === 'undefined' ? null : end;
+        const begin_kind = RubyNiceRange._getValueKind(norm_begin);
+        const end_kind = RubyNiceRange._getValueKind(norm_end);
+        if (begin_kind === 'invalid' || end_kind === 'invalid') {
+            throw new Error('ArgumentError (bad value for range)');
+        }
+        if (begin_kind !== null && end_kind !== null && begin_kind !== end_kind) {
+            throw new Error('ArgumentError (bad value for range)');
+        }
+        this._begin = norm_begin;
+        this._end = norm_end;
+        this._exclude_end = Boolean(exclude_end);
+        this._kind = begin_kind !== null ? begin_kind : end_kind;
+    }
+
+    /**
+     * Creates a new `RubyNice.Range` instance (Ruby-idiomatic factory alias for `new RubyNice.Range(...)`).
+     *
+     * @example
+     *
+     * RubyNice.Range.new(1, 4).toA(); // => [1, 2, 3, 4]
+     * RubyNice.Range.new('a', 'd', true).toA(); // => ['a', 'b', 'c']
+     *
+     * @param {number|string|Date|null} begin
+     * @param {number|string|Date|null} end
+     * @param {boolean} [exclude_end=false]
+     * @returns {RubyNiceRange}
+     * @see https://docs.ruby-lang.org/en/4.0/Range.html#method-c-new
+     */
+    static new(begin, end, exclude_end = false) {
+        const self = RubyNiceRange;
+        if (arguments.length < 2 || arguments.length > 3) {
+            throw new Error(`ArgumentError (wrong number of arguments (given ${arguments.length}, expected 2..3))`);
+        }
+        return new self(begin, end, exclude_end);
+    }
+
+    /**
+     * Returns the object that defines the beginning of the range, or `null` for a beginless range.
+     *
+     * @example
+     *
+     * RubyNice.Range.new(1, 5).getBegin(); // => 1
+     * RubyNice.Range.new(null, 5).getBegin(); // => null
+     *
+     * @returns {number|string|Date|null}
+     * @see https://docs.ruby-lang.org/en/4.0/Range.html#method-i-begin
+     */
+    getBegin() {
+        return this._begin;
+    }
+
+    /**
+     * Returns the object that defines the end of the range, or `null` for an endless range.
+     *
+     * @example
+     *
+     * RubyNice.Range.new(1, 5).getEnd(); // => 5
+     * RubyNice.Range.new(1, null).getEnd(); // => null
+     *
+     * @returns {number|string|Date|null}
+     * @see https://docs.ruby-lang.org/en/4.0/Range.html#method-i-end
+     */
+    getEnd() {
+        return this._end;
+    }
+
+    /**
+     * Returns `true` if the range excludes its end value (`...`), `false` otherwise.
+     *
+     * @example
+     *
+     * RubyNice.Range.new(1, 5).isExcludeEnd(); // => false
+     * RubyNice.Range.new(1, 5, true).isExcludeEnd(); // => true
+     *
+     * @returns {boolean}
+     * @see https://docs.ruby-lang.org/en/4.0/Range.html#method-i-exclude_end-3F
+     */
+    isExcludeEnd() {
+        return this._exclude_end;
+    }
+
+    /**
+     * Returns an array containing all elements in the range.
+     *
+     * Throws `RangeError` for endless ranges and `TypeError` for beginless or non-discrete ranges.
+     *
+     * @example
+     *
+     * RubyNice.Range.new(1, 5).toA(); // => [1, 2, 3, 4, 5]
+     * RubyNice.Range.new('a', 'c').toA(); // => ['a', 'b', 'c']
+     *
+     * @returns {Array<number|string|Date>}
+     * @see https://docs.ruby-lang.org/en/4.0/Range.html#method-i-to_a
+     */
+    toA() {
+        if (this._begin === null) {
+            throw new Error("TypeError (can't iterate from NilClass)");
+        }
+        if (this._end === null) {
+            throw new Error('RangeError (cannot convert endless range to an array)');
+        }
+        const result = [];
+        this.each((item) => {
+            result.push(item);
+        });
+        return result;
+    }
+
+    /**
+     * Alias of {@link RubyNiceRange#toA}. Returns an array containing all elements in the range.
+     *
+     * @example
+     *
+     * RubyNice.Range.new(1, 3).getEntries(); // => [1, 2, 3]
+     *
+     * @returns {Array<number|string|Date>}
+     * @see https://docs.ruby-lang.org/en/4.0/Range.html#method-i-entries
+     */
+    getEntries() {
+        return this.toA();
+    }
+
+    /**
+     * Returns the first element of the range, or an array of the first `n` elements when `n` is given.
+     *
+     * Throws `RangeError` for beginless ranges and `ArgumentError` if `n < 0`.
+     *
+     * @example
+     *
+     * RubyNice.Range.new(1, 5).getFirst(); // => 1
+     * RubyNice.Range.new(1, 5).getFirst(2); // => [1, 2]
+     *
+     * @param {number} [n]
+     * @returns {number|string|Date|Array<number|string|Date>}
+     * @see https://docs.ruby-lang.org/en/4.0/Range.html#method-i-first
+     */
+    getFirst(n) {
+        if (this._begin === null) {
+            throw new Error('RangeError (cannot get the first element of beginless range)');
+        }
+        if (arguments.length === 0) {
+            return this._begin;
+        }
+        const count = RubyNiceRange._parseCountArg(n);
+        if (count === 0) {
+            return [];
+        }
+        const result = [];
+        this.each((item) => {
+            result.push(item);
+            if (result.length >= count) {
+                return false;
+            }
+            return true;
+        });
+        return result;
+    }
+
+    /**
+     * Returns the last element of the range, or an array of the last `n` elements when `n` is given.
+     *
+     * Throws `RangeError` for endless ranges and `ArgumentError` if `n < 0`.
+     *
+     * @example
+     *
+     * RubyNice.Range.new(1, 5).getLast(); // => 5
+     * RubyNice.Range.new(1, 5, true).getLast(2); // => [3, 4]
+     *
+     * @param {number} [n]
+     * @returns {number|string|Date|Array<number|string|Date>}
+     * @see https://docs.ruby-lang.org/en/4.0/Range.html#method-i-last
+     */
+    getLast(n) {
+        if (this._end === null) {
+            throw new Error('RangeError (cannot get the last element of endless range)');
+        }
+        if (arguments.length === 0) {
+            return this._end;
+        }
+        const count = RubyNiceRange._parseCountArg(n);
+        if (count === 0) {
+            return [];
+        }
+        if (this._kind === 'number') {
+            if (!Number.isInteger(this._end) || (this._begin !== null && !Number.isInteger(this._begin))) {
+                throw new Error("TypeError (can't iterate from Float)");
+            }
+            const effective_end = this._exclude_end ? this._end - 1 : this._end;
+            if (this._begin !== null && this._begin > effective_end) {
+                return [];
+            }
+            const available = this._begin === null ? count : Math.min(count, effective_end - this._begin + 1);
+            const result = [];
+            for (let v = effective_end - available + 1; v <= effective_end; v += 1) {
+                result.push(v);
+            }
+            return result;
+        }
+        if (this._begin === null) {
+            throw new Error("TypeError (can't iterate from NilClass)");
+        }
+        const all = this.toA();
+        return all.slice(Math.max(0, all.length - count));
+    }
+
+    /**
+     * Iterates over the elements of the range, passing each to `fn`.
+     *
+     * Breaks early if `fn` returns `false`. If `fn` is omitted, returns `toA()`.
+     *
+     * @example
+     *
+     * const items = [];
+     * RubyNice.Range.new(1, 3).each((x) => { items.push(x); });
+     * // items => [1, 2, 3]
+     *
+     * @param {Function} [fn]
+     * @returns {RubyNiceRange|Array<number|string|Date>}
+     * @see https://docs.ruby-lang.org/en/4.0/Range.html#method-i-each
+     */
+    each(fn) {
+        if (arguments.length === 0 || typeof fn === 'undefined') {
+            return this.toA();
+        }
+        if (typeof fn !== 'function') {
+            throw new Error(`TypeError (expected a function, got ${typeof fn})`);
+        }
+        if (this._begin === null) {
+            throw new Error("TypeError (can't iterate from NilClass)");
+        }
+        if (this._kind === 'number') {
+            if (!Number.isInteger(this._begin)) {
+                throw new Error("TypeError (can't iterate from Float)");
+            }
+            let cur = this._begin;
+            while (this._end === null || (this._exclude_end ? cur < this._end : cur <= this._end)) {
+                if (fn(cur) === false) {
+                    break;
+                }
+                cur += 1;
+            }
+            return this;
+        }
+        if (this._kind === 'string') {
+            RubyNiceRange._iterateStrings(this._begin, this._end, this._exclude_end, fn);
+            return this;
+        }
+        let cur = new Date(this._begin.getTime());
+        while (this._end === null || (this._exclude_end ? cur.getTime() < this._end.getTime() : cur.getTime() <= this._end.getTime())) {
+            if (fn(cur) === false) {
+                break;
+            }
+            cur = RubyNiceRange._shiftDateDays(cur, 1);
+        }
+        return this;
+    }
+
+    /**
+     * Iterates over the range, passing every `n`-th element to `fn`.
+     *
+     * Supports positive steps, negative steps on numeric/Date ranges, and float steps on numeric ranges.
+     * Breaks early if `fn` returns `false`. When `fn` is omitted, returns an array of stepped elements.
+     *
+     * @example
+     *
+     * RubyNice.Range.new(1, 10).step(3); // => [1, 4, 7, 10]
+     * RubyNice.Range.new(1.0, 2.0).step(0.5); // => [1, 1.5, 2]
+     *
+     * @param {number|Function} [n=1]
+     * @param {Function} [fn]
+     * @returns {RubyNiceRange|Array<number|string|Date>}
+     * @see https://docs.ruby-lang.org/en/4.0/Range.html#method-i-step
+     */
+    step(n = 1, fn) {
+        let step_val = 1;
+        let callback = null;
+        if (arguments.length === 0) {
+            step_val = 1;
+        } else if (arguments.length === 1) {
+            if (typeof n === 'function') {
+                callback = n;
+            } else {
+                step_val = n;
+            }
+        } else {
+            step_val = n;
+            callback = fn;
+        }
+        if (typeof step_val !== 'number' || Number.isNaN(step_val)) {
+            throw new Error(`TypeError (${Typifier.getType(step_val)} can't be coerced into Numeric)`);
+        }
+        if (step_val === 0) {
+            throw new Error("ArgumentError (step can't be 0)");
+        }
+        if (callback !== null && typeof callback !== 'undefined' && typeof callback !== 'function') {
+            throw new Error(`TypeError (expected a function, got ${typeof callback})`);
+        }
+        if (this._begin === null) {
+            throw new Error("TypeError (can't iterate from NilClass)");
+        }
+        if ((callback === null || typeof callback === 'undefined') && (this._end === null && step_val > 0)) {
+            throw new Error('RangeError (cannot convert endless range to an array)');
+        }
+
+        const collect = callback === null || typeof callback === 'undefined';
+        const results = [];
+        const emit = (val) => {
+            if (collect) {
+                results.push(val);
+                return true;
+            }
+            return callback(val) !== false;
+        };
+
+        if (this._kind === 'number') {
+            const start = this._begin;
+            let idx = 0;
+            while (true) {
+                const cur = start + idx * step_val;
+                if (this._end !== null) {
+                    const past_end = step_val > 0
+                        ? (this._exclude_end ? cur >= this._end : cur > this._end)
+                        : (this._exclude_end ? cur <= this._end : cur < this._end);
+                    if (past_end) {
+                        break;
+                    }
+                }
+                if (!emit(cur)) {
+                    break;
+                }
+                idx += 1;
+            }
+            return collect ? results : this;
+        }
+
+        if (this._kind === 'string') {
+            if (!Number.isInteger(step_val)) {
+                throw new Error(`TypeError (no implicit conversion of Float into Integer)`);
+            }
+            if (step_val < 0) {
+                if (this._end === null || !this._isEmpty()) {
+                    emit(this._begin);
+                }
+                return collect ? results : this;
+            }
+            let count = 0;
+            RubyNiceRange._iterateStrings(this._begin, this._end, this._exclude_end, (s) => {
+                if (count % step_val === 0) {
+                    if (!emit(s)) {
+                        return false;
+                    }
+                }
+                count += 1;
+                return true;
+            });
+            return collect ? results : this;
+        }
+
+        if (!Number.isInteger(step_val)) {
+            throw new Error('TypeError (no implicit conversion of Float into Integer)');
+        }
+        const start = this._begin;
+        let idx = 0;
+        while (true) {
+            const cur = idx === 0 ? new Date(start.getTime()) : RubyNiceRange._shiftDateDays(start, idx * step_val);
+            if (this._end !== null) {
+                const t = cur.getTime();
+                const end_t = this._end.getTime();
+                if (step_val > 0) {
+                    if (this._exclude_end ? t >= end_t : t > end_t) {
+                        break;
+                    }
+                } else if (this._exclude_end ? t <= end_t : t < end_t) {
+                    break;
+                }
+            }
+            if (!emit(cur)) {
+                break;
+            }
+            idx += 1;
+        }
+        return collect ? results : this;
+    }
+
+    /**
+     * Iterates over the elements of the range in reverse order, passing each to `fn`.
+     *
+     * Breaks early if `fn` returns `false`. When `fn` is omitted, returns the reversed array.
+     *
+     * @example
+     *
+     * RubyNice.Range.new(1, 4).reverseEach(); // => [4, 3, 2, 1]
+     * RubyNice.Range.new(1, 4, true).reverseEach(); // => [3, 2, 1]
+     *
+     * @param {Function} [fn]
+     * @returns {RubyNiceRange|Array<number|string|Date>}
+     * @see https://docs.ruby-lang.org/en/4.0/Range.html#method-i-reverse_each
+     */
+    reverseEach(fn) {
+        const has_fn = arguments.length > 0 && typeof fn !== 'undefined';
+        if (has_fn && typeof fn !== 'function') {
+            throw new Error(`TypeError (expected a function, got ${typeof fn})`);
+        }
+        if (this._end === null || this._begin === null) {
+            throw new Error("TypeError (can't iterate from NilClass)");
+        }
+        if (this._kind === 'number') {
+            if (!Number.isInteger(this._begin) || !Number.isInteger(this._end)) {
+                throw new Error("TypeError (can't iterate from Float)");
+            }
+            const effective_end = this._exclude_end ? this._end - 1 : this._end;
+            const results = [];
+            for (let cur = effective_end; cur >= this._begin; cur -= 1) {
+                if (has_fn) {
+                    if (fn(cur) === false) {
+                        break;
+                    }
+                } else {
+                    results.push(cur);
+                }
+            }
+            return has_fn ? this : results;
+        }
+        const items = this.toA().reverse();
+        if (!has_fn) {
+            return items;
+        }
+        for (let i = 0; i < items.length; i += 1) {
+            if (fn(items[i]) === false) {
+                break;
+            }
+        }
+        return this;
+    }
+
+    /**
+     * Returns `true` if `val` is an element of the range, `false` otherwise.
+     *
+     * For numeric and Date ranges, checks continuous bounds; for bounded string ranges,
+     * checks exact `succ` sequence membership (matching Ruby `Range#include?`).
+     *
+     * @example
+     *
+     * RubyNice.Range.new(1, 5).isInclude(3); // => true
+     * RubyNice.Range.new('a', 'e').isInclude('cc'); // => false
+     *
+     * @param {*} val
+     * @returns {boolean}
+     * @see https://docs.ruby-lang.org/en/4.0/Range.html#method-i-include-3F
+     */
+    isInclude(val) {
+        if (this._kind !== 'string') {
+            return this._coverSingleValue(val);
+        }
+        if (typeof val !== 'string') {
+            return false;
+        }
+        if (this._begin === null || this._end === null) {
+            return this._coverSingleValue(val);
+        }
+        if (this._begin.length === 1 && this._end.length === 1) {
+            return val.length === 1 && this._coverSingleValue(val);
+        }
+        const digits_only = /^[0-9]+$/.test(this._begin) && /^[0-9]+$/.test(this._end);
+        if (!digits_only && val.length > this._end.length) {
+            return false;
+        }
+        let found = false;
+        RubyNiceRange._iterateStrings(this._begin, this._end, this._exclude_end, (s) => {
+            if (s === val) {
+                found = true;
+                return false;
+            }
+            return true;
+        });
+        return found;
+    }
+
+    /**
+     * Alias of {@link RubyNiceRange#isInclude}.
+     *
+     * @example
+     *
+     * RubyNice.Range.new(1, 5).isMember(3); // => true
+     *
+     * @param {*} val
+     * @returns {boolean}
+     * @see https://docs.ruby-lang.org/en/4.0/Range.html#method-i-member-3F
+     */
+    isMember(val) {
+        return this.isInclude(val);
+    }
+
+    /**
+     * Returns `true` if `val` (a single value or another `RubyNice.Range`) lies within the bounds of this range.
+     *
+     * @example
+     *
+     * RubyNice.Range.new('a', 'e').isCover('cc'); // => true
+     * RubyNice.Range.new(1, 5).isCover(RubyNice.Range.new(2, 4)); // => true
+     *
+     * @param {number|string|Date|RubyNiceRange} val
+     * @returns {boolean}
+     * @see https://docs.ruby-lang.org/en/4.0/Range.html#method-i-cover-3F
+     */
+    isCover(val) {
+        if (val instanceof RubyNiceRange) {
+            if (this._isEmpty() || val._isEmpty()) {
+                return false;
+            }
+            if (this._kind !== null && val._kind !== null && this._kind !== val._kind) {
+                return false;
+            }
+            if (this._begin !== null) {
+                if (val._begin === null || RubyNiceRange._compare(val._begin, this._begin) < 0) {
+                    return false;
+                }
+            }
+            if (this._end !== null) {
+                if (val._end === null) {
+                    return false;
+                }
+                const cmp = RubyNiceRange._compare(val._end, this._end);
+                if (cmp > 0) {
+                    return false;
+                }
+                if (cmp === 0 && this._exclude_end && !val._exclude_end) {
+                    return false;
+                }
+            }
+            return true;
+        }
+        return this._coverSingleValue(val);
+    }
+
+    /**
+     * Returns `true` if `other` is a `RubyNice.Range` that overlaps with this range, `false` otherwise.
+     *
+     * @example
+     *
+     * RubyNice.Range.new(1, 5).isOverlap(RubyNice.Range.new(5, 10)); // => true
+     * RubyNice.Range.new(1, 5, true).isOverlap(RubyNice.Range.new(5, 10)); // => false
+     *
+     * @param {RubyNiceRange} other
+     * @returns {boolean}
+     * @see https://docs.ruby-lang.org/en/4.0/Range.html#method-i-overlap-3F
+     */
+    isOverlap(other) {
+        if (!(other instanceof RubyNiceRange)) {
+            throw new Error(`TypeError (wrong argument type ${Typifier.getType(other)} (expected Range))`);
+        }
+        if (this._isEmpty() || other._isEmpty()) {
+            return false;
+        }
+        if (this._kind !== null && other._kind !== null && this._kind !== other._kind) {
+            return false;
+        }
+        if (this._begin !== null && other._end !== null) {
+            const cmp1 = RubyNiceRange._compare(this._begin, other._end);
+            if (cmp1 > 0 || (cmp1 === 0 && other._exclude_end)) {
+                return false;
+            }
+        }
+        if (other._begin !== null && this._end !== null) {
+            const cmp2 = RubyNiceRange._compare(other._begin, this._end);
+            if (cmp2 > 0 || (cmp2 === 0 && this._exclude_end)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Returns the minimum value(s) in the range.
+     *
+     * Accepts an optional count `n` and/or a comparator function `(a, b) => number`.
+     *
+     * @example
+     *
+     * RubyNice.Range.new(1, 5).getMin(); // => 1
+     * RubyNice.Range.new(1, 5).getMin(2); // => [1, 2]
+     *
+     * @param {number|Function} [n_or_fn]
+     * @param {Function} [fn]
+     * @returns {number|string|Date|Array<number|string|Date>|null}
+     * @see https://docs.ruby-lang.org/en/4.0/Range.html#method-i-min
+     */
+    getMin(n_or_fn, fn) {
+        let count = null;
+        let comparator = null;
+        if (arguments.length === 1) {
+            if (typeof n_or_fn === 'function') {
+                comparator = n_or_fn;
+            } else if (typeof n_or_fn !== 'undefined') {
+                count = RubyNiceRange._parseCountArg(n_or_fn);
+            }
+        } else if (arguments.length >= 2) {
+            if (typeof n_or_fn !== 'undefined' && n_or_fn !== null) {
+                count = RubyNiceRange._parseCountArg(n_or_fn);
+            }
+            if (typeof fn !== 'undefined') {
+                if (typeof fn !== 'function') {
+                    throw new Error(`TypeError (expected a function, got ${typeof fn})`);
+                }
+                comparator = fn;
+            }
+        }
+
+        if (this._begin === null) {
+            throw new Error('RangeError (cannot get the minimum of beginless range)');
+        }
+        if (this._isEmpty()) {
+            return count === null ? null : [];
+        }
+        if (comparator === null && count === null) {
+            return this._begin;
+        }
+        if (comparator === null && count !== null) {
+            return this.getFirst(count);
+        }
+        const items = this.toA();
+        items.sort(comparator);
+        return count === null ? items[0] : items.slice(0, count);
+    }
+
+    /**
+     * Returns the maximum value(s) in the range.
+     *
+     * Accepts an optional count `n` and/or a comparator function `(a, b) => number`.
+     *
+     * @example
+     *
+     * RubyNice.Range.new(1, 5).getMax(); // => 5
+     * RubyNice.Range.new(1, 5, true).getMax(); // => 4
+     * RubyNice.Range.new(1, 5).getMax(2); // => [5, 4]
+     *
+     * @param {number|Function} [n_or_fn]
+     * @param {Function} [fn]
+     * @returns {number|string|Date|Array<number|string|Date>|null}
+     * @see https://docs.ruby-lang.org/en/4.0/Range.html#method-i-max
+     */
+    getMax(n_or_fn, fn) {
+        let count = null;
+        let comparator = null;
+        if (arguments.length === 1) {
+            if (typeof n_or_fn === 'function') {
+                comparator = n_or_fn;
+            } else if (typeof n_or_fn !== 'undefined') {
+                count = RubyNiceRange._parseCountArg(n_or_fn);
+            }
+        } else if (arguments.length >= 2) {
+            if (typeof n_or_fn !== 'undefined' && n_or_fn !== null) {
+                count = RubyNiceRange._parseCountArg(n_or_fn);
+            }
+            if (typeof fn !== 'undefined') {
+                if (typeof fn !== 'function') {
+                    throw new Error(`TypeError (expected a function, got ${typeof fn})`);
+                }
+                comparator = fn;
+            }
+        }
+
+        if (this._end === null) {
+            throw new Error('RangeError (cannot get the maximum of endless range)');
+        }
+        if (this._isEmpty()) {
+            return count === null ? null : [];
+        }
+        if (comparator === null) {
+            if (count === 0) {
+                return [];
+            }
+            if (!this._exclude_end && count === null) {
+                return this._end;
+            }
+            if (this._kind === 'number') {
+                if (this._exclude_end && !Number.isInteger(this._end)) {
+                    throw new Error('TypeError (cannot exclude non Integer end value)');
+                }
+                const effective_end = this._exclude_end ? this._end - 1 : this._end;
+                if (count === null) {
+                    return effective_end;
+                }
+                if (this._begin !== null && !Number.isInteger(this._begin)) {
+                    throw new Error("TypeError (can't iterate from Float)");
+                }
+                const available = this._begin === null ? count : Math.min(count, effective_end - this._begin + 1);
+                const result = [];
+                for (let i = 0; i < available; i += 1) {
+                    result.push(effective_end - i);
+                }
+                return result;
+            }
+            const items = this.toA();
+            return count === null ? items[items.length - 1] : items.slice(-count).reverse();
+        }
+        const items = this.toA();
+        items.sort((a, b) => -comparator(a, b));
+        return count === null ? items[0] : items.slice(0, count);
+    }
+
+    /**
+     * Returns a two-element array `[min, max]` for the range.
+     *
+     * Accepts an optional comparator function `(a, b) => number`.
+     *
+     * @example
+     *
+     * RubyNice.Range.new(1, 5).minmax(); // => [1, 5]
+     * RubyNice.Range.new(5, 1).minmax(); // => [null, null]
+     *
+     * @param {Function} [fn]
+     * @returns {Array<number|string|Date|null>}
+     * @see https://docs.ruby-lang.org/en/4.0/Range.html#method-i-minmax
+     */
+    minmax(fn) {
+        if (typeof fn !== 'undefined' && fn !== null) {
+            if (typeof fn !== 'function') {
+                throw new Error(`TypeError (expected a function, got ${typeof fn})`);
+            }
+            return [this.getMin(fn), this.getMax(fn)];
+        }
+        return [this.getMin(), this.getMax()];
+    }
+
+    /**
+     * Returns the number of elements in the range for numeric ranges, or `null` for non-numeric ranges.
+     *
+     * Throws `TypeError` if the beginning of the range is `null` or a non-integer float (matching Ruby 4.0).
+     * Returns `Infinity` for endless integer ranges.
+     *
+     * @example
+     *
+     * RubyNice.Range.new(1, 5).getSize(); // => 5
+     * RubyNice.Range.new(1, 5, true).getSize(); // => 4
+     * RubyNice.Range.new(1, null).getSize(); // => Infinity
+     * RubyNice.Range.new('a', 'z').getSize(); // => null
+     *
+     * @returns {number|null}
+     * @see https://docs.ruby-lang.org/en/4.0/Range.html#method-i-size
+     */
+    getSize() {
+        if (this._begin === null) {
+            throw new Error("TypeError (can't iterate from NilClass)");
+        }
+        if (this._kind === 'number') {
+            if (!Number.isInteger(this._begin)) {
+                throw new Error("TypeError (can't iterate from Float)");
+            }
+            if (this._end === null) {
+                return Infinity;
+            }
+            if (this._end === Infinity) {
+                return Infinity;
+            }
+            if (this._end === -Infinity) {
+                return 0;
+            }
+            if (this._isEmpty()) {
+                return 0;
+            }
+            const diff = this._end - this._begin;
+            if (this._exclude_end) {
+                return Math.ceil(diff);
+            }
+            return Math.floor(diff) + 1;
+        }
+        return null;
+    }
+
+    /**
+     * Returns the count of elements in the range.
+     *
+     * With no arguments, returns total element count. With a value argument, counts occurrences
+     * equal to `item_or_fn`. With a function argument, counts elements for which `fn(el)` is truthy.
+     *
+     * @example
+     *
+     * RubyNice.Range.new('a', 'c').count(); // => 3
+     * RubyNice.Range.new(1, 5).count(3); // => 1
+     * RubyNice.Range.new(1, 5).count((x) => x % 2 === 0); // => 2
+     *
+     * @param {*|Function} [item_or_fn]
+     * @returns {number}
+     * @see https://docs.ruby-lang.org/en/4.0/Range.html#method-i-count
+     */
+    count(item_or_fn) {
+        if (arguments.length === 0) {
+            if (this._kind === 'number') {
+                return this.getSize();
+            }
+            if (this._begin === null) {
+                throw new Error("TypeError (can't iterate from NilClass)");
+            }
+            if (this._end === null) {
+                return Infinity;
+            }
+            let total = 0;
+            this.each(() => {
+                total += 1;
+            });
+            return total;
+        }
+        if (typeof item_or_fn === 'function') {
+            let matched = 0;
+            this.each((item) => {
+                if (item_or_fn(item)) {
+                    matched += 1;
+                }
+            });
+            return matched;
+        }
+        if (this._kind === 'number' && !Number.isInteger(this._begin)) {
+            throw new Error("TypeError (can't iterate from Float)");
+        }
+        if (this._begin === null) {
+            throw new Error("TypeError (can't iterate from NilClass)");
+        }
+        if (this._kind === 'number') {
+            if (typeof item_or_fn !== 'number') {
+                return 0;
+            }
+            return (Number.isInteger(item_or_fn) && this._coverSingleValue(item_or_fn)) ? 1 : 0;
+        }
+        let matched = 0;
+        this.each((item) => {
+            if (RubyNiceRange._valuesEqual(item, item_or_fn)) {
+                matched += 1;
+            }
+        });
+        return matched;
+    }
+
+    /**
+     * Performs a binary search on a numeric range using `fn`.
+     *
+     * Supports both find-minimum mode (callback returns `boolean`) and find-any mode
+     * (callback returns a number `< 0`, `0`, or `> 0`, e.g., `(x) => target - x`).
+     *
+     * @example
+     *
+     * RubyNice.Range.new(1, 10).bsearch((x) => x >= 7); // => 7
+     * RubyNice.Range.new(1, 10).bsearch((x) => 7 - x); // => 7
+     * RubyNice.Range.new(1.0, 5.0).bsearch((x) => x >= 2.5); // => 2.5
+     *
+     * @param {Function} fn
+     * @returns {number|null}
+     * @see https://docs.ruby-lang.org/en/4.0/Range.html#method-i-bsearch
+     */
+    bsearch(fn) {
+        if (typeof fn !== 'function') {
+            throw new Error(`TypeError (expected a function, got ${typeof fn})`);
+        }
+        if (this._kind !== 'number') {
+            throw new Error(`TypeError (can't do binary search for ${this._kind || 'NilClass'})`);
+        }
+        if (this._isEmpty()) {
+            return null;
+        }
+
+        const evalPredicate = (val) => {
+            const res = fn(val);
+            if (typeof res === 'boolean') {
+                return { mode: 'min', match: res };
+            }
+            if (typeof res === 'number' && !Number.isNaN(res)) {
+                return { mode: 'any', cmp: res };
+            }
+            if (res === null || typeof res === 'undefined') {
+                return { mode: 'min', match: false };
+            }
+            throw new Error(`TypeError (wrong argument type ${Typifier.getType(res)} (must be numeric, true, false or nil))`);
+        };
+
+        const int_mode = (this._begin === null || Number.isInteger(this._begin))
+            && (this._end === null || Number.isInteger(this._end));
+
+        if (int_mode) {
+            let low = this._begin;
+            let high = this._end === null ? null : (this._exclude_end ? this._end - 1 : this._end);
+            if (low === null) {
+                let step = 1;
+                low = high;
+                while (true) {
+                    const probe = evalPredicate(low);
+                    if (probe.mode === 'any') {
+                        if (probe.cmp === 0) {
+                            return low;
+                        }
+                        if (probe.cmp > 0) {
+                            break;
+                        }
+                    } else if (!probe.match) {
+                        break;
+                    }
+                    high = low;
+                    low -= step;
+                    step *= 2;
+                    if (!Number.isSafeInteger(low)) {
+                        break;
+                    }
+                }
+            } else if (high === null) {
+                let step = 1;
+                high = low;
+                while (true) {
+                    const probe = evalPredicate(high);
+                    if (probe.mode === 'any') {
+                        if (probe.cmp === 0) {
+                            return high;
+                        }
+                        if (probe.cmp < 0) {
+                            break;
+                        }
+                    } else if (probe.match) {
+                        break;
+                    }
+                    low = high + 1;
+                    high += step;
+                    step *= 2;
+                    if (!Number.isSafeInteger(high)) {
+                        break;
+                    }
+                }
+            }
+            let satisfied = null;
+            while (low <= high) {
+                const mid = low + Math.floor((high - low) / 2);
+                const res = evalPredicate(mid);
+                if (res.mode === 'any') {
+                    if (res.cmp === 0) {
+                        return mid;
+                    }
+                    if (res.cmp < 0) {
+                        high = mid - 1;
+                    } else {
+                        low = mid + 1;
+                    }
+                } else {
+                    if (res.match) {
+                        satisfied = mid;
+                        high = mid - 1;
+                    } else {
+                        low = mid + 1;
+                    }
+                }
+            }
+            return satisfied;
+        }
+
+        if (this._begin === null || this._end === null) {
+            throw new Error("TypeError (can't do binary search on unbounded Float range)");
+        }
+        let low = this._begin;
+        let high = this._end;
+        let satisfied = null;
+        for (let iter = 0; iter < 80; iter += 1) {
+            const mid = low + (high - low) / 2;
+            if (mid === low || mid === high) {
+                break;
+            }
+            const res = evalPredicate(mid);
+            if (res.mode === 'any') {
+                if (res.cmp === 0) {
+                    return mid;
+                }
+                if (res.cmp < 0) {
+                    high = mid;
+                } else {
+                    low = mid;
+                }
+            } else if (res.match) {
+                satisfied = mid;
+                high = mid;
+            } else {
+                low = mid;
+            }
+        }
+        for (const boundary of [low, high]) {
+            if (this._exclude_end && boundary === this._end) {
+                continue;
+            }
+            const res = evalPredicate(boundary);
+            if (res.mode === 'any' && res.cmp === 0) {
+                return boundary;
+            }
+            if (res.mode === 'min' && res.match) {
+                if (satisfied === null || boundary < satisfied) {
+                    satisfied = boundary;
+                }
+            }
+        }
+        return satisfied;
+    }
+
+    /**
+     * Maps each element of the range through `fn` and returns a new array.
+     *
+     * @example
+     *
+     * RubyNice.Range.new(1, 4).map((x) => x * 2); // => [2, 4, 6, 8]
+     *
+     * @param {Function} fn
+     * @returns {Array<*>}
+     * @see https://docs.ruby-lang.org/en/4.0/Enumerable.html#method-i-map
+     */
+    map(fn) {
+        if (typeof fn !== 'function') {
+            throw new Error(`TypeError (expected a function, got ${typeof fn})`);
+        }
+        const result = [];
+        this.each((item) => {
+            result.push(fn(item));
+        });
+        return result;
+    }
+
+    /**
+     * Returns an array of all elements in the range for which `fn` returns a truthy value.
+     *
+     * @example
+     *
+     * RubyNice.Range.new(1, 5).select((x) => x % 2 === 0); // => [2, 4]
+     *
+     * @param {Function} fn
+     * @returns {Array<number|string|Date>}
+     * @see https://docs.ruby-lang.org/en/4.0/Enumerable.html#method-i-select
+     */
+    select(fn) {
+        if (typeof fn !== 'function') {
+            throw new Error(`TypeError (expected a function, got ${typeof fn})`);
+        }
+        const result = [];
+        this.each((item) => {
+            if (fn(item)) {
+                result.push(item);
+            }
+        });
+        return result;
+    }
+
+    /**
+     * Alias of {@link RubyNiceRange#select}.
+     *
+     * @example
+     *
+     * RubyNice.Range.new(1, 5).filter((x) => x > 3); // => [4, 5]
+     *
+     * @param {Function} fn
+     * @returns {Array<number|string|Date>}
+     * @see https://docs.ruby-lang.org/en/4.0/Enumerable.html#method-i-filter
+     */
+    filter(fn) {
+        return this.select(fn);
+    }
+
+    /**
+     * Returns an array of all elements in the range for which `fn` returns a falsy value.
+     *
+     * @example
+     *
+     * RubyNice.Range.new(1, 5).reject((x) => x % 2 === 0); // => [1, 3, 5]
+     *
+     * @param {Function} fn
+     * @returns {Array<number|string|Date>}
+     * @see https://docs.ruby-lang.org/en/4.0/Enumerable.html#method-i-reject
+     */
+    reject(fn) {
+        if (typeof fn !== 'function') {
+            throw new Error(`TypeError (expected a function, got ${typeof fn})`);
+        }
+        const result = [];
+        this.each((item) => {
+            if (!fn(item)) {
+                result.push(item);
+            }
+        });
+        return result;
+    }
+
+    /**
+     * Returns the string representation of the range (`"begin..end"` or `"begin...end"`).
+     *
+     * @example
+     *
+     * RubyNice.Range.new(1, 5).toS(); // => '1..5'
+     * RubyNice.Range.new(1, 5, true).toS(); // => '1...5'
+     * RubyNice.Range.new(1, null).toS(); // => '1..'
+     *
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/Range.html#method-i-to_s
+     */
+    toS() {
+        const sep = this._exclude_end ? '...' : '..';
+        const fmt = (val) => {
+            if (val === null) {
+                return '';
+            }
+            if (val instanceof Date) {
+                return typeof val.toS === 'function' ? val.toS() : val.toISOString();
+            }
+            return String(val);
+        };
+        return `${fmt(this._begin)}${sep}${fmt(this._end)}`;
+    }
+
+    /**
+     * Converts the range into a `Set` containing all its elements.
+     *
+     * @example
+     *
+     * RubyNice.Range.new(1, 3).toSet(); // => Set { 1, 2, 3 }
+     *
+     * @returns {Set<number|string|Date>}
+     * @see https://docs.ruby-lang.org/en/4.0/Range.html#method-i-to_set
+     */
+    toSet() {
+        return new Set(this.toA());
+    }
+
+    /**
+     * Returns `true` if `other` is a `RubyNice.Range` with equal `begin`, `end`, and `excludeEnd`.
+     *
+     * @example
+     *
+     * RubyNice.Range.new(1, 5).isEqual(RubyNice.Range.new(1, 5)); // => true
+     * RubyNice.Range.new(1, 5).isEqual(RubyNice.Range.new(1, 5, true)); // => false
+     *
+     * @param {*} other
+     * @returns {boolean}
+     * @see https://docs.ruby-lang.org/en/4.0/Range.html#method-i-3D-3D
+     */
+    isEqual(other) {
+        if (!(other instanceof RubyNiceRange)) {
+            return false;
+        }
+        return this._exclude_end === other._exclude_end
+            && RubyNiceRange._valuesEqual(this._begin, other._begin)
+            && RubyNiceRange._valuesEqual(this._end, other._end);
+    }
+
+    /**
+     * Checks whether a single scalar value lies within `[begin, end]` / `[begin, end)`.
+     * @private
+     */
+    _coverSingleValue(val) {
+        const val_kind = RubyNiceRange._getValueKind(val);
+        if (val_kind === 'invalid' || val_kind === null) {
+            return false;
+        }
+        if (this._kind !== null && val_kind !== this._kind) {
+            return false;
+        }
+        if (this._begin !== null && RubyNiceRange._compare(val, this._begin) < 0) {
+            return false;
+        }
+        if (this._end !== null) {
+            const cmp = RubyNiceRange._compare(val, this._end);
+            if (cmp > 0 || (cmp === 0 && this._exclude_end)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Returns `true` if the range is provably empty (begin > end, or begin == end with exclude_end).
+     * @private
+     */
+    _isEmpty() {
+        if (this._begin === null || this._end === null) {
+            return false;
+        }
+        const cmp = RubyNiceRange._compare(this._begin, this._end);
+        return cmp > 0 || (cmp === 0 && this._exclude_end);
+    }
+
+    /**
+     * @private
+     */
+    static _getValueKind(val) {
+        if (val === null) {
+            return null;
+        }
+        if (typeof val === 'number') {
+            return Number.isNaN(val) ? 'invalid' : 'number';
+        }
+        if (typeof val === 'string') {
+            return 'string';
+        }
+        if (val instanceof Date) {
+            return Number.isNaN(val.getTime()) ? 'invalid' : 'date';
+        }
+        return 'invalid';
+    }
+
+    /**
+     * @private
+     */
+    static _compare(a, b) {
+        if (typeof a === 'number' && typeof b === 'number') {
+            return a < b ? -1 : (a > b ? 1 : 0);
+        }
+        if (typeof a === 'string' && typeof b === 'string') {
+            return a < b ? -1 : (a > b ? 1 : 0);
+        }
+        if (a instanceof Date && b instanceof Date) {
+            const ta = a.getTime();
+            const tb = b.getTime();
+            return ta < tb ? -1 : (ta > tb ? 1 : 0);
+        }
+        throw new Error('ArgumentError (comparison failed)');
+    }
+
+    /**
+     * @private
+     */
+    static _valuesEqual(a, b) {
+        if (a === b) {
+            return true;
+        }
+        if (a instanceof Date && b instanceof Date) {
+            return a.getTime() === b.getTime();
+        }
+        return false;
+    }
+
+    /**
+     * @private
+     */
+    static _parseCountArg(n) {
+        if (typeof n !== 'number' || Number.isNaN(n) || !Number.isFinite(n)) {
+            throw new Error(`TypeError (no implicit conversion of ${Typifier.getType(n)} into Integer)`);
+        }
+        const int_n = Math.trunc(n);
+        if (int_n < 0) {
+            throw new Error('ArgumentError (negative array size (or size too big))');
+        }
+        return int_n;
+    }
+
+    /**
+     * @private
+     */
+    static _shiftDateDays(date, days) {
+        if (typeof date.nextDay === 'function') {
+            return date.nextDay(days);
+        }
+        const copy = new Date(date.getTime());
+        copy.setUTCDate(copy.getUTCDate() + days);
+        return copy;
+    }
+
+    /**
+     * @private
+     */
+    static _alnumCategory(ch) {
+        const code = ch.charCodeAt(0);
+        if (code >= 48 && code <= 57) {
+            return 'digit';
+        }
+        if ((code >= 65 && code <= 90) || (code >= 97 && code <= 122)) {
+            return 'alpha';
+        }
+        return null;
+    }
+
+    /**
+     * @private
+     */
+    static _succString(str) {
+        if (str.length === 0) {
+            return '';
+        }
+        const chars = [...str];
+        let carry_pos = -1;
+        let carry_char = '';
+        let carry_cat = null;
+        let saw_non_alnum = false;
+        for (let i = chars.length - 1; i >= 0; i -= 1) {
+            const ch = chars[i];
+            const cat = RubyNiceRange._alnumCategory(ch);
+            if (cat === null) {
+                if (carry_pos !== -1) {
+                    saw_non_alnum = true;
+                }
+                continue;
+            }
+            if (saw_non_alnum && cat !== carry_cat) {
+                break;
+            }
+            saw_non_alnum = false;
+            const code = ch.charCodeAt(0);
+            if (ch === '9') {
+                chars[i] = '0';
+                carry_pos = i;
+                carry_char = '1';
+                carry_cat = 'digit';
+            } else if (ch === 'z') {
+                chars[i] = 'a';
+                carry_pos = i;
+                carry_char = 'a';
+                carry_cat = 'alpha';
+            } else if (ch === 'Z') {
+                chars[i] = 'A';
+                carry_pos = i;
+                carry_char = 'A';
+                carry_cat = 'alpha';
+            } else {
+                chars[i] = String.fromCharCode(code + 1);
+                return chars.join('');
+            }
+        }
+        if (carry_pos !== -1) {
+            chars.splice(carry_pos, 0, carry_char);
+            return chars.join('');
+        }
+        const last_cp = chars[chars.length - 1].codePointAt(0);
+        const next_cp = last_cp >= 0x10FFFF ? 0 : last_cp + 1;
+        chars[chars.length - 1] = String.fromCodePoint(next_cp);
+        return chars.join('');
+    }
+
+    /**
+     * @private
+     */
+    static _iterateStrings(beg, end, exclusive, fn) {
+        if (end !== null && (beg.length === 0 || end.length === 0)) {
+            if (beg.length === 0 && end.length > 0 && !exclusive) {
+                fn('');
+            }
+            return;
+        }
+        if (end !== null && beg.length === 1 && end.length === 1 && beg.charCodeAt(0) < 128 && end.charCodeAt(0) < 128) {
+            const start_code = beg.charCodeAt(0);
+            const end_code = end.charCodeAt(0);
+            for (let code = start_code; exclusive ? code < end_code : code <= end_code; code += 1) {
+                if (fn(String.fromCharCode(code)) === false) {
+                    break;
+                }
+            }
+            return;
+        }
+        const digits_only = end !== null && /^[0-9]+$/.test(beg) && /^[0-9]+$/.test(end);
+        const cmpNumeric = (a, b) => {
+            if (a.length !== b.length) {
+                return a.length - b.length;
+            }
+            return a < b ? -1 : (a > b ? 1 : 0);
+        };
+        if (end !== null) {
+            if (digits_only) {
+                const cmp = cmpNumeric(beg, end);
+                if (cmp > 0 || (exclusive && cmp === 0)) {
+                    return;
+                }
+            } else if (beg > end || (exclusive && beg === end)) {
+                return;
+            }
+        }
+        let current = beg;
+        while (true) {
+            if (fn(current) === false) {
+                break;
+            }
+            if (end !== null && current === end) {
+                break;
+            }
+            const next_str = RubyNiceRange._succString(current);
+            if (next_str === current) {
+                break;
+            }
+            if (end !== null) {
+                if (digits_only) {
+                    const cmp = cmpNumeric(next_str, end);
+                    if (cmp > 0 || (exclusive && cmp === 0)) {
+                        break;
+                    }
+                } else {
+                    if (next_str.length > end.length) {
+                        break;
+                    }
+                    if (exclusive && next_str === end) {
+                        break;
+                    }
+                }
+            }
+            current = next_str;
+        }
+    }
+}
+
+if (typeof RubyNice !== 'undefined') {
+    RubyNice.Range = RubyNiceRange;
+}
+
+
+
+
+
+/**
+ * CSV class port of Ruby 4.0 `CSV`.
+ *
+ * Provides RFC 4180-compliant CSV parsing, generation, filtering, header mapping,
+ * and type converters. String and in-memory APIs work in both Node.js and browser
+ * environments; file-system methods (`read`, `readlines`, `foreach`, `table`, `open`)
+ * are Node.js-only.
+ */
+class CSV {
+    /**
+     * Creates a new `CSV` parser/generator wrapping `data` (a string or writable buffer).
+     *
+     * @example
+     *
+     * const csv = new CSV("a,b\n1,2\n", { headers: true });
+     * csv.read(); // => [{ a: '1', b: '2' }]
+     *
+     * @param {string} [data='']
+     * @param {Object} [options={}]
+     * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-c-new
+     */
+    constructor(data = '', options = {}) {
+        let resolved_data = data;
+        let resolved_options = options;
+        if (arguments.length === 1 && Typifier.isObject(data)) {
+            resolved_options = data;
+            resolved_data = '';
+        }
+        if (resolved_data === null || typeof resolved_data === 'undefined') {
+            resolved_data = '';
+        }
+        if (typeof resolved_data !== 'string') {
+            throw new Error(`TypeError (no implicit conversion of ${Typifier.getType(resolved_data)} into String)`);
+        }
+        if (resolved_options === null || typeof resolved_options === 'undefined') {
+            resolved_options = {};
+        }
+        if (!Typifier.isObject(resolved_options)) {
+            throw new Error(`TypeError (no implicit conversion of ${Typifier.getType(resolved_options)} into Hash)`);
+        }
+
+        this._options = CSV._normalizeOptions(resolved_options);
+        this._source = resolved_data;
+        this._pos = 0;
+        this._output = resolved_data;
+        this._lineno = 0;
+        this._line = null;
+        this._closed = false;
+        this._eof = false;
+        this._file_path = null;
+        this._file_mode = null;
+        this._headers_written = false;
+
+        this._initHeadersState();
+    }
+
+    /**
+     * Creates a new `CSV` instance (Ruby-idiomatic factory alias for `new CSV(...)`).
+     *
+     * @example
+     *
+     * const csv = CSV.new("a,b\n1,2");
+     * csv.shift(); // => ['a', 'b']
+     *
+     * @param {string|Object} [data='']
+     * @param {Object} [options={}]
+     * @returns {CSV}
+     * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-c-new
+     */
+    static new(data = '', options = {}) {
+        if (arguments.length === 1 && Typifier.isObject(data)) {
+            return new CSV('', data);
+        }
+        return new CSV(data, options);
+    }
+
+    /**
+     * Returns a `CSV` instance wrapping `data` with the given `options`.
+     *
+     * @example
+     *
+     * const csv = CSV.instance("a,b\n1,2");
+     * csv.read(); // => [['a', 'b'], ['1', '2']]
+     *
+     * @param {string} [data='']
+     * @param {Object} [options={}]
+     * @returns {CSV}
+     * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-c-instance
+     */
+    static instance(data = '', options = {}) {
+        return CSV.new(data, options);
+    }
+
+    /**
+     * Parses a CSV string into an array of rows, or streams rows into `fn`.
+     *
+     * **Difference to Ruby:** When `headers: true` (or a header array) is given, returns
+     * an array of plain objects (`Array<Record<string, any>>`) instead of `CSV::Table`.
+     *
+     * @example
+     *
+     * CSV.parse("a,b\n1,2"); // => [['a', 'b'], ['1', '2']]
+     * CSV.parse("a,b\n1,2", { headers: true }); // => [{ a: '1', b: '2' }]
+     *
+     * @param {string} str
+     * @param {Object|Function} [options_or_fn={}]
+     * @param {Function} [fn]
+     * @returns {Array<Array<*>|Record<string, *>>|null}
+     * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-c-parse
+     */
+    static parse(str, options_or_fn, fn) {
+        if (arguments.length === 0) {
+            throw new Error('ArgumentError (wrong number of arguments (given 0, expected 1..3))');
+        }
+        if (typeof str !== 'string') {
+            throw new Error(`TypeError (no implicit conversion of ${Typifier.getType(str)} into String)`);
+        }
+        let options = {};
+        let callback = null;
+        if (typeof options_or_fn === 'function') {
+            callback = options_or_fn;
+        } else if (typeof options_or_fn !== 'undefined' && options_or_fn !== null) {
+            options = options_or_fn;
+        }
+        if (typeof fn === 'function') {
+            callback = fn;
+        } else if (typeof fn !== 'undefined' && fn !== null) {
+            throw new Error(`TypeError (expected a function, got ${typeof fn})`);
+        }
+        const csv = new CSV(str, options);
+        if (callback !== null) {
+            csv.each(callback);
+            return null;
+        }
+        return csv.read();
+    }
+
+    /**
+     * Parses the first row from `str` and returns it as an array, object, or `null` if empty.
+     *
+     * @example
+     *
+     * CSV.parseLine("a,b,c"); // => ['a', 'b', 'c']
+     * CSV.parseLine(""); // => null
+     *
+     * @param {string} str
+     * @param {Object} [options={}]
+     * @returns {Array<*>|Record<string, *>|null}
+     * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-c-parse_line
+     */
+    static parseLine(str, options = {}) {
+        if (arguments.length === 0) {
+            throw new Error('ArgumentError (wrong number of arguments (given 0, expected 1..2))');
+        }
+        if (typeof str !== 'string') {
+            throw new Error(`TypeError (no implicit conversion of ${Typifier.getType(str)} into String)`);
+        }
+        const csv = new CSV(str, options);
+        return csv.shift();
+    }
+
+    /**
+     * Generates a CSV string by passing a writable `CSV` instance to `fn`.
+     *
+     * @example
+     *
+     * CSV.generate((csv) => {
+     *     csv.addRow(['a', 'b']);
+     *     csv.addRow([1, 2]);
+     * }); // => "a,b\n1,2\n"
+     *
+     * @param {string|Object|Function} [str_or_opts_or_fn]
+     * @param {Object|Function} [options_or_fn]
+     * @param {Function} [fn]
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-c-generate
+     */
+    static generate(str_or_opts_or_fn, options_or_fn, fn) {
+        let initial_str = '';
+        let options = {};
+        let callback = null;
+
+        const args = Array.from(arguments);
+        if (args.length > 0 && typeof args[args.length - 1] === 'function') {
+            callback = args.pop();
+        }
+        if (args.length >= 1) {
+            if (typeof args[0] === 'string') {
+                initial_str = args[0];
+            } else if (args.length === 1 && Typifier.isObject(args[0])) {
+                options = args[0];
+            } else if (args.length === 2 && Typifier.isObject(args[0])) {
+                throw new Error(`TypeError (expected a function, got ${typeof args[1]})`);
+            } else {
+                throw new Error(`TypeError (no implicit conversion of ${Typifier.getType(args[0])} into String)`);
+            }
+        }
+        if (args.length >= 2 && args[1] !== null && typeof args[1] !== 'undefined') {
+            if (args.length >= 3) {
+                throw new Error(`TypeError (expected a function, got ${typeof args[2]})`);
+            }
+            if (!Typifier.isObject(args[1])) {
+                throw new Error(`TypeError (no implicit conversion of ${Typifier.getType(args[1])} into Hash)`);
+            }
+            options = args[1];
+        }
+
+        const csv = new CSV(initial_str, options);
+        if (callback !== null) {
+            callback(csv);
+        } else if (csv._options.write_headers && Array.isArray(csv._resolved_headers)) {
+            csv._writeHeaderIfNeeded();
+        }
+        return csv.string();
+    }
+
+    /**
+     * Converts a single `row` array (or object) into a CSV-formatted line ending with `row_sep`.
+     *
+     * @example
+     *
+     * CSV.generateLine(['a', 'b,c', 'd"e', null]); // => 'a,"b,c","d""e",\n'
+     *
+     * @param {Array<*>|Record<string, *>} row
+     * @param {Object} [options={}]
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-c-generate_line
+     */
+    static generateLine(row, options = {}) {
+        if (arguments.length === 0) {
+            throw new Error('ArgumentError (wrong number of arguments (given 0, expected 1..2))');
+        }
+        if (!Array.isArray(row) && !Typifier.isObject(row)) {
+            throw new Error(`TypeError (no implicit conversion of ${Typifier.getType(row)} into Array)`);
+        }
+        const csv = new CSV('', options);
+        return csv._formatRow(row);
+    }
+
+    /**
+     * Converts an array of rows into a multi-line CSV string.
+     *
+     * @example
+     *
+     * CSV.generateLines([['a', 'b'], [1, 2]]); // => "a,b\n1,2\n"
+     *
+     * @param {Array<Array<*>|Record<string, *>>} rows
+     * @param {Object} [options={}]
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-c-generate_lines
+     */
+    static generateLines(rows, options = {}) {
+        if (arguments.length === 0) {
+            throw new Error('ArgumentError (wrong number of arguments (given 0, expected 1..2))');
+        }
+        if (!Array.isArray(rows)) {
+            throw new Error(`TypeError (no implicit conversion of ${Typifier.getType(rows)} into Array)`);
+        }
+        const csv = new CSV('', options);
+        for (let i = 0; i < rows.length; i += 1) {
+            csv.addRow(rows[i]);
+        }
+        return csv.string();
+    }
+
+    /**
+     * Parses `input` row by row, passes each row to `fn` for in-place mutation or transformation,
+     * and writes resulting rows to `output` (or returns the filtered CSV string).
+     *
+     * If `fn` returns `false`, iteration breaks early. If `fn` returns an array or object, that
+     * value is written; otherwise the mutated `row` is written.
+     *
+     * **Difference to Ruby:** When `output` is omitted (or a string/options), returns the
+     * generated CSV string directly because JavaScript strings are immutable.
+     *
+     * @example
+     *
+     * CSV.filter("1,2\n3,4\n", (row) => {
+     *     row.push(String(Number(row[0]) + Number(row[1])));
+     * }); // => "1,2,3\n3,4,7\n"
+     *
+     * @param {string} input
+     * @param {CSV|Array|Object|Function} [output_or_opts_or_fn]
+     * @param {Object|Function} [options_or_fn]
+     * @param {Function} [fn]
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-c-filter
+     */
+    static filter(input, output_or_opts_or_fn, options_or_fn, fn) {
+        if (typeof input !== 'string') {
+            throw new Error(`TypeError (no implicit conversion of ${Typifier.getType(input)} into String)`);
+        }
+        let target_output = null;
+        let options = {};
+        let callback = null;
+
+        if (arguments.length < 2) {
+            throw new Error(`ArgumentError (wrong number of arguments (given ${arguments.length}, expected 2..4))`);
+        }
+        const args = Array.prototype.slice.call(arguments, 1);
+        const maybe_fn = args.pop();
+        if (typeof maybe_fn !== 'function') {
+            throw new Error(arguments.length === 2 ? 'ArgumentError (CSV.filter requires a callback function)' : `TypeError (expected a function, got ${typeof maybe_fn})`);
+        }
+        callback = maybe_fn;
+        if (args.length >= 1) {
+            const first = args[0];
+            if (first instanceof CSV || Array.isArray(first)) {
+                target_output = first;
+            } else if (args.length === 1 && Typifier.isObject(first)) {
+                options = first;
+            } else if (first !== null && typeof first !== 'undefined') {
+                throw new Error(`TypeError (unexpected output type ${Typifier.getType(first)})`);
+            }
+        }
+        if (args.length >= 2 && args[1] !== null && typeof args[1] !== 'undefined') {
+            if (!Typifier.isObject(args[1])) {
+                throw new Error(`TypeError (no implicit conversion of ${Typifier.getType(args[1])} into Hash)`);
+            }
+            options = args[1];
+        }
+
+        const reader = new CSV(input, options);
+        const writer = target_output instanceof CSV ? target_output : new CSV('', options);
+        reader.each((row) => {
+            const ret = callback(row);
+            if (ret === false) {
+                return false;
+            }
+            const out_row = (Array.isArray(ret) || Typifier.isObject(ret)) ? ret : row;
+            if (Array.isArray(target_output)) {
+                target_output.push(out_row);
+            }
+            writer.addRow(out_row);
+            return true;
+        });
+        return writer.string();
+    }
+
+    /**
+     * Reads an entire CSV file from disk and returns the parsed rows.
+     *
+     * For Node.js only, does not work inside a browser.
+     *
+     * **Difference to Ruby:** Returns `Array<Record<string, any>>` instead of `CSV::Table` when `headers` is enabled.
+     *
+     * @example
+     *
+     * const rows = CSV.read('data.csv');
+     *
+     * @param {string} file_path
+     * @param {Object} [options={}]
+     * @returns {Array<Array<*>|Record<string, *>>}
+     * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-c-read
+     */
+    static read(file_path, options = {}) {
+        RubyNice.ensureRunningInNodeJs();
+        if (arguments.length === 0) {
+            throw new Error('ArgumentError (wrong number of arguments (given 0, expected 1..2))');
+        }
+        const resolved_path = CSV._assertPath(file_path);
+        const opts = CSV._normalizeOptions(options);
+        const content = Fs.readFileSync(resolved_path, opts.encoding);
+        return CSV.parse(content, options);
+    }
+
+    /**
+     * Alias of {@link CSV.read}.
+     *
+     * For Node.js only, does not work inside a browser.
+     *
+     * @example
+     *
+     * const rows = CSV.readlines('data.csv');
+     *
+     * @param {string} file_path
+     * @param {Object} [options={}]
+     * @returns {Array<Array<*>|Record<string, *>>}
+     * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-c-readlines
+     */
+    static readlines(file_path, options = {}) {
+        RubyNice.ensureRunningInNodeJs();
+        return CSV.read(file_path, options);
+    }
+
+    /**
+     * Reads a CSV file from disk and yields each parsed row to `fn`.
+     *
+     * Breaks early if `fn` returns `false`. For Node.js only, does not work inside a browser.
+     *
+     * @example
+     *
+     * CSV.foreach('data.csv', { headers: true }, (row) => {
+     *     console.log(row);
+     * });
+     *
+     * @param {string} file_path
+     * @param {Object|Function} [options_or_fn={}]
+     * @param {Function} [fn]
+     * @returns {null|Array<Array<*>|Record<string, *>>}
+     * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-c-foreach
+     */
+    static foreach(file_path, options_or_fn, fn) {
+        RubyNice.ensureRunningInNodeJs();
+        if (arguments.length === 0) {
+            throw new Error('ArgumentError (wrong number of arguments (given 0, expected 1..3))');
+        }
+        const resolved_path = CSV._assertPath(file_path);
+        let options = {};
+        let callback = null;
+        if (typeof options_or_fn === 'function') {
+            callback = options_or_fn;
+        } else if (typeof options_or_fn !== 'undefined' && options_or_fn !== null) {
+            options = options_or_fn;
+        }
+        if (typeof fn === 'function') {
+            callback = fn;
+        } else if (typeof fn !== 'undefined' && fn !== null) {
+            throw new Error(`TypeError (expected a function, got ${typeof fn})`);
+        }
+        const opts = CSV._normalizeOptions(options);
+        const content = Fs.readFileSync(resolved_path, opts.encoding);
+        if (callback !== null) {
+            return CSV.parse(content, options, callback);
+        }
+        return CSV.parse(content, options);
+    }
+
+    /**
+     * Reads a CSV file with `{ headers: true, converters: 'numeric', header_converters: 'downcase_underscore' }`
+     * defaults and returns an array of row objects.
+     *
+     * For Node.js only, does not work inside a browser.
+     *
+     * **Difference to Ruby:** Returns `Array<Record<string, any>>` with string keys instead of
+     * a `CSV::Table` with Symbol keys.
+     *
+     * @example
+     *
+     * const rows = CSV.table('users.csv');
+     * // => [{ user_name: 'Alice', age: 30 }]
+     *
+     * @param {string} file_path
+     * @param {Object} [options={}]
+     * @returns {Array<Record<string, *>>}
+     * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-c-table
+     */
+    static table(file_path, options = {}) {
+        RubyNice.ensureRunningInNodeJs();
+        if (arguments.length === 0) {
+            throw new Error('ArgumentError (wrong number of arguments (given 0, expected 1..2))');
+        }
+        const resolved_opts = Object.assign({
+            headers: true,
+            converters: 'numeric',
+            header_converters: 'downcase_underscore',
+        }, options || {});
+        return CSV.read(file_path, resolved_opts);
+    }
+
+    /**
+     * Opens a CSV file for reading or writing.
+     *
+     * If `fn` is provided, passes the `CSV` instance to `fn`, ensures `close()` is called
+     * in a `finally` block (flushing writes to disk), and returns the callback result.
+     * For Node.js only, does not work inside a browser.
+     *
+     * @example
+     *
+     * CSV.open('out.csv', 'w', (csv) => {
+     *     csv.addRow(['a', 'b']);
+     *     csv.addRow([1, 2]);
+     * });
+     *
+     * @param {string} file_path
+     * @param {string|Object|Function} [mode_or_opts_or_fn='r']
+     * @param {Object|Function} [options_or_fn={}]
+     * @param {Function} [fn]
+     * @returns {CSV|*}
+     * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-c-open
+     */
+    static open(file_path, mode_or_opts_or_fn = 'r', options_or_fn = {}, fn) {
+        RubyNice.ensureRunningInNodeJs();
+        if (arguments.length === 0) {
+            throw new Error('ArgumentError (wrong number of arguments (given 0, expected 1..4))');
+        }
+        const resolved_path = CSV._assertPath(file_path);
+        let mode = 'r';
+        let options = {};
+        let callback = null;
+
+        const rest = Array.prototype.slice.call(arguments, 1);
+        if (rest.length > 0 && typeof rest[rest.length - 1] === 'function') {
+            callback = rest.pop();
+        }
+        if (rest.length >= 1) {
+            if (typeof rest[0] === 'string') {
+                mode = rest[0];
+            } else if (Typifier.isObject(rest[0])) {
+                options = rest[0];
+            }
+        }
+        if (rest.length >= 2 && Typifier.isObject(rest[1])) {
+            options = rest[1];
+        }
+
+        const norm_opts = CSV._normalizeOptions(options);
+        const is_write = mode.startsWith('w') || mode.startsWith('a');
+        const initial_content = is_write ? '' : Fs.readFileSync(resolved_path, norm_opts.encoding);
+        const csv = new CSV(initial_content, options);
+        csv._file_path = resolved_path;
+        csv._file_mode = mode;
+
+        if (callback !== null) {
+            try {
+                return callback(csv);
+            } finally {
+                csv.close();
+            }
+        }
+        return csv;
+    }
+
+    /**
+     * Reads all remaining rows from the CSV input and returns them as an array.
+     *
+     * @example
+     *
+     * const csv = CSV.new("a,b\n1,2");
+     * csv.read(); // => [['a', 'b'], ['1', '2']]
+     *
+     * @returns {Array<Array<*>|Record<string, *>>}
+     * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-i-read
+     */
+    read() {
+        this._assertNotClosed();
+        const rows = [];
+        let row = this.shift();
+        while (row !== null) {
+            rows.push(row);
+            row = this.shift();
+        }
+        return rows;
+    }
+
+    /**
+     * Alias of {@link CSV#read}.
+     *
+     * @example
+     *
+     * CSV.new("a,b\n1,2").readlines(); // => [['a', 'b'], ['1', '2']]
+     *
+     * @returns {Array<Array<*>|Record<string, *>>}
+     * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-i-readlines
+     */
+    readlines() {
+        return this.read();
+    }
+
+    /**
+     * Reads and returns the next row from the CSV input, or `null` at EOF.
+     *
+     * @example
+     *
+     * const csv = CSV.new("a,b\n1,2");
+     * csv.shift(); // => ['a', 'b']
+     * csv.shift(); // => ['1', '2']
+     * csv.shift(); // => null
+     *
+     * @returns {Array<*>|Record<string, *>|null}
+     * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-i-shift
+     */
+    shift() {
+        this._assertNotClosed();
+        while (true) {
+            const parsed = this._readRawRecord();
+            if (parsed === null) {
+                this._eof = true;
+                return null;
+            }
+            const raw_fields = parsed.fields;
+            this._lineno += 1;
+            this._line = parsed.raw_line;
+
+            if (this._options.skip_blanks && raw_fields.length === 0) {
+                continue;
+            }
+
+            if (this._header_row_pending) {
+                this._resolved_headers = this._convertHeaders(raw_fields);
+                this._header_row_pending = false;
+                if (this._options.return_headers) {
+                    const header_obj = {};
+                    for (let i = 0; i < this._resolved_headers.length; i += 1) {
+                        header_obj[this._resolved_headers[i]] = this._resolved_headers[i];
+                    }
+                    return header_obj;
+                }
+                continue;
+            }
+
+            const converted = this._convertFields(raw_fields);
+            if (Array.isArray(this._resolved_headers)) {
+                const obj = {};
+                const max_len = Math.max(this._resolved_headers.length, converted.length);
+                for (let i = 0; i < max_len; i += 1) {
+                    const key = i < this._resolved_headers.length ? String(this._resolved_headers[i]) : 'null';
+                    obj[key] = i < converted.length ? converted[i] : null;
+                }
+                return obj;
+            }
+            return converted;
+        }
+    }
+
+    /**
+     * Alias of {@link CSV#shift}.
+     *
+     * @example
+     *
+     * CSV.new("a,b\n1,2").gets(); // => ['a', 'b']
+     *
+     * @returns {Array<*>|Record<string, *>|null}
+     * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-i-gets
+     */
+    gets() {
+        return this.shift();
+    }
+
+    /**
+     * Alias of {@link CSV#shift}.
+     *
+     * @example
+     *
+     * CSV.new("a,b\n1,2").readline(); // => ['a', 'b']
+     *
+     * @returns {Array<*>|Record<string, *>|null}
+     * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-i-readline
+     */
+    readline() {
+        return this.shift();
+    }
+
+    /**
+     * Iterates over each remaining row, passing it to `fn`.
+     *
+     * Breaks early if `fn` returns `false`. When `fn` is omitted, returns `read()`.
+     *
+     * @example
+     *
+     * const rows = [];
+     * CSV.new("a,b\n1,2").each((row) => { rows.push(row); });
+     *
+     * @param {Function} [fn]
+     * @returns {CSV|Array<Array<*>|Record<string, *>>}
+     * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-i-each
+     */
+    each(fn) {
+        this._assertNotClosed();
+        if (arguments.length === 0 || typeof fn === 'undefined') {
+            return this.read();
+        }
+        if (typeof fn !== 'function') {
+            throw new Error(`TypeError (expected a function, got ${typeof fn})`);
+        }
+        let row = this.shift();
+        while (row !== null) {
+            if (fn(row) === false) {
+                break;
+            }
+            row = this.shift();
+        }
+        return this;
+    }
+
+    /**
+     * Appends a row (array or object) to the CSV output buffer.
+     *
+     * @example
+     *
+     * const csv = new CSV('');
+     * csv.addRow(['a', 'b']).addRow([1, 2]);
+     * csv.string(); // => "a,b\n1,2\n"
+     *
+     * @param {Array<*>|Record<string, *>} row
+     * @returns {CSV}
+     * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-i-add_row
+     */
+    addRow(row) {
+        this._assertNotClosed();
+        if (!Array.isArray(row) && !Typifier.isObject(row)) {
+            throw new Error(`TypeError (no implicit conversion of ${Typifier.getType(row)} into Array)`);
+        }
+        if (Typifier.isObject(row) && this._resolved_headers === null && this._options.write_headers) {
+            this._resolved_headers = this._convertHeaders(Object.keys(row));
+        }
+        this._writeHeaderIfNeeded();
+        this._output += this._formatRow(row);
+        this._lineno += 1;
+        return this;
+    }
+
+    /**
+     * Alias of {@link CSV#addRow}.
+     *
+     * @example
+     *
+     * const csv = new CSV('');
+     * csv.puts(['a', 'b']);
+     * csv.string(); // => "a,b\n"
+     *
+     * @param {Array<*>|Record<string, *>} row
+     * @returns {CSV}
+     * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-i-puts
+     */
+    puts(row) {
+        return this.addRow(row);
+    }
+
+    /**
+     * Resets the input cursor, `lineno`, `line`, and header state back to the beginning.
+     *
+     * @example
+     *
+     * const csv = CSV.new("a,b\n1,2");
+     * csv.read();
+     * csv.rewind();
+     * csv.shift(); // => ['a', 'b']
+     *
+     * @returns {number}
+     * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-i-rewind
+     */
+    rewind() {
+        this._assertNotClosed();
+        this._pos = 0;
+        this._lineno = 0;
+        this._line = null;
+        this._eof = false;
+        this._initHeadersState();
+        return 0;
+    }
+
+    /**
+     * Closes the `CSV` instance (flushing output to disk if opened for write/append in Node.js).
+     *
+     * @example
+     *
+     * const csv = CSV.new("a,b");
+     * csv.close();
+     * csv.isClosed(); // => true
+     *
+     * @returns {null}
+     * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-i-close
+     */
+    close() {
+        if (!this._closed && this._file_path !== null && this._file_mode !== null) {
+            if (this._file_mode.startsWith('w')) {
+                Fs.writeFileSync(this._file_path, this._output, this._options.encoding);
+            } else if (this._file_mode.startsWith('a')) {
+                Fs.appendFileSync(this._file_path, this._output, this._options.encoding);
+            }
+        }
+        this._closed = true;
+        return null;
+    }
+
+    /**
+     * Returns `true` if `close()` has been called, `false` otherwise.
+     *
+     * @example
+     *
+     * const csv = CSV.new("a,b");
+     * csv.isClosed(); // => false
+     * csv.close();
+     * csv.isClosed(); // => true
+     *
+     * @returns {boolean}
+     * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-i-closed-3F
+     */
+    isClosed() {
+        return this._closed;
+    }
+
+    /**
+     * Returns `true` if the parser has reached the end of input, `false` otherwise.
+     *
+     * @example
+     *
+     * const csv = CSV.new("a,b");
+     * csv.isEof(); // => false
+     * csv.read();
+     * csv.isEof(); // => true
+     *
+     * @returns {boolean}
+     * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-i-eof-3F
+     */
+    isEof() {
+        return this._eof || this._pos >= this._source.length;
+    }
+
+    /**
+     * Returns the parsed header names, `true` if `headers: true` and not yet parsed, or `null`.
+     *
+     * @example
+     *
+     * const csv = CSV.new("a,b\n1,2", { headers: true });
+     * csv.getHeaders(); // => true
+     * csv.shift();
+     * csv.getHeaders(); // => ['a', 'b']
+     *
+     * @returns {Array<string>|boolean|null}
+     * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-i-headers
+     */
+    getHeaders() {
+        if (this._header_row_pending) {
+            return true;
+        }
+        return this._resolved_headers;
+    }
+
+    /**
+     * Returns the 1-based line/record number of the last parsed or written row (`0` initially).
+     *
+     * @example
+     *
+     * const csv = CSV.new("a,b\n1,2");
+     * csv.getLineno(); // => 0
+     * csv.shift();
+     * csv.getLineno(); // => 1
+     *
+     * @returns {number}
+     * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-i-lineno
+     */
+    getLineno() {
+        return this._lineno;
+    }
+
+    /**
+     * Returns the raw source line string of the last parsed row, or `null` if none read yet.
+     *
+     * @example
+     *
+     * const csv = CSV.new("a,b\n1,2");
+     * csv.getLine(); // => null
+     * csv.shift();
+     * csv.getLine(); // => "a,b\n"
+     *
+     * @returns {string|null}
+     * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-i-line
+     */
+    getLine() {
+        return this._line;
+    }
+
+    /**
+     * Returns the generated CSV string (or underlying buffer string).
+     *
+     * @example
+     *
+     * const csv = new CSV('');
+     * csv.addRow(['x', 'y']);
+     * csv.string(); // => "x,y\n"
+     *
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-i-string
+     */
+    string() {
+        return this._output;
+    }
+
+    /**
+     * Alias of {@link CSV#string}.
+     *
+     * @example
+     *
+     * CSV.new("a,b\n").toS(); // => "a,b\n"
+     *
+     * @returns {string}
+     */
+    toS() {
+        return this._output;
+    }
+
+    /**
+     * Returns the column separator string (`col_sep`).
+     *
+     * @example
+     *
+     * CSV.new('', { col_sep: ';' }).getColSep(); // => ';'
+     *
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-i-col_sep
+     */
+    getColSep() {
+        return this._options.col_sep;
+    }
+
+    /**
+     * Returns the row separator string (`row_sep`).
+     *
+     * @example
+     *
+     * CSV.new('').getRowSep(); // => '\n'
+     *
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-i-row_sep
+     */
+    getRowSep() {
+        return this._options.row_sep === 'auto' ? '\n' : this._options.row_sep;
+    }
+
+    /**
+     * Returns the quote character (`quote_char`), or `null` if quoting is disabled.
+     *
+     * @example
+     *
+     * CSV.new('').getQuoteChar(); // => '"'
+     *
+     * @returns {string|null}
+     * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-i-quote_char
+     */
+    getQuoteChar() {
+        return this._options.quote_char;
+    }
+
+    /**
+     * Returns `true` if the next row to be read is a header row, `false` otherwise.
+     *
+     * @example
+     *
+     * const csv = CSV.new("a,b\n1,2", { headers: true });
+     * csv.isHeaderRow(); // => true
+     * csv.shift();
+     * csv.isHeaderRow(); // => false
+     *
+     * @returns {boolean}
+     * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-i-header_row-3F
+     */
+    isHeaderRow() {
+        return this._header_row_pending;
+    }
+
+    /**
+     * Returns `true` if `return_headers` is enabled.
+     *
+     * @example
+     *
+     * CSV.new('', { return_headers: true }).isReturnHeaders(); // => true
+     *
+     * @returns {boolean}
+     * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-i-return_headers-3F
+     */
+    isReturnHeaders() {
+        return this._options.return_headers;
+    }
+
+    /**
+     * Returns `true` if `write_headers` is enabled.
+     *
+     * @example
+     *
+     * CSV.new('', { write_headers: true }).isWriteHeaders(); // => true
+     *
+     * @returns {boolean}
+     * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-i-write_headers-3F
+     */
+    isWriteHeaders() {
+        return this._options.write_headers;
+    }
+
+    /**
+     * Returns `true` if `skip_blanks` is enabled.
+     *
+     * @example
+     *
+     * CSV.new('', { skip_blanks: true }).isSkipBlanks(); // => true
+     *
+     * @returns {boolean}
+     * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-i-skip_blanks-3F
+     */
+    isSkipBlanks() {
+        return this._options.skip_blanks;
+    }
+
+    /**
+     * Returns `true` if `liberal_parsing` is enabled.
+     *
+     * @example
+     *
+     * CSV.new('', { liberal_parsing: true }).isLiberalParsing(); // => true
+     *
+     * @returns {boolean}
+     * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-i-liberal_parsing-3F
+     */
+    isLiberalParsing() {
+        return this._options.liberal_parsing;
+    }
+
+    /**
+     * Returns `true` if `force_quotes` is enabled.
+     *
+     * @example
+     *
+     * CSV.new('', { force_quotes: true }).isForceQuotes(); // => true
+     *
+     * @returns {boolean}
+     * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-i-force_quotes-3F
+     */
+    isForceQuotes() {
+        return this._options.force_quotes;
+    }
+
+    /**
+     * Returns `true` if `unconverted_fields` is enabled.
+     *
+     * @example
+     *
+     * CSV.new('', { unconverted_fields: true }).isUnconvertedFields(); // => true
+     *
+     * @returns {boolean}
+     * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-i-unconverted_fields-3F
+     */
+    isUnconvertedFields() {
+        return this._options.unconverted_fields;
+    }
+
+    /**
+     * Returns the configured field converter list.
+     *
+     * @example
+     *
+     * CSV.new('', { converters: 'numeric' }).getConverters(); // => ['numeric']
+     *
+     * @returns {Array<string|Function>}
+     * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-i-converters
+     */
+    getConverters() {
+        return this._options.converters.slice();
+    }
+
+    /**
+     * Returns the configured header converter list.
+     *
+     * @example
+     *
+     * CSV.new('', { header_converters: 'downcase' }).getHeaderConverters(); // => ['downcase']
+     *
+     * @returns {Array<string|Function>}
+     * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-i-header_converters
+     */
+    getHeaderConverters() {
+        return this._options.header_converters.slice();
+    }
+
+    /**
+     * Registers a field converter name (`'integer'`, `'float'`, `'numeric'`, `'date'`,
+     * `'date_time'`, `'all'`) or callback function onto this `CSV` instance for subsequent reads.
+     *
+     * @example
+     *
+     * const csv = CSV.new("a,b\n1,2");
+     * csv.convert('integer'); // => ['integer']
+     * csv.read(); // => [['a', 'b'], [1, 2]]
+     *
+     * @param {string|Function} converter
+     * @returns {Array<string|Function>}
+     * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-i-convert
+     */
+    convert(converter) {
+        if (arguments.length === 0 || converter === null || typeof converter === 'undefined') {
+            throw new Error(`ArgumentError (wrong number of arguments (given ${arguments.length}, expected 1))`);
+        }
+        if (typeof converter !== 'function') {
+            const name = String(converter);
+            if (!['integer', 'float', 'numeric', 'date', 'date_time', 'all'].includes(name)) {
+                throw new Error(`ArgumentError (unknown converter: ${name})`);
+            }
+            this._options.converters.push(name);
+        } else {
+            this._options.converters.push(converter);
+        }
+        return this._options.converters.slice();
+    }
+
+    /**
+     * Registers a header converter name (`'downcase'`, `'symbol'`, `'downcase_underscore'`)
+     * or callback function onto this `CSV` instance for subsequent header parsing (and updates
+     * any already-resolved headers).
+     *
+     * @example
+     *
+     * const csv = CSV.new("A B,C-D\n1,2", { headers: true });
+     * csv.headerConvert('downcase_underscore'); // => ['downcase_underscore']
+     * csv.read(); // => [{ a_b: '1', cd: '2' }]
+     *
+     * @param {string|Function} converter
+     * @returns {Array<string|Function>}
+     * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-i-header_convert
+     */
+    headerConvert(converter) {
+        if (arguments.length === 0 || converter === null || typeof converter === 'undefined') {
+            throw new Error(`ArgumentError (wrong number of arguments (given ${arguments.length}, expected 1))`);
+        }
+        let resolved_conv;
+        if (typeof converter !== 'function') {
+            const name = String(converter);
+            if (!['downcase', 'symbol', 'downcase_underscore'].includes(name)) {
+                throw new Error(`ArgumentError (unknown header converter: ${name})`);
+            }
+            resolved_conv = name;
+        } else {
+            resolved_conv = converter;
+        }
+        this._options.header_converters.push(resolved_conv);
+        if (Array.isArray(this._resolved_headers)) {
+            this._resolved_headers = this._resolved_headers.map((h, idx) => CSV._applyHeaderConverter(resolved_conv, h, { index: idx, line: this._lineno }));
+        }
+        return this._options.header_converters.slice();
+    }
+
+    /**
+     * Returns the `skip_lines` matcher (`RegExp` or `string`), or `null`.
+     *
+     * @example
+     *
+     * CSV.new('', { skip_lines: /^#/ }).getSkipLines(); // => /^#/
+     *
+     * @returns {RegExp|string|null}
+     * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-i-skip_lines
+     */
+    getSkipLines() {
+        return this._options.skip_lines;
+    }
+
+    /**
+     * Returns the configured maximum field size (`max_field_size` / `field_size_limit`), or `null`.
+     *
+     * @example
+     *
+     * CSV.new('', { max_field_size: 1024 }).getMaxFieldSize(); // => 1024
+     *
+     * @returns {number|null}
+     * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-i-max_field_size
+     */
+    getMaxFieldSize() {
+        return this._options.max_field_size;
+    }
+
+    /**
+     * Returns the configured `field_size_limit`, or `null`.
+     *
+     * @example
+     *
+     * CSV.new('', { field_size_limit: 512 }).getFieldSizeLimit(); // => 512
+     *
+     * @returns {number|null}
+     * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-i-field_size_limit
+     */
+    getFieldSizeLimit() {
+        return this._options.field_size_limit;
+    }
+
+    /**
+     * @private
+     */
+    _initHeadersState() {
+        const h = this._options.headers;
+        if (h === true) {
+            this._resolved_headers = null;
+            this._header_row_pending = true;
+        } else if (Array.isArray(h)) {
+            this._resolved_headers = this._convertHeaders(h.map((x) => String(x)));
+            this._header_row_pending = false;
+        } else {
+            this._resolved_headers = null;
+            this._header_row_pending = false;
+        }
+    }
+
+    /**
+     * @private
+     */
+    _assertNotClosed() {
+        if (this._closed) {
+            throw new Error('IOError (closed stream)');
+        }
+    }
+
+    /**
+     * @private
+     */
+    _writeHeaderIfNeeded() {
+        if (this._options.write_headers && !this._headers_written && Array.isArray(this._resolved_headers)) {
+            this._headers_written = true;
+            this._output += this._formatRow(this._resolved_headers);
+        }
+    }
+
+    /**
+     * @private
+     */
+    _formatRow(row) {
+        const col_sep = this._options.col_sep;
+        const row_sep = this.getRowSep();
+        const quote_char = this._options.quote_char;
+        const force_quotes = this._options.force_quotes;
+
+        let fields;
+        if (Array.isArray(row)) {
+            fields = row;
+        } else if (Array.isArray(this._resolved_headers)) {
+            fields = this._resolved_headers.map((h) => (Object.prototype.hasOwnProperty.call(row, h) ? row[h] : null));
+        } else {
+            fields = Object.values(row);
+        }
+
+        const formatted = fields.map((val) => {
+            if (val === null || typeof val === 'undefined') {
+                return '';
+            }
+            const str = String(val);
+            if (quote_char === null) {
+                return str;
+            }
+            const needs_quotes = force_quotes
+                || str.length === 0
+                || str.includes(col_sep)
+                || str.includes(quote_char)
+                || str.includes('\n')
+                || str.includes('\r')
+                || (row_sep && str.includes(row_sep));
+            if (needs_quotes) {
+                const escaped = str.split(quote_char).join(quote_char + quote_char);
+                return quote_char + escaped + quote_char;
+            }
+            return str;
+        });
+
+        return formatted.join(col_sep) + row_sep;
+    }
+
+    /**
+     * @private
+     */
+    _convertHeaders(headers) {
+        const converters = this._options.header_converters;
+        if (converters.length === 0) {
+            return headers.slice();
+        }
+        return headers.map((h, idx) => {
+            let val = h;
+            for (let c = 0; c < converters.length; c += 1) {
+                val = CSV._applyHeaderConverter(converters[c], val, { index: idx, line: this._lineno });
+            }
+            return val;
+        });
+    }
+
+    /**
+     * @private
+     */
+    _convertFields(fields) {
+        const converters = this._options.converters;
+        if (converters.length === 0) {
+            return fields;
+        }
+        const result = new Array(fields.length);
+        for (let idx = 0; idx < fields.length; idx += 1) {
+            const f = fields[idx];
+            if (f === null) {
+                result[idx] = null;
+                continue;
+            }
+            let val = f;
+            const header = Array.isArray(this._resolved_headers) && idx < this._resolved_headers.length
+                ? this._resolved_headers[idx]
+                : null;
+            for (let c = 0; c < converters.length; c += 1) {
+                val = CSV._applyFieldConverter(converters[c], val, { index: idx, line: this._lineno, header });
+            }
+            result[idx] = val;
+        }
+        return result;
+    }
+
+    /**
+     * @private
+     */
+    _readRawRecord() {
+        const src = this._source;
+        const len = src.length;
+        const col_sep = this._options.col_sep;
+        const col_sep_len = col_sep.length;
+        const quote_char = this._options.quote_char;
+        const row_sep = this._options.row_sep;
+        const liberal = this._options.liberal_parsing;
+        const max_field = this._options.max_field_size !== null
+            ? this._options.max_field_size
+            : (this._options.field_size_limit !== null ? this._options.field_size_limit - 1 : null);
+
+        while (true) {
+            if (this._pos >= len) {
+                return null;
+            }
+
+            if (this._options.skip_lines !== null) {
+                const line_end_idx = this._findLineBreakPos(this._pos);
+                const physical_line = src.slice(this._pos, line_end_idx.line_end);
+                if (CSV._matchesSkipLines(physical_line, this._options.skip_lines)) {
+                    this._pos = line_end_idx.next_pos;
+                    this._lineno += 1;
+                    continue;
+                }
+            }
+
+            const record_start = this._pos;
+            const record_lineno = this._lineno + 1;
+            const fields = [];
+            let physical_lines_in_record = 0;
+
+            // Check immediately for empty line at current pos
+            const immediate_eol = this._matchRowSep(this._pos);
+            if (immediate_eol > 0) {
+                this._pos += immediate_eol;
+                return { fields: [], raw_line: src.slice(record_start, this._pos) };
+            }
+            if (row_sep === '\r\n' && src[this._pos] === '\n') {
+                throw new Error(`CSV::MalformedCSVError (New line must be <"\\r\\n"> not <"\\n"> in line ${record_lineno}.)`);
+            }
+
+            while (true) {
+                let field = '';
+                let was_quoted = false;
+
+                if (quote_char !== null && src[this._pos] === quote_char) {
+                    was_quoted = true;
+                    this._pos += 1;
+                    let closed = false;
+                    while (this._pos < len) {
+                        const ch = src[this._pos];
+                        if (ch === quote_char) {
+                            if (this._pos + 1 < len && src[this._pos + 1] === quote_char) {
+                                field += quote_char;
+                                this._pos += 2;
+                            } else {
+                                this._pos += 1;
+                                closed = true;
+                                break;
+                            }
+                        } else {
+                            if (ch === '\n') {
+                                physical_lines_in_record += 1;
+                            }
+                            field += ch;
+                            this._pos += 1;
+                        }
+                        if (max_field !== null && field.length > max_field) {
+                            throw new Error(`CSV::MalformedCSVError (Field size exceeded: ${field.length} > ${max_field} in line ${record_lineno}.)`);
+                        }
+                    }
+                    if (!closed) {
+                        throw new Error(`CSV::MalformedCSVError (Unclosed quoted field in line ${record_lineno}.)`);
+                    }
+
+                    // Consume trailing characters after closing quote if liberal_parsing
+                    if (this._pos < len && !src.startsWith(col_sep, this._pos) && this._matchRowSep(this._pos) === 0) {
+                        if (row_sep === '\r\n' && src[this._pos] === '\n') {
+                            throw new Error(`CSV::MalformedCSVError (New line must be <"\\r\\n"> not <"\\n"> in line ${record_lineno}.)`);
+                        }
+                        if (!liberal) {
+                            throw new Error(`CSV::MalformedCSVError (Any value after quoted field isn't allowed in line ${record_lineno}.)`);
+                        }
+                        let raw_suffix = '';
+                        while (this._pos < len && !src.startsWith(col_sep, this._pos) && this._matchRowSep(this._pos) === 0) {
+                            raw_suffix += src[this._pos];
+                            this._pos += 1;
+                        }
+                        field = quote_char + field + quote_char + raw_suffix;
+                    }
+                } else {
+                    while (this._pos < len) {
+                        if (src.startsWith(col_sep, this._pos)) {
+                            break;
+                        }
+                        if (this._matchRowSep(this._pos) > 0) {
+                            break;
+                        }
+                        if (row_sep === '\r\n' && src[this._pos] === '\n') {
+                            throw new Error(`CSV::MalformedCSVError (New line must be <"\\r\\n"> not <"\\n"> in line ${record_lineno}.)`);
+                        }
+                        const ch = src[this._pos];
+                        if (quote_char !== null && ch === quote_char && !liberal) {
+                            throw new Error(`CSV::MalformedCSVError (Illegal quoting in line ${record_lineno}.)`);
+                        }
+                        field += ch;
+                        this._pos += 1;
+                        if (max_field !== null && field.length > max_field) {
+                            throw new Error(`CSV::MalformedCSVError (Field size exceeded: ${field.length} > ${max_field} in line ${record_lineno}.)`);
+                        }
+                    }
+                }
+
+                if (was_quoted) {
+                    fields.push(field.length === 0 ? this._options.empty_value : field);
+                } else {
+                    fields.push(field.length === 0 ? this._options.nil_value : field);
+                }
+
+                if (this._pos < len && src.startsWith(col_sep, this._pos)) {
+                    this._pos += col_sep_len;
+                    if (this._pos >= len || this._matchRowSep(this._pos) > 0) {
+                        fields.push(this._options.nil_value);
+                        if (this._pos < len) {
+                            this._pos += this._matchRowSep(this._pos);
+                        }
+                        break;
+                    }
+                    continue;
+                }
+
+                const eol_len = this._matchRowSep(this._pos);
+                if (eol_len > 0) {
+                    this._pos += eol_len;
+                    break;
+                }
+
+                if (this._pos >= len) {
+                    break;
+                }
+            }
+
+            if (physical_lines_in_record > 0) {
+                this._lineno += physical_lines_in_record;
+            }
+            return {
+                fields,
+                raw_line: src.slice(record_start, this._pos),
+            };
+        }
+    }
+
+    /**
+     * @private
+     */
+    _matchRowSep(pos) {
+        const src = this._source;
+        if (pos >= src.length) {
+            return 0;
+        }
+        const row_sep = this._options.row_sep;
+        if (row_sep === 'auto') {
+            if (src[pos] === '\r') {
+                return src[pos + 1] === '\n' ? 2 : 1;
+            }
+            if (src[pos] === '\n') {
+                return 1;
+            }
+            return 0;
+        }
+        return src.startsWith(row_sep, pos) ? row_sep.length : 0;
+    }
+
+    /**
+     * @private
+     */
+    _findLineBreakPos(pos) {
+        const src = this._source;
+        const len = src.length;
+        let i = pos;
+        while (i < len) {
+            const eol = this._matchRowSep(i);
+            if (eol > 0) {
+                return { line_end: i, next_pos: i + eol };
+            }
+            if (src[i] === '\r') {
+                const next = src[i + 1] === '\n' ? i + 2 : i + 1;
+                return { line_end: i, next_pos: next };
+            }
+            if (src[i] === '\n') {
+                return { line_end: i, next_pos: i + 1 };
+            }
+            i += 1;
+        }
+        return { line_end: len, next_pos: len };
+    }
+
+    /**
+     * @private
+     */
+    static _matchesSkipLines(line, matcher) {
+        if (matcher instanceof RegExp) {
+            const re = matcher.global ? new RegExp(matcher.source, matcher.flags.replace('g', '')) : matcher;
+            return re.test(line);
+        }
+        if (typeof matcher === 'string') {
+            return line.includes(matcher);
+        }
+        return false;
+    }
+
+    /**
+     * @private
+     */
+    static _applyHeaderConverter(converter, header, info) {
+        if (typeof converter === 'function') {
+            return String(converter(header, info));
+        }
+        const name = String(converter);
+        if (name === 'downcase') {
+            return String(header).toLowerCase();
+        }
+        if (name === 'symbol' || name === 'downcase_underscore') {
+            return String(header)
+                .trim()
+                .toLowerCase()
+                .replace(/\s+/g, '_')
+                .replace(/[^a-z0-9_]/g, '');
+        }
+        throw new Error(`ArgumentError (unknown header converter: ${name})`);
+    }
+
+    /**
+     * @private
+     */
+    static _applyFieldConverter(converter, value, info) {
+        if (typeof converter === 'function') {
+            return converter(value, info);
+        }
+        if (typeof value !== 'string') {
+            return value;
+        }
+        const name = String(converter);
+        if (name === 'integer') {
+            if (/^[+-]?\d+$/.test(value)) {
+                return parseInt(value, 10);
+            }
+            return value;
+        }
+        if (name === 'float') {
+            if (/^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(value)) {
+                return parseFloat(value);
+            }
+            return value;
+        }
+        if (name === 'numeric') {
+            if (/^[+-]?\d+$/.test(value)) {
+                return parseInt(value, 10);
+            }
+            if (/^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(value)) {
+                return parseFloat(value);
+            }
+            return value;
+        }
+        if (name === 'date') {
+            if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+                const d = new Date(`${value}T00:00:00.000Z`);
+                if (!Number.isNaN(d.getTime())) {
+                    return d;
+                }
+            }
+            return value;
+        }
+        if (name === 'date_time') {
+            if (/^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?$/.test(value)) {
+                const d = new Date(value.includes('T') || value.includes(' ') ? value : `${value}T00:00:00.000Z`);
+                if (!Number.isNaN(d.getTime())) {
+                    return d;
+                }
+            }
+            return value;
+        }
+        if (name === 'all') {
+            const num_val = CSV._applyFieldConverter('numeric', value, info);
+            if (num_val !== value) {
+                return num_val;
+            }
+            return CSV._applyFieldConverter('date_time', value, info);
+        }
+        throw new Error(`ArgumentError (unknown converter: ${name})`);
+    }
+
+    /**
+     * @private
+     */
+    static _normalizeListOption(opt) {
+        if (opt === null || typeof opt === 'undefined' || opt === false) {
+            return [];
+        }
+        if (Array.isArray(opt)) {
+            return opt.slice();
+        }
+        return [opt];
+    }
+
+    /**
+     * @private
+     */
+    static _normalizeOptions(options) {
+        const opts = options || {};
+        const col_sep = typeof opts.col_sep !== 'undefined' ? String(opts.col_sep) : ',';
+        if (col_sep.length === 0) {
+            throw new Error('ArgumentError (col_sep must not be empty)');
+        }
+        const row_sep = typeof opts.row_sep !== 'undefined' ? String(opts.row_sep) : 'auto';
+        if (row_sep.length === 0) {
+            throw new Error('ArgumentError (row_sep must not be empty)');
+        }
+        let quote_char = '"';
+        if (Object.prototype.hasOwnProperty.call(opts, 'quote_char')) {
+            if (opts.quote_char === null) {
+                quote_char = null;
+            } else {
+                quote_char = String(opts.quote_char);
+                if (quote_char.length !== 1) {
+                    throw new Error('ArgumentError (quote_char has to be a single character String or null)');
+                }
+            }
+        }
+        const headers = Object.prototype.hasOwnProperty.call(opts, 'headers') ? opts.headers : false;
+        if (headers !== false && headers !== true && !Array.isArray(headers)) {
+            throw new Error(`ArgumentError (invalid headers option: ${headers})`);
+        }
+        const encoding = typeof opts.encoding === 'string' ? opts.encoding : 'utf8';
+        return {
+            col_sep,
+            row_sep,
+            quote_char,
+            headers,
+            return_headers: Boolean(opts.return_headers),
+            write_headers: Boolean(opts.write_headers),
+            skip_blanks: Boolean(opts.skip_blanks),
+            skip_lines: typeof opts.skip_lines !== 'undefined' ? opts.skip_lines : null,
+            liberal_parsing: Boolean(opts.liberal_parsing),
+            force_quotes: Boolean(opts.force_quotes),
+            unconverted_fields: Boolean(opts.unconverted_fields),
+            converters: CSV._normalizeListOption(opts.converters),
+            header_converters: CSV._normalizeListOption(opts.header_converters),
+            max_field_size: typeof opts.max_field_size === 'number' ? opts.max_field_size : null,
+            field_size_limit: typeof opts.field_size_limit === 'number' ? opts.field_size_limit : null,
+            nil_value: Object.prototype.hasOwnProperty.call(opts, 'nil_value') ? opts.nil_value : null,
+            empty_value: Object.prototype.hasOwnProperty.call(opts, 'empty_value') ? opts.empty_value : '',
+            encoding,
+        };
+    }
+
+    /**
+     * @private
+     */
+    static _assertPath(file_path) {
+        if (typeof file_path !== 'string') {
+            throw new Error(`TypeError (no implicit conversion of ${Typifier.getType(file_path)} into String)`);
+        }
+        if (file_path.includes('\0')) {
+            throw new Error('ArgumentError (path name contains null byte)');
+        }
+        return file_path;
+    }
+}
+
+if (typeof RubyNice !== 'undefined') {
+    RubyNice.CSV = CSV;
+}
 
 
 

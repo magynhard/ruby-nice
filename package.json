@@ -137,6 +137,126 @@
         "default": "./src/ruby-nice/number.js"
       }
     },
+    "./date": {
+      "import": {
+        "types": "./types/date.d.mts",
+        "default": "./src/ruby-nice/date.js"
+      },
+      "require": {
+        "types": "./types/date.d.cts",
+        "default": "./src/ruby-nice/date.js"
+      }
+    },
+    "./set": {
+      "import": {
+        "types": "./types/set.d.mts",
+        "default": "./src/ruby-nice/set.js"
+      },
+      "require": {
+        "types": "./types/set.d.cts",
+        "default": "./src/ruby-nice/set.js"
+      }
+    },
+    "./secure-random": {
+      "import": {
+        "types": "./types/secure-random.d.mts",
+        "default": "./src/ruby-nice/secure-random.js"
+      },
+      "require": {
+        "types": "./types/secure-random.d.cts",
+        "default": "./src/ruby-nice/secure-random.js"
+      }
+    },
+    "./regexp": {
+      "import": {
+        "types": "./types/regexp.d.mts",
+        "default": "./src/ruby-nice/regexp.js"
+      },
+      "require": {
+        "types": "./types/regexp.d.cts",
+        "default": "./src/ruby-nice/regexp.js"
+      }
+    },
+    "./shellwords": {
+      "import": {
+        "types": "./types/shellwords.d.mts",
+        "default": "./src/ruby-nice/shellwords.js"
+      },
+      "require": {
+        "types": "./types/shellwords.d.cts",
+        "default": "./src/ruby-nice/shellwords.js"
+      }
+    },
+    "./base64": {
+      "import": {
+        "types": "./types/base64.d.mts",
+        "default": "./src/ruby-nice/base64.js"
+      },
+      "require": {
+        "types": "./types/base64.d.cts",
+        "default": "./src/ruby-nice/base64.js"
+      }
+    },
+    "./digest": {
+      "import": {
+        "types": "./types/digest.d.mts",
+        "default": "./src/ruby-nice/digest.js"
+      },
+      "require": {
+        "types": "./types/digest.d.cts",
+        "default": "./src/ruby-nice/digest.js"
+      }
+    },
+    "./range": {
+      "import": {
+        "types": "./types/range.d.mts",
+        "default": "./src/ruby-nice/range.js"
+      },
+      "require": {
+        "types": "./types/range.d.cts",
+        "default": "./src/ruby-nice/range.js"
+      }
+    },
+    "./pathname": {
+      "import": {
+        "types": "./types/pathname.d.mts",
+        "default": "./src/ruby-nice/pathname.js"
+      },
+      "require": {
+        "types": "./types/pathname.d.cts",
+        "default": "./src/ruby-nice/pathname.js"
+      }
+    },
+    "./csv": {
+      "import": {
+        "types": "./types/csv.d.mts",
+        "default": "./src/ruby-nice/csv.js"
+      },
+      "require": {
+        "types": "./types/csv.d.cts",
+        "default": "./src/ruby-nice/csv.js"
+      }
+    },
+    "./tempfile": {
+      "import": {
+        "types": "./types/tempfile.d.mts",
+        "default": "./src/ruby-nice/tempfile.js"
+      },
+      "require": {
+        "types": "./types/tempfile.d.cts",
+        "default": "./src/ruby-nice/tempfile.js"
+      }
+    },
+    "./process": {
+      "import": {
+        "types": "./types/process.d.mts",
+        "default": "./src/ruby-nice/process.js"
+      },
+      "require": {
+        "types": "./types/process.d.cts",
+        "default": "./src/ruby-nice/process.js"
+      }
+    },
     "./*": "./src/ruby-nice/*.js"
   },
   "main": "src/ruby-nice/ruby-nice.js",

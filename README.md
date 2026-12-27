@@ -50,7 +50,7 @@ in `camelCase`:
 | Loops should start with `for`, but they would collide with java script methods, e.g. forEach()<br>In cases of collissions, the orignal ruby name remains if possible. Some other cases have new names. | `[].each` / `[].each_with_index`              | `[1,2,3].eachWithIndex()`                       | 
 | Bang methods mutating in place (`Array` and plain `Object` only) | `[1, nil].compact!` | `[1, null].compactBang()` |
 
-In addition to idiomatic `camelCase` methods, patched JS built-ins (`Array.prototype`, `Object.prototype`, `String.prototype`, `Number.prototype`, and `globalThis.Math`) always register a 1:1 Ruby mirror prefixed with `rb_<snake_case>` (`?` &rarr; `__q`, `!` &rarr; `__b`), e.g. `rb_each_with_index()`, `rb_empty__q()`, `rb_compact__b()`, and `Math.rb_log()`. Native JS methods are never overwritten; colliding Ruby methods (such as `Array#rb_reverse`, `Array#rb_sort`, `String#rb_split`, `String#rb_slice`, `String#rb_sub`) are exposed via their `rb_*` mirrors, while `RubyNice.*` static classes (`File`, `Dir`, `FileUtils`, `Env`, `System`, `RubyNice.Math`) expose pure `camelCase` methods only.
+In addition to idiomatic `camelCase` methods, patched JS built-ins (`Array.prototype`, `Object.prototype`, `String.prototype`, `Number.prototype`, `Date.prototype`, `Set.prototype`, `RegExp.prototype`, and hybrid `globalThis.Math` / `globalThis.RegExp`) always register a 1:1 Ruby mirror prefixed with `rb_<snake_case>` (`?` &rarr; `__q`, `!` &rarr; `__b`), e.g. `rb_each_with_index()`, `rb_empty__q()`, `rb_compact__b()`, `Math.rb_log()`, and `RegExp.rb_escape()`. Native JS methods are never overwritten; colliding Ruby methods (such as `Array#rb_reverse`, `Array#rb_sort`, `String#rb_split`, `Date#rb_year`, `Set#rb_union`) are exposed via their `rb_*` mirrors, while `RubyNice.*` classes (`File`, `Dir`, `FileUtils`, `Env`, `System`, `RubyNice.Math`, `RubyNice.Regexp`, `SecureRandom`, `Shellwords`, `Base64`, `Digest`, `RubyNice.Range`, `Pathname`, `CSV`, `Tempfile`, `Process`) expose pure `camelCase` methods only (zero `rb_` aliases, with instantiable classes supporting both `new ClassName(...)` and `ClassName.new(...)`).
 
 ### TypeScript support
 
@@ -169,9 +169,9 @@ npm install ruby-nice
 
 ### Browser
 
-The browser build contains the core patches (`Array`, `Object`, `String`, `Number`, and hybrid-patched `Math`), `RubyNice.Math`, and the `RubyNice` environment helpers (`File`, `Dir`, `FileUtils`, `Env` and `System` are Node.js-only). Minified builds target ES2020 (no ES5 transpilation).
+The browser build contains the core prototype patches (`Array`, `Object`, `String`, `Number`, `Date`, `Set`, `RegExp`, and hybrid-patched `Math` / `RegExp`) plus the browser-safe `RubyNice.*` classes (`RubyNice.Math`, `RubyNice.Regexp`, `SecureRandom`, `Shellwords`, `Base64`, `RubyNice.Range`, and in-memory `CSV`) and `RubyNice` environment helpers. `File`, `Dir`, `FileUtils`, `Env`, `System`, `Digest`, `Pathname`, `Tempfile`, and `Process` (as well as `CSV` file-I/O methods) are Node.js-only. Minified builds target ES2020 (no ES5 transpilation).
 
-When using a bundler (e.g. Vite, webpack, esbuild, Rollup) with browser conditions enabled, `import 'ruby-nice'` automatically resolves via the `"browser"` export condition to the browser-safe entry point (`RubyNice` + `RubyNice.Math` + core prototype patches, without Node built-ins).
+When using a bundler (e.g. Vite, webpack, esbuild, Rollup) with browser conditions enabled, `import 'ruby-nice'` automatically resolves via the `"browser"` export condition to the browser-safe entry point (`RubyNice` + browser-safe `RubyNice.*` classes + core prototype patches, without Node built-ins).
 
 For direct `<script>` usage, download the latest [release on Github](https://github.com/magynhard/ruby-nice/releases) or use the files in `dist/` (`ruby-nice.js`, `ruby-nice.min.js`, `ruby-nice.bundle.js`, `ruby-nice.bundle.min.js`):
 
@@ -192,11 +192,16 @@ If you prefer minified builds, use the `*.min.js` version. Be aware that they do
 
 ### Feature set
 
-* Core prototype patches & `rb_<snake_case>` mirrors (`Array`, `Object` with shallow `mapObject`/`filterObject`, `String`, `Number` with 100% portable `Float`/`Integer`, hybrid `Math` with 100% portable `Math`)
-* Node.js static classes (`Dir` with 100% portable coverage, `Env`, `File`, `FileUtils`, `System`) and universal `RubyNice.Math`
+* Core prototype patches & `rb_<snake_case>` mirrors (`Array`, `Object` with shallow `mapObject`/`filterObject`, `String`, `Number` with 100% portable `Float`/`Integer`, `Date` (`Time`/`Date`), `Set`, hybrid `Math`, hybrid `RegExp`)
+* Browser-safe `RubyNice.*` classes (`RubyNice.Math`, `RubyNice.Regexp`, `SecureRandom`, `Shellwords`, `Base64`, `RubyNice.Range`, in-memory `CSV`)
+* Node.js-only `RubyNice.*` static and instantiable classes (`Dir`, `Env`, `File`, `FileUtils`, `System`, `Digest`, `Pathname`, `Tempfile`, `Process`, plus `CSV` file-I/O methods)
 * TypeScript `.d.ts` / `.d.mts` / `.d.cts` definitions and browser bundler `"browser"` export condition
 * Classes
     * [Array](doc/array.jsdoc.md)
+    * [Base64](doc/base64.jsdoc.md)
+    * [CSV](doc/csv.jsdoc.md)
+    * [Date](doc/date.jsdoc.md)
+    * [Digest](doc/digest.jsdoc.md)
     * [Dir](doc/dir.jsdoc.md)
     * [Env](doc/env.jsdoc.md)
     * [File](doc/file.jsdoc.md)
@@ -204,8 +209,17 @@ If you prefer minified builds, use the `*.min.js` version. Be aware that they do
     * [Math](doc/math.jsdoc.md)
     * [Number](doc/number.jsdoc.md)
     * [Object](doc/object.jsdoc.md)
+    * [Pathname](doc/pathname.jsdoc.md)
+    * [Process](doc/process.jsdoc.md)
+    * [Range](doc/range.jsdoc.md)
+    * [Regexp](doc/regexp.jsdoc.md)
+    * [RubyNice](doc/ruby-nice.jsdoc.md)
+    * [SecureRandom](doc/secure-random.jsdoc.md)
+    * [Set](doc/set.jsdoc.md)
+    * [Shellwords](doc/shellwords.jsdoc.md)
     * [String](doc/string.jsdoc.md)
     * [System](doc/system.jsdoc.md)
+    * [Tempfile](doc/tempfile.jsdoc.md)
 * [Ruby 4.0 Coverage Matrix](doc/coverage/README.md)
 * [Changelog](CHANGELOG.md)
 

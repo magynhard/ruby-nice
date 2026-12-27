@@ -34,6 +34,14 @@ const core_source_files = [
     './src/ruby-nice/array.js',
     './src/ruby-nice/string.js',
     './src/ruby-nice/number.js',
+    './src/ruby-nice/date.js',
+    './src/ruby-nice/set.js',
+    './src/ruby-nice/regexp.js',
+    './src/ruby-nice/secure-random.js',
+    './src/ruby-nice/shellwords.js',
+    './src/ruby-nice/base64.js',
+    './src/ruby-nice/range.js',
+    './src/ruby-nice/csv.js',
 ];
 
 const builds = {
@@ -141,7 +149,30 @@ async function main() {
 
         if (build_key === 'bundle') {
             console.log(`${chalk.yellow('    - browser ESM (.mjs)')} ...`);
-            const mjs_code = header + raw_code + '\nRubyNice.RubyNice = RubyNice;\nconst _RubyNiceMath = RubyNice.Math;\nexport default RubyNice;\nexport { RubyNice, _RubyNiceMath as Math };\n';
+            const mjs_exports = [
+                '',
+                'RubyNice.RubyNice = RubyNice;',
+                'const _RubyNiceMath = RubyNice.Math;',
+                'const _RubyNiceRegexp = RubyNice.Regexp;',
+                'const _RubyNiceSecureRandom = RubyNice.SecureRandom;',
+                'const _RubyNiceShellwords = RubyNice.Shellwords;',
+                'const _RubyNiceBase64 = RubyNice.Base64;',
+                'const _RubyNiceRange = RubyNice.Range;',
+                'const _RubyNiceCSV = RubyNice.CSV;',
+                'export default RubyNice;',
+                'export {',
+                '    RubyNice,',
+                '    _RubyNiceMath as Math,',
+                '    _RubyNiceRegexp as Regexp,',
+                '    _RubyNiceSecureRandom as SecureRandom,',
+                '    _RubyNiceShellwords as Shellwords,',
+                '    _RubyNiceBase64 as Base64,',
+                '    _RubyNiceRange as Range,',
+                '    _RubyNiceCSV as CSV,',
+                '};',
+                '',
+            ].join('\n');
+            const mjs_code = header + raw_code + mjs_exports;
             fs.writeFileSync(build_destination_dir + 'ruby-nice.bundle.mjs', mjs_code, 'utf8');
 
             console.log(`${chalk.yellow('    - browser CJS (.cjs)')} ...`);

@@ -41,7 +41,18 @@ function beautifyDoc(file) {
     const kind_line_regex = /^[\n\r]\*\*Kind[^\n\r]*[\n\r]/gms;
     const arrow_right_char_regex = /⇒/g;
     const class_name = file.split('/').getLast().split('.').getFirst().toPascalCase();
-    const anchor_name = file.endsWith("math.jsdoc.md") ? "RubyNice.Math" : class_name;
+    let anchor_name = class_name;
+    if (file.endsWith("math.jsdoc.md")) {
+        anchor_name = "RubyNice.Math";
+    } else if (file.endsWith("range.jsdoc.md")) {
+        anchor_name = "RubyNice.Range";
+    } else if (file.endsWith("regexp.jsdoc.md")) {
+        anchor_name = "RegExp";
+    } else if (file.endsWith("csv.jsdoc.md")) {
+        anchor_name = "CSV";
+    } else if (file.endsWith("digest.jsdoc.md")) {
+        anchor_name = "DigestBase";
+    }
     const escaped_anchor_name = anchor_name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const function_description_regex = new RegExp(`## Classes.*<a name="${escaped_anchor_name}"><\\/a>`, 'gms');
     let data = fs.readFileSync(file, 'utf-8').toString();
@@ -54,6 +65,12 @@ function beautifyDoc(file) {
     }
     if(file.endsWith("math.jsdoc.md")) {
         data = data.replace(/RubyNiceMath/g,'RubyNice.Math');
+    }
+    if(file.endsWith("regexp.jsdoc.md")) {
+        data = data.replace(/RubyNiceRegexp/g,'RubyNice.Regexp');
+    }
+    if(file.endsWith("range.jsdoc.md")) {
+        data = data.replace(/RubyNiceRange/g,'RubyNice.Range');
     }
     data = data.replace(function_description_regex, `<a name="${anchor_name}"></a>`);
     const member_names = new Set(['value']);

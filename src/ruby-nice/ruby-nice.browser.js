@@ -6,11 +6,25 @@ if (typeof module !== 'undefined' && module.exports) {
     require('./object');
     require('./string');
     require('./number');
+    require('./date');
+    require('./set');
     var RubyNiceMath = require('./math');
+    var RubyNiceRegexp = require('./regexp');
+    var SecureRandom = require('./secure-random');
+    var Shellwords = require('./shellwords');
+    var Base64 = require('./base64');
+    var RubyNiceRange = require('./range');
+    var CSV = require('./csv');
     module.exports = RubyNice;
     // reassign workaround for default require (backward compatibility)
     exports = module.exports;
     exports.RubyNice = RubyNice;
     exports.Math = RubyNiceMath;
+    exports.Regexp = RubyNiceRegexp;
+    exports.SecureRandom = SecureRandom;
+    exports.Shellwords = Shellwords;
+    exports.Base64 = Base64;
+    exports.Range = RubyNiceRange;
+    exports.CSV = CSV;
 }
 //<!-- /MODULE -->//

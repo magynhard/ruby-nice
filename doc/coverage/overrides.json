@@ -356,5 +356,178 @@
     "native": {},
     "not_portable": {},
     "planned_names": {}
+  },
+  "Time": {
+    "native": {},
+    "not_portable": {
+      "deconstruct_keys": "Ruby pattern matching protocol",
+      "eql?": "Ruby object equality protocol",
+      "hash": "Ruby object hashing",
+      "inspect": "Ruby debug representation",
+      "to_datetime": "JS has no separate DateTime class",
+      "to_r": "JS has no Rational type"
+    },
+    "planned_names": {}
+  },
+  "Date": {
+    "native": {},
+    "not_portable": {
+      "deconstruct_keys": "Ruby pattern matching protocol",
+      "england": "Ruby historical Julian/Gregorian calendar reform day",
+      "eql?": "Ruby object equality protocol",
+      "gregorian": "Ruby historical Julian/Gregorian calendar reform day",
+      "hash": "Ruby object hashing",
+      "infinite?": "JS Date has no Date::Infinity representation",
+      "inspect": "Ruby debug representation",
+      "italy": "Ruby historical Julian/Gregorian calendar reform day",
+      "julian": "Ruby historical Julian/Gregorian calendar reform day",
+      "marshal_dump": "Ruby Marshal serialization protocol",
+      "marshal_load": "Ruby Marshal serialization protocol",
+      "new_start": "Ruby historical Julian/Gregorian calendar reform day",
+      "start": "Ruby historical Julian/Gregorian calendar reform day",
+      "to_datetime": "JS has no separate DateTime class"
+    },
+    "planned_names": {}
+  },
+  "Set": {
+    "native": {},
+    "not_portable": {
+      "eql?": "Ruby object equality protocol",
+      "hash": "Ruby object hashing",
+      "inspect": "Ruby debug representation"
+    },
+    "planned_names": {}
+  },
+  "Regexp": {
+    "native": {},
+    "not_portable": {
+      ".timeout": "Ruby Regexp match timeout setting (not supported in JS RegExp)",
+      ".timeout=": "Ruby Regexp match timeout setting (not supported in JS RegExp)",
+      "#eql?": "Ruby object equality protocol",
+      "#hash": "Ruby object hashing",
+      "#inspect": "Ruby debug representation",
+      "#timeout": "Ruby Regexp match timeout setting (not supported in JS RegExp)"
+    },
+    "planned_names": {}
+  },
+  "SecureRandom": {
+    "native": {},
+    "not_portable": {
+      "gen_random": "Ruby internal RNG seed helper"
+    },
+    "planned_names": {}
+  },
+  "Shellwords": {
+    "native": {},
+    "not_portable": {},
+    "planned_names": {}
+  },
+  "Base64": {
+    "native": {},
+    "not_portable": {},
+    "planned_names": {}
+  },
+  "Digest": {
+    "native": {},
+    "not_portable": {
+      ".const_missing": "Ruby dynamic constant lookup hook"
+    },
+    "planned_names": {}
+  },
+  "Range": {
+    "native": {},
+    "not_portable": {
+      "eql?": "Ruby object equality protocol",
+      "hash": "Ruby object hashing",
+      "inspect": "Ruby debug representation"
+    },
+    "planned_names": {}
+  },
+  "Pathname": {
+    "native": {},
+    "not_portable": {
+      "#eql?": "Ruby object equality protocol",
+      "#freeze": "Ruby object freezing semantics",
+      "#hash": "Ruby object hashing",
+      "#inspect": "Ruby debug representation",
+      "#lchmod": "POSIX symlink chmod syscall (not exposed on Node node:fs on Linux)",
+      "#lchown": "POSIX symlink chown syscall (not exposed on Node node:fs on Linux)",
+      "#open": "Ruby IO file handle streaming API",
+      "#opendir": "Ruby Dir handle streaming API",
+      "#sysopen": "POSIX low-level fd open"
+    },
+    "planned_names": {}
+  },
+  "CSV": {
+    "native": {},
+    "not_portable": {
+      "#binmode": "Ruby IO stream delegation method",
+      "#binmode?": "Ruby IO stream delegation method",
+      "#close_read": "Ruby IO stream delegation method",
+      "#close_write": "Ruby IO stream delegation method",
+      "#encoding": "Ruby encoding model (JS uses UTF-16)",
+      "#eof": "Ruby IO stream delegation method (use isEof())",
+      "#external_encoding": "Ruby encoding model (JS uses UTF-16)",
+      "#fcntl": "POSIX fcntl(2) IO stream syscall",
+      "#fileno": "POSIX file descriptor IO stream delegation",
+      "#flock": "POSIX flock(2) IO stream syscall",
+      "#flush": "Ruby IO stream delegation method",
+      "#fsync": "Ruby IO stream delegation method",
+      "#inspect": "Ruby debug representation",
+      "#internal_encoding": "Ruby encoding model (JS uses UTF-16)",
+      "#ioctl": "POSIX ioctl(2) IO stream syscall",
+      "#isatty": "POSIX tty IO stream check",
+      "#path": "Ruby IO stream delegation method",
+      "#pid": "Ruby IO subprocess pid delegation",
+      "#pos": "Ruby IO stream byte offset delegation",
+      "#pos=": "Ruby IO stream byte offset delegation",
+      "#reopen": "Ruby IO stream reopening method",
+      "#seek": "Ruby IO stream seek delegation",
+      "#stat": "Ruby IO stream stat delegation",
+      "#sync": "Ruby IO stream buffering mode",
+      "#sync=": "Ruby IO stream buffering mode",
+      "#tell": "Ruby IO stream byte offset delegation",
+      "#to_i": "POSIX file descriptor IO stream delegation",
+      "#to_io": "Ruby IO coercion protocol",
+      "#truncate": "Ruby IO stream truncation delegation",
+      "#tty?": "POSIX tty IO stream check"
+    },
+    "planned_names": {
+      "#convert": "convert",
+      "#header_convert": "headerConvert"
+    }
+  },
+  "Tempfile": {
+    "native": {},
+    "not_portable": {
+      "#_close": "Ruby Tempfile internal implementation helper",
+      "#finalizer_manager": "Ruby Tempfile internal implementation helper",
+      "#mode": "Ruby Tempfile internal implementation helper",
+      "#opts": "Ruby Tempfile internal implementation helper",
+      "#unlinked": "Ruby Tempfile internal implementation helper"
+    },
+    "planned_names": {}
+  },
+  "Process": {
+    "native": {},
+    "not_portable": {
+      "_fork": "Node.js single-threaded event loop has no POSIX fork(2)",
+      "daemon": "Node.js single-threaded event loop has no POSIX daemonize",
+      "fork": "Node.js single-threaded event loop has no POSIX fork(2)",
+      "getpgid": "POSIX process-group syscall not exposed by Node.js",
+      "getpgrp": "POSIX process-group syscall not exposed by Node.js",
+      "getrlimit": "POSIX resource limit syscall not exposed by Node.js",
+      "getsid": "POSIX session-id syscall not exposed by Node.js",
+      "groups=": "Ruby group-table mutator not exposed portably in Node.js",
+      "initgroups": "POSIX initgroups(3) not exposed by Node.js",
+      "maxgroups": "Ruby group-table limit not exposed portably in Node.js",
+      "maxgroups=": "Ruby group-table limit not exposed portably in Node.js",
+      "setpgid": "POSIX process-group syscall not exposed by Node.js",
+      "setpgrp": "POSIX process-group syscall not exposed by Node.js",
+      "setrlimit": "POSIX resource limit syscall not exposed by Node.js",
+      "setsid": "POSIX session-id syscall not exposed by Node.js",
+      "warmup": "Ruby GC/VM warmup hint"
+    },
+    "planned_names": {}
   }
 }

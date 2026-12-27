@@ -6,6 +6,16 @@ import RubyNiceDefault, {
     FileUtils,
     Math as RMath,
     System,
+    SecureRandom,
+    Regexp as RRegexp,
+    Shellwords,
+    Base64,
+    Digest,
+    Range as RRange,
+    Pathname,
+    CSV,
+    Tempfile,
+    Process as RProcess,
 } from 'ruby-nice';
 import RubyNiceClassSub from 'ruby-nice/ruby-nice-class';
 import DirSub from 'ruby-nice/dir';
@@ -18,6 +28,19 @@ import ObjectPatch from 'ruby-nice/object';
 import ArrayPatch from 'ruby-nice/array';
 import StringPatch from 'ruby-nice/string';
 import NumberPatch from 'ruby-nice/number';
+import DatePatch from 'ruby-nice/date';
+import SetPatch from 'ruby-nice/set';
+import SecureRandomSub from 'ruby-nice/secure-random';
+import RegexpSub from 'ruby-nice/regexp';
+import ShellwordsSub from 'ruby-nice/shellwords';
+import Base64Sub from 'ruby-nice/base64';
+import DigestSub from 'ruby-nice/digest';
+import RangeSub from 'ruby-nice/range';
+import PathnameSub from 'ruby-nice/pathname';
+import CSVSub from 'ruby-nice/csv';
+import TempfileSub from 'ruby-nice/tempfile';
+import ProcessSub from 'ruby-nice/process';
+import type BrowserDefault from '../../types/browser.mjs';
 
 // Root & subpath World 2 checks
 const version: string = RubyNiceDefault.getVersion();
@@ -71,12 +94,39 @@ const sys_code: number = SystemSub.system('true');
 const sys_exec = System.exec('echo hi');
 const sys_user: string = System.getUserName();
 
+const sr_bytes: Uint8Array = SecureRandom.bytes(16);
+const sr_an: string = SecureRandomSub.alphanumeric(12);
+const sr_uv7: string = SecureRandom.uuidV7();
+const re_esc: string = RRegexp.escape('a.b');
+const re_compile: RegExp = RegexpSub.compile('foo', RRegexp.IGNORECASE);
+const sw_join: string = Shellwords.join(['a', 'b c']);
+const sw_split: string[] = ShellwordsSub.split('a "b c"');
+const b64_enc: string = Base64.urlsafeEncode64('hi', { padding: false });
+const b64_dec: string = Base64Sub.urlsafeDecode64(b64_enc);
+const dig_hex: string = Digest.sha256('abc');
+const dig_inst = new DigestSub.SHA256();
+const dig_b64: string = dig_inst.update('abc').base64digest();
+const rng = RRange.new(1, 5);
+const rng_arr: number[] = new RangeSub(1, 4, true).toA();
+const pn = Pathname.new('package.json');
+const pn_join: string = pn.join('..').toS();
+const pn_stat = PathnameSub.pwd().stat();
+const csv_rows = CSV.parse('a,b\n1,2');
+const csv_tbl = CSVSub.table('data.csv');
+const csv_inst = CSV.new('x,y\n1,2');
+const tf = Tempfile.new(['pre', '.txt']);
+const tf_path: string | null = new TempfileSub('pre').getPath();
+const proc_pid: number = RProcess.pid();
+const proc_times = ProcessSub.times();
+
 // Patch module export names
-const patch_names: ['Object', 'Array', 'String', 'Number'] = [
+const patch_names: ['Object', 'Array', 'String', 'Number', 'Date', 'Set'] = [
     ObjectPatch,
     ArrayPatch,
     StringPatch,
     NumberPatch,
+    DatePatch,
+    SetPatch,
 ];
 
 // World 2 has zero rb_* mirrors
@@ -92,6 +142,40 @@ FileUtils.rb_pwd();
 RMath.rb_log(8, 2);
 // @ts-expect-error World 2 System has no rb_system
 System.rb_system('true');
+// @ts-expect-error World 2 SecureRandom has no rb_uuid
+SecureRandom.rb_uuid();
+// @ts-expect-error World 2 RubyNice.Regexp has no rb_escape
+RRegexp.rb_escape('a');
+// @ts-expect-error World 2 Shellwords has no rb_escape
+Shellwords.rb_escape('a');
+// @ts-expect-error World 2 Base64 has no rb_encode64
+Base64.rb_encode64('a');
+// @ts-expect-error World 2 Digest has no rb_sha256
+Digest.rb_sha256('a');
+// @ts-expect-error World 2 RubyNice.Range has no rb_to_a
+rng.rb_to_a();
+// @ts-expect-error World 2 Pathname has no rb_join
+pn.rb_join('a');
+// @ts-expect-error World 2 CSV has no rb_parse
+CSV.rb_parse('a');
+// @ts-expect-error World 2 Tempfile has no rb_path
+tf.rb_path();
+// @ts-expect-error World 2 Process has no rb_pid
+RProcess.rb_pid();
+
+// Browser bundle excludes Node-only classes
+const b_rng: typeof BrowserDefault.Range = RRange;
+const b_csv: typeof BrowserDefault.CSV = CSV;
+// @ts-expect-error Browser bundle excludes Digest
+type BadBrowserDigest = typeof BrowserDefault.Digest;
+// @ts-expect-error Browser bundle excludes Pathname
+type BadBrowserPathname = typeof BrowserDefault.Pathname;
+// @ts-expect-error Browser bundle excludes Tempfile
+type BadBrowserTempfile = typeof BrowserDefault.Tempfile;
+// @ts-expect-error Browser bundle excludes Process
+type BadBrowserProcess = typeof BrowserDefault.Process;
+// @ts-expect-error Browser bundle excludes File
+type BadBrowserFile = typeof BrowserDefault.File;
 
 // World 1 Object shallow semantics & methods
 const obj_with_fn = { fn: () => 1, label: 'ok', empty: null as null | string };
@@ -262,6 +346,35 @@ const g_ldexp: number = Math.ldexp(0.5, 4);
 const g_lgamma: [number, number] = Math.lgamma(5);
 const g_rb_log: number = Math.rb_log(8, 2);
 const g_rb_sqrt: number = Math.rb_sqrt(9);
+
+// World 1 Date
+const d = new Date('2024-03-03T12:00:00Z');
+const d_sun: boolean = d.isSunday();
+const d_rb_sun: boolean = d.rb_sunday__q();
+const d_fmt: string = d.strftime('%Y-%m-%d');
+const d_iso: string = d.iso8601(3);
+const d_mon: number = d.getMon();
+const d_yr: number = d.rb_year();
+const d_cw: number = d.getCweek();
+const d_step: Date = d.step(new Date('2024-03-05T12:00:00Z'), 1, () => true);
+
+// World 1 Set
+const s = new Set([1, 2, 3]);
+const s_empty: boolean = s.isEmpty();
+const s_cls: Record<string, Set<number>> = s.classify((x) => x % 2);
+const s_sub: boolean = s.isSubset(new Set([1, 2, 3, 4]));
+const s_rb_u: Set<number> = s.rb_union([4, 5]);
+const s_rb_del: Set<number> = s.rb_delete(1);
+
+// World 1 RegExp & globalThis.RegExp
+const r = /(?<a>\d+)/;
+const r_m: boolean = r.isMatch('a123');
+const r_rb_m: RegExpExecArray | null = r.rb_match('a123', 1);
+const r_nc: Record<string, number[]> = r.getNamedCaptures();
+const r_enc: string = r.getEncoding();
+const g_re_esc: string = RegExp.escape('a.b');
+const g_re_rb_esc: string = RegExp.rb_escape('a.b');
+const g_re_rb_last: RegExpExecArray | string[] | null = RegExp.rb_last_match();
 
 void [
     version,
@@ -453,4 +566,47 @@ void [
     g_lgamma,
     g_rb_log,
     g_rb_sqrt,
+    sr_bytes,
+    sr_an,
+    sr_uv7,
+    re_esc,
+    re_compile,
+    sw_join,
+    sw_split,
+    b64_enc,
+    b64_dec,
+    dig_hex,
+    dig_b64,
+    rng,
+    rng_arr,
+    pn_join,
+    pn_stat,
+    csv_rows,
+    csv_tbl,
+    csv_inst,
+    tf_path,
+    proc_pid,
+    proc_times,
+    b_rng,
+    b_csv,
+    d_sun,
+    d_rb_sun,
+    d_fmt,
+    d_iso,
+    d_mon,
+    d_yr,
+    d_cw,
+    d_step,
+    s_empty,
+    s_cls,
+    s_sub,
+    s_rb_u,
+    s_rb_del,
+    r_m,
+    r_rb_m,
+    r_nc,
+    r_enc,
+    g_re_esc,
+    g_re_rb_esc,
+    g_re_rb_last,
 ];

@@ -10,7 +10,7 @@ This document defines the runtime architecture, naming rules, property descripto
 
 ### World 1: Patched JS Built-ins
 
-Targets: `Object.prototype`, `Array.prototype`, `String.prototype`, `Number.prototype`, and `globalThis.Math`.
+Targets: `Object.prototype`, `Array.prototype`, `String.prototype`, `Number.prototype`, `Date.prototype`, `Set.prototype`, `RegExp.prototype`, and hybrid `globalThis.Math` & `globalThis.RegExp`.
 
 Every ported Ruby 4.0 method in World 1 exposes up to two entry points sharing a single function reference:
 
@@ -23,15 +23,21 @@ Every ported Ruby 4.0 method in World 1 exposes up to two entry points sharing a
    - Always registered on the World 1 target for every ported Ruby 4.0 method, allowing Ruby developers to call the exact Ruby method name deterministically even when JS collisions prevent a direct `camelCase` method (such as `Math.rb_log(8, 2)` or `Object.prototype.rb_map`).
    - Pure JS convenience helpers that have no Ruby 4.0 counterpart (e.g., `Object#getLast`, `Object#getSample`, `String#getFirst`, `String#getLast`, `String#getSample`) do **not** register `rb_*` mirrors.
 
-### World 2: Own `RubyNice.*` Static Classes
+### World 2: Own `RubyNice.*` Static & Instantiable Classes
 
-Targets: `File`, `Dir`, `FileUtils`, `Env`, `System`, and `RubyNice.Math` (`RubyNiceMath`).
+Targets:
+- **Static-only**: `File`, `Dir`, `FileUtils`, `Env`, `System`, `RubyNice.Math` (`RubyNiceMath`), `SecureRandom`, `Shellwords`, `Base64`, `Process`.
+- **Instantiable**: `RubyNice.Range` (`RubyNiceRange`), `Pathname`, `CSV`, `Tempfile`, `Digest` (`Digest.SHA256`, `Digest.SHA512`, `Digest.SHA384`, `Digest.SHA1`, `Digest.MD5`).
+- **Hybrid static class**: `RubyNice.Regexp` (`RubyNiceRegexp`, paired with World 1 `RegExp.prototype` and hybrid `globalThis.RegExp`).
 
-- Expose **pure `camelCase` static methods only**, with **zero `rb_` aliases**.
-- Do **not** patch colliding global constructors/objects such as `globalThis.File`.
+Contracts:
+- Expose **pure `camelCase` static and instance methods only**, with **zero `rb_` aliases**.
+- Instantiable classes support both `new ClassName(...)` and Ruby-idiomatic `ClassName.new(...)` static factory methods; loop callbacks support returning `false` to break.
+- Do **not** patch colliding `globalThis` constructors/objects (`File`, `Range`, `CSV`, `Base64`, `Process`, `Pathname`, `Tempfile`, `Digest`, `SecureRandom`, `Shellwords`).
+- **Browser bundle global-collision naming rule**: Classes whose names shadow browser/DOM/JS globals (`Math` → `RubyNiceMath`, `Regexp` → `RubyNiceRegexp`, `Range` → `RubyNiceRange`) declare `class RubyNice<Name>` (never top-level `class Math`, `class RegExp`, or `class Range`), and every browser-safe World 2 file attaches `RubyNice.<Name> = <ClassName>;` outside `//<!-- MODULE -->//`.
 - **Runtime environments**:
-  - `File`, `Dir`, `FileUtils`, `Env`, and `System` are **Node-only**: every public static method begins with `RubyNice.ensureRunningInNodeJs()`, and they are excluded from browser `dist/` bundles.
-  - `RubyNice.Math` (`src/ruby-nice/math.js`) is pure JavaScript, works identically in Node.js (CJS/ESM) and browser `dist/` bundles, and **never** calls `ensureRunningInNodeJs()`.
+  - `File`, `Dir`, `FileUtils`, `Env`, `System`, `Digest`, `Pathname`, `Tempfile`, and `Process` are **Node-only**: constructors and every public static/instance method call `RubyNice.ensureRunningInNodeJs()`, and they are excluded from browser `dist/` bundles.
+  - `RubyNice.Math`, `RubyNice.Regexp`, `SecureRandom`, `Shellwords`, `Base64`, `RubyNice.Range`, and in-memory `CSV` work identically in Node.js (CJS/ESM) and browser `dist/` bundles (`CSV` file-I/O methods guard with `RubyNice.ensureRunningInNodeJs()` and keep `require('fs')` inside `//<!-- MODULE -->//`).
 
 ---
 
@@ -95,7 +101,7 @@ Because `Object.prototype` properties appear on every object via prototype looku
 
 All World 1 patch registrations go through two static methods on `RubyNiceClass` in `src/ruby-nice/ruby-nice-class.js` (exposed globally as `var RubyNice = RubyNiceClass;` in both Node and concatenated browser builds, because `ruby-nice-class.js` is first in `scripts/build.js` `core_source_files`).
 
-Core patch files (`object.js`, `array.js`, `string.js`, `number.js`, `math.js`) import it inside their top `//<!-- MODULE -->//` block using `var`:
+Core patch files (`object.js`, `array.js`, `string.js`, `number.js`, `date.js`, `set.js`, `math.js`, `regexp.js`) import it inside their top `//<!-- MODULE -->//` block using `var`:
 
 ```js
 //<!-- MODULE --//
@@ -237,3 +243,9 @@ Registers a World 1 patch function once with zero duplicated implementation logi
 ### 6.5 `globalThis.Math` & `RubyNice.Math` (`src/ruby-nice/math.js`)
 
 See [`math.md`](math.md) for the complete 28-method hybrid patching specification.
+
+### 6.6 `Date.prototype`, `Set.prototype`, and `RegExp` (`date.js`, `set.js`, `regexp.js`)
+
+- `Date.prototype` (`src/ruby-nice/date.js`) registers Ruby `Time#` and portable `Date#` methods via `definePatchMethod`, leaving native `Date.prototype` methods (`getMonth`, `getDay`, `getFullYear`, etc.) untouched (`rb_year` uses `js_name = null`), and tracking UTC vs. local mode per instance in a `WeakSet`.
+- `Set.prototype` (`src/ruby-nice/set.js`) registers Ruby `Set#` methods via `definePatchMethod`, leaving all native ES2025 `Set.prototype` methods untouched and providing `rb_*`-only mirrors (`rb_union`, `rb_intersection`, `rb_difference`, `rb_delete`, `rb_clear`, `rb_include__q`, `rb_member__q`, `rb_each`, `rb_add`, `rb_append`, `rb_size`, `rb_length`) with `js_name = null`.
+- `RegExp` (`src/ruby-nice/regexp.js`) hybrid-patches `globalThis.RegExp` (leaving native `RegExp.lastMatch` and ES2025 `RegExp.escape` untouched while registering `rb_*` mirrors), patches `RegExp.prototype` with non-mutating `lastIndex` safety, and exposes `RubyNice.Regexp` (`RubyNiceRegexp`) with pure `camelCase` static methods.
