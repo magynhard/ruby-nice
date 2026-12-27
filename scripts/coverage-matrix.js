@@ -39,6 +39,14 @@ const CLASSES = [
     { name: 'CSV', file: 'csv.md', separators: ['.', '#'] },
     { name: 'Tempfile', file: 'tempfile.md', separators: ['.', '#'] },
     { name: 'Process', file: 'process.md', separator: '.' },
+    { name: 'CGI', file: 'cgi.md', separator: '.' },
+    { name: 'URI', file: 'uri.md', separators: ['.', '#'] },
+    { name: 'IPAddr', file: 'ipaddr.md', separators: ['.', '#'] },
+    { name: 'Zlib', file: 'zlib.md', separator: '.' },
+    { name: 'StringIO', file: 'stringio.md', separators: ['.', '#'] },
+    { name: 'Benchmark', file: 'benchmark.md', separators: ['.', '#'] },
+    { name: 'Logger', file: 'logger.md', separators: ['.', '#'] },
+    { name: 'StringScanner', file: 'string-scanner.md', separators: ['.', '#'] },
 ];
 
 const WORLD_1_CLASSES = new Set([
@@ -98,6 +106,14 @@ function refreshRubyMethods() {
         'require "pathname"',
         'require "csv"',
         'require "tempfile"',
+        'require "cgi/escape"',
+        'require "uri"',
+        'require "ipaddr"',
+        'require "zlib"',
+        'require "stringio"',
+        'require "benchmark"',
+        'require "logger"',
+        'require "strscan"',
         'tempfile_io_delegated = %w[read write puts print gets readlines each_line rewind seek tell pos flush fsync truncate eof? closed? stat chmod to_path]',
         'tempfile_own_i = Tempfile.instance_methods(false).select { |m| Tempfile.instance_method(m).owner == Tempfile }.map(&:to_s)',
         'data = {',
@@ -116,6 +132,14 @@ function refreshRubyMethods() {
         '    "CSV" => { "singleton" => CSV.singleton_methods(false).map(&:to_s).sort, "instance" => CSV.public_instance_methods(false).map(&:to_s).sort },',
         '    "Tempfile" => { "singleton" => Tempfile.singleton_methods(false).map(&:to_s).sort, "instance" => (tempfile_own_i | tempfile_io_delegated).sort },',
         '    "Process" => Process.singleton_methods(false).map(&:to_s).sort,',
+        '    "CGI" => CGI::Escape.instance_methods(false).map(&:to_s).sort,',
+        '    "URI" => { "singleton" => (URI.singleton_methods(false) | URI.private_instance_methods(false)).map(&:to_s).sort, "instance" => URI::Generic.public_instance_methods(false).map(&:to_s).sort },',
+        '    "IPAddr" => { "singleton" => IPAddr.singleton_methods(false).map(&:to_s).sort, "instance" => IPAddr.public_instance_methods(false).map(&:to_s).sort },',
+        '    "Zlib" => Zlib.singleton_methods(false).map(&:to_s).sort,',
+        '    "StringIO" => { "singleton" => StringIO.singleton_methods(false).map(&:to_s).sort, "instance" => StringIO.public_instance_methods(false).map(&:to_s).sort },',
+        '    "Benchmark" => { "singleton" => Benchmark.singleton_methods(false).map(&:to_s).sort, "instance" => Benchmark::Tms.public_instance_methods(false).map(&:to_s).sort },',
+        '    "Logger" => { "singleton" => Logger.singleton_methods(false).map(&:to_s).sort, "instance" => Logger.public_instance_methods(false).map(&:to_s).sort },',
+        '    "StringScanner" => { "singleton" => StringScanner.singleton_methods(false).map(&:to_s).sort, "instance" => StringScanner.public_instance_methods(false).map(&:to_s).sort },',
         '  })',
         '}',
         'puts JSON.pretty_generate(data)',
@@ -164,6 +188,14 @@ function scanPortedMethods() {
                     target_keys.push(`Digest.${ruby_method}`);
                 } else if (raw_class === 'Digest/Instance') {
                     target_keys.push(`Digest#${ruby_method}`);
+                } else if (raw_class === 'CGI/Escape') {
+                    target_keys.push(`CGI.${ruby_method}`);
+                } else if (raw_class === 'URI/Generic') {
+                    target_keys.push(kind === 'c' ? `URI.${ruby_method}` : `URI#${ruby_method}`);
+                } else if (raw_class === 'Zlib/Deflate' || raw_class === 'Zlib/Inflate') {
+                    target_keys.push(`Zlib.${ruby_method}`);
+                } else if (raw_class === 'Benchmark/Tms') {
+                    target_keys.push(`Benchmark#${ruby_method}`);
                 } else {
                     const separator = kind === 'c' ? '.' : '#';
                     target_keys.push(`${raw_class}${separator}${ruby_method}`);

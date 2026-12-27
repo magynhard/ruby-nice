@@ -23,6 +23,13 @@ import BrowserBundle, {
     Base64 as BrowserBase64,
     Range as BrowserRange,
     CSV as BrowserCSV,
+    CGI as BrowserCGI,
+    URI as BrowserURI,
+    IPAddr as BrowserIPAddr,
+    StringIO as BrowserStringIO,
+    Benchmark as BrowserBenchmark,
+    Logger as BrowserLogger,
+    StringScanner as BrowserStringScanner,
 } from '../../dist/ruby-nice.bundle.mjs';
 
 describe('Array', function () {
@@ -62,7 +69,15 @@ describe('Date, Set, Regexp, Range, CSV subpaths and browser ESM bundle', functi
         assert.equal(BrowserBase64.strictEncode64('hi'), 'aGk=');
         assert.deepEqual(BrowserRange.new(1, 3).toA(), [1, 2, 3]);
         assert.deepEqual(BrowserCSV.parse('a,b\n1,2'), [['a', 'b'], ['1', '2']]);
+        assert.equal(BrowserCGI.escapeHTML('<b>'), '&lt;b&gt;');
+        assert.equal(BrowserURI.join('https://example.com/a', 'b').toS(), 'https://example.com/b');
+        assert.equal(BrowserIPAddr.new('10.0.0.0/8').isInclude('10.2.3.4'), true);
+        assert.equal(BrowserStringIO.new('hi').read(), 'hi');
+        assert.equal(typeof BrowserBenchmark.realtime(() => 1), 'number');
+        assert.equal(BrowserLogger.new(null).getLevel(), 0);
+        assert.equal(BrowserStringScanner.new('abc').scan(/\w+/), 'abc');
         assert.equal(BrowserBundle.Digest, undefined);
+        assert.equal(BrowserBundle.Zlib, undefined);
         assert.equal(BrowserBundle.Pathname, undefined);
         assert.equal(BrowserBundle.Tempfile, undefined);
         assert.equal(BrowserBundle.Process, undefined);

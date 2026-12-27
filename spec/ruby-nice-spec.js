@@ -36,6 +36,14 @@ describe('RubyNice', function () {
             { path: '../src/ruby-nice/csv.js', key: 'CSV', method: 'parse' },
             { path: '../src/ruby-nice/tempfile.js', key: 'Tempfile', method: 'new' },
             { path: '../src/ruby-nice/process.js', key: 'Process', method: 'pid' },
+            { path: '../src/ruby-nice/cgi.js', key: 'CGI', method: 'escapeHTML' },
+            { path: '../src/ruby-nice/uri.js', key: 'URI', method: 'parse' },
+            { path: '../src/ruby-nice/ipaddr.js', key: 'IPAddr', method: 'new' },
+            { path: '../src/ruby-nice/zlib.js', key: 'Zlib', method: 'gzip' },
+            { path: '../src/ruby-nice/stringio.js', key: 'StringIO', method: 'new' },
+            { path: '../src/ruby-nice/benchmark.js', key: 'Benchmark', method: 'realtime' },
+            { path: '../src/ruby-nice/logger.js', key: 'Logger', method: 'new' },
+            { path: '../src/ruby-nice/string-scanner.js', key: 'StringScanner', method: 'new' },
         ];
         const entry_path = require.resolve('../src/ruby-nice/ruby-nice.js');
         for (const test_case of cases) {
@@ -170,6 +178,15 @@ describe('RubyNice', function () {
                 entry.CSV,
                 entry.Tempfile,
                 entry.Process,
+                entry.CGI,
+                entry.URI,
+                entry.IPAddr,
+                entry.Zlib,
+                entry.StringIO,
+                entry.Benchmark,
+                entry.Benchmark.Tms,
+                entry.Logger,
+                entry.StringScanner,
             ];
             for (const klass of world2_classes) {
                 const rb_static = Object.getOwnPropertyNames(klass).filter((k) => k.startsWith('rb_'));
@@ -202,6 +219,13 @@ describe('RubyNice', function () {
             expect(typeof browser_entry.Base64.encode64).toEqual('function');
             expect(browser_entry.Range.new(1, 3).toA()).toEqual([1, 2, 3]);
             expect(browser_entry.CSV.parse('a,b\n1,2')).toEqual([['a', 'b'], ['1', '2']]);
+            expect(browser_entry.CGI.escapeHTML('<b>')).toEqual('&lt;b&gt;');
+            expect(browser_entry.URI.join('https://example.com/a', 'b').toS()).toEqual('https://example.com/b');
+            expect(browser_entry.IPAddr.new('10.0.0.0/8').isInclude('10.1.2.3')).toEqual(true);
+            expect(browser_entry.StringIO.new('hi').read()).toEqual('hi');
+            expect(typeof browser_entry.Benchmark.realtime(() => 1)).toEqual('number');
+            expect(browser_entry.Logger.new(null).getLevel()).toEqual(0);
+            expect(browser_entry.StringScanner.new('abc').scan(/\w+/)).toEqual('abc');
 
             expect(browser_entry.Dir).toBeUndefined();
             expect(browser_entry.Env).toBeUndefined();
@@ -209,6 +233,7 @@ describe('RubyNice', function () {
             expect(browser_entry.FileUtils).toBeUndefined();
             expect(browser_entry.System).toBeUndefined();
             expect(browser_entry.Digest).toBeUndefined();
+            expect(browser_entry.Zlib).toBeUndefined();
             expect(browser_entry.Pathname).toBeUndefined();
             expect(browser_entry.Tempfile).toBeUndefined();
             expect(browser_entry.Process).toBeUndefined();
@@ -232,7 +257,7 @@ describe('RubyNice', function () {
                 Fs.symlinkSync(Path.resolve(__dirname, '..'), Path.join(tmp_dir, 'node_modules', 'ruby-nice'));
                 const entry_file = Path.join(tmp_dir, 'entry.js');
                 Fs.writeFileSync(entry_file, [
-                    "import RubyNice, { Math as RMath, Regexp as RRegexp, SecureRandom, Shellwords, Base64, Range as RRange, CSV } from 'ruby-nice';",
+                    "import RubyNice, { Math as RMath, Regexp as RRegexp, SecureRandom, Shellwords, Base64, Range as RRange, CSV, CGI, URI, IPAddr, StringIO, Benchmark, Logger, StringScanner } from 'ruby-nice';",
                     'export function verify() {',
                     '  return {',
                     '    version: RubyNice.getVersion(),',
@@ -243,12 +268,20 @@ describe('RubyNice', function () {
                     "    b64: Base64.strictEncode64('hi'),",
                     '    rangeArr: RRange.new(1, 3).toA(),',
                     "    csvRows: CSV.parse('a,b\\n1,2'),",
+                    "    cgiEsc: CGI.escapeHTML('<b>'),",
+                    "    uriJoin: URI.join('https://example.com/a', 'b').toS(),",
+                    "    ipInc: IPAddr.new('10.0.0.0/8').isInclude('10.1.2.3'),",
+                    "    sioRead: StringIO.new('hi').read(),",
+                    '    bmType: typeof Benchmark.realtime(() => 1),',
+                    '    logLvl: Logger.new(null).getLevel(),',
+                    "    scTok: StringScanner.new('abc').scan(/\\w+/),",
                     '    rev: [1, 2, 3].rb_reverse(),',
                     "    split: ' a  b '.rb_split(),",
                     '    divmod: (10).divmod(3),',
                     '    isThu: new Date(0).utc().isThursday(),',
                     '    setSuper: new Set([1, 2]).isSuperset(new Set([1])),',
                     '    hasDigest: RubyNice.Digest === undefined,',
+                    '    hasZlib: RubyNice.Zlib === undefined,',
                     '    hasPathname: RubyNice.Pathname === undefined,',
                     '    hasTempfile: RubyNice.Tempfile === undefined,',
                     '    hasProcess: RubyNice.Process === undefined,',
@@ -294,7 +327,15 @@ describe('RubyNice', function () {
                 expect(result.isThu).toEqual(true);
                 expect(result.setSuper).toEqual(true);
                 expect(result.hasDigest).toEqual(true);
+                expect(result.hasZlib).toEqual(true);
                 expect(result.hasPathname).toEqual(true);
+                expect(result.cgiEsc).toEqual('&lt;b&gt;');
+                expect(result.uriJoin).toEqual('https://example.com/b');
+                expect(result.ipInc).toEqual(true);
+                expect(result.sioRead).toEqual('hi');
+                expect(result.bmType).toEqual('number');
+                expect(result.logLvl).toEqual(0);
+                expect(result.scTok).toEqual('abc');
                 expect(result.hasTempfile).toEqual(true);
                 expect(result.hasProcess).toEqual(true);
             } finally {

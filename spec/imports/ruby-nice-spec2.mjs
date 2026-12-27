@@ -26,6 +26,14 @@ import RubyNiceDefault, {
     CSV,
     Tempfile,
     Process as RProcess,
+    CGI,
+    URI,
+    IPAddr,
+    Zlib,
+    StringIO,
+    Benchmark,
+    Logger,
+    StringScanner,
 } from 'ruby-nice';
 import FileDefault from 'ruby-nice/file';
 import MathDefault from 'ruby-nice/math';
@@ -39,6 +47,14 @@ import PathnameDefault from 'ruby-nice/pathname';
 import CSVDefault from 'ruby-nice/csv';
 import TempfileDefault from 'ruby-nice/tempfile';
 import ProcessDefault from 'ruby-nice/process';
+import CGIDefault from 'ruby-nice/cgi';
+import URIDefault from 'ruby-nice/uri';
+import IPAddrDefault from 'ruby-nice/ipaddr';
+import ZlibDefault from 'ruby-nice/zlib';
+import StringIODefault from 'ruby-nice/stringio';
+import BenchmarkDefault from 'ruby-nice/benchmark';
+import LoggerDefault from 'ruby-nice/logger';
+import StringScannerDefault from 'ruby-nice/string-scanner';
 
 describe('RubyNice', function () {
     it('runs this test in node', function () {
@@ -82,6 +98,22 @@ describe('Ported classes', function () {
         assert.equal(typeof Tempfile.new, 'function');
         assert.equal(RProcess, ProcessDefault);
         assert.equal(RProcess.pid(), process.pid);
+        assert.equal(CGI, CGIDefault);
+        assert.equal(CGI.escapeHTML('<b>'), '&lt;b&gt;');
+        assert.equal(URI, URIDefault);
+        assert.equal(URI.join('https://example.com/a', 'b').toS(), 'https://example.com/b');
+        assert.equal(IPAddr, IPAddrDefault);
+        assert.equal(IPAddr.new('10.0.0.0/8').isInclude('10.1.2.3'), true);
+        assert.equal(Zlib, ZlibDefault);
+        assert.equal(Zlib.crc32('hello'), 907060870);
+        assert.equal(StringIO, StringIODefault);
+        assert.equal(StringIO.new('hi').read(), 'hi');
+        assert.equal(Benchmark, BenchmarkDefault);
+        assert.equal(typeof Benchmark.realtime(() => 1), 'number');
+        assert.equal(Logger, LoggerDefault);
+        assert.equal(Logger.new(null).getLevel(), Logger.DEBUG);
+        assert.equal(StringScanner, StringScannerDefault);
+        assert.equal(StringScanner.new('abc').scan(/\w+/), 'abc');
     });
 });
 

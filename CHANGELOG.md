@@ -6,6 +6,19 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 
+- **Web Stdlib Expansion (8 new World 2 classes; 32-class Ruby 4.0 coverage matrix at 100% portable coverage)**:
+  - `CGI` (`RubyNice.CGI`, Node + Browser): `escapeHTML`/`escapeHtml`/`h`, `unescapeHTML`/`unescapeHtml`, `escapeElement`, `unescapeElement`, `escape`, `unescape`, `escapeURIComponent`/`escapeUriComponent`, `unescapeURIComponent`/`unescapeUriComponent`, `parse`.
+  - `URI` (`RubyNice.URI`, Node + Browser, static + instantiable): `parse`, `new`, `for`, `split`, `join`, `encodeWwwForm`, `decodeWwwForm`, `encodeWwwFormComponent`, `decodeWwwFormComponent`, `encodeUriComponent`, `decodeUriComponent`, `extract`, `regexp`, `schemeList`, `getEncoding`, and full `URI::Generic` instance API (`merge`/`mergeBang`, `normalize`/`normalizeBang`, `routeFrom`, `routeTo`, `select`, getters/setters).
+  - `IPAddr` (`RubyNice.IPAddr`, Node + Browser, instantiable, `BigInt`-backed IPv4/IPv6): `new`, `newNtoh`, `ntop`, predicates (`isIpv4`, `isIpv6`, `isInclude`, `isLoopback`, `isPrivate`, `isLinkLocal`, `isIpv4Mapped`, `isIpv4Compat`), `cidr`, `getNetmask`, `getWildcardMask`, `hton`, `reverse`, `ip6Arpa`, `ip6Int`, `mask`, `succ`, `toRange` (returning `RubyNice.Range`), `ipv4Mapped`, `ipv4Compat`, `native`, bitwise operations, and `zone_id` accessors.
+  - `Zlib` (`RubyNice.Zlib`, Node-only): `deflate`, `inflate`, `gzip`, `gunzip`, `crc32`, `crc32Combine`, `adler32`, `adler32Combine`, `crcTable`, `zlibVersion`, `Deflate.deflate`, `Inflate.inflate`, and standard constants.
+  - `StringIO` (`RubyNice.StringIO`, Node + Browser, instantiable): full in-memory stream API compatible with `FileUtils.compareStream()` / `copyStream()`.
+  - `Benchmark` (`RubyNice.Benchmark`, Node + Browser): `measure`, `realtime`, `ms`, `bm`, `bmbm`, `benchmark`, and `Benchmark.Tms`.
+  - `Logger` (`RubyNice.Logger`, Node + Browser for console/stream/silent, Node-only for file paths): severity constants, predicates, bang setters, lazy callbacks, custom formatters, `withLevel`, `reopen`, `close`.
+  - `StringScanner` (`RubyNice.StringScanner`, Node + Browser, instantiable): `scan`, `scanUntil`, `skip`, `skipUntil`, `check`, `checkUntil`, `exist`, `match`, `scanFull`, `searchFull`, `scanInteger`, `getch`, `getByte`, `scanByte`, `peek`, `peekByte`, `unscan`, captures, named captures, `valuesAt`.
+- **Branding & Documentation**:
+  - Added centered `ruby-nice` emblem logo (`assets/logo.png`) in `README.md`.
+  - Added concrete `rb_*` Ruby mirror usage examples and Web Stdlib samples in `README.md`.
+  - Added `TODO.md` documenting ActiveSupport/Rails ergonomics (`0.6.0+`), additional Ruby stdlib candidates, and tooling roadmap ideas.
 - **Ruby 4.0 Expansion — Tier 1, Tier 2, and Tier 3 Modules (24-class coverage matrix: 894 ported / 0 open, 100% portable coverage)**:
   - **Tier 1**:
     - `Date` (`Time#` & portable `Date#` on `Date.prototype`): predicates (`isSunday`..`isSaturday`, `isUtc`, `isDst`, `isLeap`, `isGregorian`, `isJulian`), formatting (`strftime`, `iso8601`, `rfc2822`, `httpdate`, `asctime`, `toS`, `jisx0301`), accessors (`toI`, `toF`, `toA`, `toDate`, `getMon`, `getMday`, `rb_year`, `getHour`, `getMin`, `getSec`, `getWday`, `getYday`, `getUsec`, `getNsec`, `getSubsec`, `getUtcOffset`, `getZone`, `getCwday`, `getCweek`, `getCwyear`, `getJd`, `getMjd`, `getLd`, `getAjd`, `getAmjd`, `getDayFraction`), rounding (`round`, `floor`, `ceil`), timezone mode (`utc`, `getutc`, `localtime`, `getlocal`), and calendar iteration (`nextDay`, `prevDay`, `nextMonth`, `prevMonth`, `nextYear`, `prevYear`, `succ`, `upto`, `downto`, `step`).

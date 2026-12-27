@@ -17,17 +17,19 @@ ruby-nice brings Ruby's convenience to JavaScript using a **Two-World Architectu
    Example: `[1,2,3].getSample()`, `[1,2,3].rb_sample()`, `"x".scan(/x/)`, `Math.rb_log(8, 2)`.
 2. **World 2 — Own `RubyNice.*` static & instantiable classes**: static and instantiable classes that mirror Ruby
    core/stdlib classes (`File`, `Dir`, `FileUtils`, `ENV` → `Env`, `System`, `RubyNice.Math`, `RubyNice.Regexp`,
-   `SecureRandom`, `Shellwords`, `Base64`, `Digest`, `RubyNice.Range`, `Pathname`, `CSV`, `Tempfile`, `Process`).
+   `SecureRandom`, `Shellwords`, `Base64`, `Digest`, `RubyNice.Range`, `Pathname`, `CSV`, `Tempfile`, `Process`,
+   `CGI`, `URI`, `IPAddr`, `Zlib`, `StringIO`, `Benchmark`, `Logger`, `StringScanner`).
    Pure `camelCase` static and instance methods only, with zero `rb_` aliases. Instantiable classes support both
    `new ClassName(...)` and `ClassName.new(...)`.
    Example: `File.read(path)`, `FileUtils.mkdirP(path)`, `RubyNice.Math.log(8, 2)`, `RubyNice.Range.new(1, 5)`.
 
 Targets: **Node.js ≥ 22** (CJS and ESM) and the **browser** (a single concatenated `dist/` script).
 Browser builds contain all World 1 core patches plus browser-safe World 2 classes (`RubyNice.Math`, `RubyNice.Regexp`,
-`SecureRandom`, `Shellwords`, `Base64`, `RubyNice.Range`, and in-memory `CSV`) and `globalThis.Math` /
-`globalThis.RegExp` hybrid patches.
-`File`, `Dir`, `FileUtils`, `Env`, `System`, `Digest`, `Pathname`, `Tempfile`, `Process` (and `CSV` file-I/O helpers)
-are Node-only and are not in `dist/` (or guard file-I/O helpers with `ensureRunningInNodeJs()`).
+`SecureRandom`, `Shellwords`, `Base64`, `RubyNice.Range`, in-memory `CSV`, `CGI`, `URI`, `IPAddr`, `StringIO`,
+`Benchmark`, console/stream `Logger`, `StringScanner`) and `globalThis.Math` / `globalThis.RegExp` hybrid patches.
+`File`, `Dir`, `FileUtils`, `Env`, `System`, `Digest`, `Pathname`, `Tempfile`, `Process`, `Zlib` (and `CSV` file-I/O
+helpers / `Logger` file-path destinations) are Node-only and are not in `dist/` (or guard file-I/O helpers with
+`ensureRunningInNodeJs()`).
 
 Guiding idea: *a Ruby developer should be able to guess the API.* Behaviour should match Ruby wherever JavaScript allows.
 
@@ -37,8 +39,8 @@ Guiding idea: *a Ruby developer should be able to guess the API.* Behaviour shou
 |---|---|
 | `src/ruby-nice/*.js` | **The source of truth.** CommonJS, one file per feature. |
 | `src/ruby-nice/ruby-nice-class.js` | `RubyNiceClass`: environment helpers (`isRunningInNodeJs()`, `ensureRunningInNodeJs()`, `getVersion()`) and central patch helpers (`toRubyMethodName()`, `definePatchMethod()`). Exported as `RubyNice`. |
-| `src/ruby-nice/ruby-nice.js` | CJS entry point. Loads all World 1 patches and attaches all World 2 classes (`Dir`, `Env`, `File`, `FileUtils`, `Math`, `System`, `SecureRandom`, `Regexp`, `Shellwords`, `Base64`, `Digest`, `Range`, `Pathname`, `CSV`, `Tempfile`, `Process`) as properties. |
-| `src/ruby-nice/ruby-nice.browser.js` | Browser CJS entry point with browser-safe World 1 patches and World 2 classes (`Math`, `Regexp`, `SecureRandom`, `Shellwords`, `Base64`, `Range`, `CSV`), excluding Node-only classes. |
+| `src/ruby-nice/ruby-nice.js` | CJS entry point. Loads all World 1 patches and attaches all World 2 classes (`Dir`, `Env`, `File`, `FileUtils`, `Math`, `System`, `SecureRandom`, `Regexp`, `Shellwords`, `Base64`, `Digest`, `Range`, `Pathname`, `CSV`, `Tempfile`, `Process`, `CGI`, `URI`, `IPAddr`, `Zlib`, `StringIO`, `Benchmark`, `Logger`, `StringScanner`) as properties. |
+| `src/ruby-nice/ruby-nice.browser.js` | Browser CJS entry point with browser-safe World 1 patches and World 2 classes (`Math`, `Regexp`, `SecureRandom`, `Shellwords`, `Base64`, `Range`, `CSV`, `CGI`, `URI`, `IPAddr`, `StringIO`, `Benchmark`, `Logger`, `StringScanner`), excluding Node-only classes. |
 | `src/esm/ruby-nice.js` | ESM entry point. A thin wrapper that imports the CJS files and re-exports them as named exports. |
 | `src/esm/ruby-nice.browser.js` | Browser ESM entry point without Node-only classes. |
 | `types/` | TypeScript declaration files (`.d.ts`, `.d.mts`, `.d.cts`) for World 1 global patches and World 2 `RubyNice.*` classes. |
@@ -204,7 +206,8 @@ Internal conventions:
 ### 3.5 Entry points and public surface
 - `require('ruby-nice')` → loads **all** patches and returns `RubyNice` with `Dir`, `Env`, `File`, `FileUtils`,
   `Math`, `System`, `SecureRandom`, `Regexp`, `Shellwords`, `Base64`, `Digest`, `Range`, `Pathname`, `CSV`, `Tempfile`,
-  `Process` as properties (and `RubyNice.RubyNice`).
+  `Process`, `CGI`, `URI`, `IPAddr`, `Zlib`, `StringIO`, `Benchmark`, `Logger`, `StringScanner` as properties (and
+  `RubyNice.RubyNice`).
 - `require('ruby-nice/<name>')` → a single file (via `package.json` `exports`). Patch files export a name string.
   Class files export the class (e.g. `require('ruby-nice/math')` exports `RubyNiceMath`, `require('ruby-nice/range')`
   exports `RubyNiceRange`).
@@ -212,8 +215,10 @@ Internal conventions:
   `import Math from 'ruby-nice/math'`.
 - Browser (`scripts/build.js`): `core_source_files` bundles `ruby-nice-class.js`, `math.js`, `object.js`, `array.js`,
   `string.js`, `number.js`, `date.js`, `set.js`, `regexp.js`, `secure-random.js`, `shellwords.js`, `base64.js`,
-  `range.js`, and `csv.js`, exposing all World 1 patches and browser-safe World 2 classes (`RubyNice.Math`,
-  `RubyNice.Regexp`, `SecureRandom`, `Shellwords`, `Base64`, `RubyNice.Range`, `CSV`).
+  `range.js`, `csv.js`, `cgi.js`, `uri.js`, `ipaddr.js`, `stringio.js`, `benchmark.js`, `logger.js`, and
+  `string-scanner.js`, exposing all World 1 patches and browser-safe World 2 classes (`RubyNice.Math`,
+  `RubyNice.Regexp`, `SecureRandom`, `Shellwords`, `Base64`, `RubyNice.Range`, `CSV`, `CGI`, `URI`, `IPAddr`,
+  `StringIO`, `Benchmark`, `Logger`, `StringScanner`).
 - **Adding a new file means touching all of these**: `src/ruby-nice/ruby-nice.js`, `src/esm/ruby-nice.js`,
   `scripts/build.js` (if browser-relevant), `package.json#files` (covered by globs), README feature list, and the
   import tests in `spec/imports/`.
@@ -250,7 +255,7 @@ Setup: use Node ≥ 22 (see `.nvmrc`), then run `yarn setup` (installs root deps
 | Command | What it does |
 |---|---|
 | `yarn test` | Unit specs (`vitest run`) and the three import specs (`spec/imports/*` via `node --test`). |
-| `yarn test:unit` | Unit specs only (809 passing at the time of writing). |
+| `yarn test:unit` | Unit specs only (1055 passing at the time of writing). |
 | `yarn test:coverage` | Unit specs with v8 coverage report and minimum thresholds. |
 | `yarn test:types` | Runs TypeScript type checks via `tsc --noEmit` against `spec/types/`. |
 | `yarn test:watch` | Vitest watch mode. |

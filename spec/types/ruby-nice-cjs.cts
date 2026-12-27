@@ -22,6 +22,14 @@ import PathnameSub = require('ruby-nice/pathname');
 import CSVSub = require('ruby-nice/csv');
 import TempfileSub = require('ruby-nice/tempfile');
 import ProcessSub = require('ruby-nice/process');
+import CGISub = require('ruby-nice/cgi');
+import URISub = require('ruby-nice/uri');
+import IPAddrSub = require('ruby-nice/ipaddr');
+import ZlibSub = require('ruby-nice/zlib');
+import StringIOSub = require('ruby-nice/stringio');
+import BenchmarkSub = require('ruby-nice/benchmark');
+import LoggerSub = require('ruby-nice/logger');
+import StringScannerSub = require('ruby-nice/string-scanner');
 import type BrowserRootType = require('../../types/browser.cjs');
 
 const {
@@ -41,6 +49,14 @@ const {
     CSV,
     Tempfile,
     Process: RProcess,
+    CGI,
+    URI,
+    IPAddr,
+    Zlib,
+    StringIO,
+    Benchmark,
+    Logger,
+    StringScanner,
 } = RubyNice;
 
 const ver: string = RubyNice.getVersion();
@@ -79,6 +95,22 @@ const tf = new Tempfile('pre');
 const tf_path: string | null = TempfileSub.new('pre').getPath();
 const proc_pid: number = RProcess.pid();
 const proc_ppid: number = ProcessSub.ppid();
+const cgi_esc: string = CGI.escapeHTML('<b>');
+const cgi_parse: Record<string, string[]> = CGISub.parse('a=1');
+const uri_s: string = URI.join('https://example.com/a', 'b').toS();
+const uri_h: string | null = URISub.parse('https://example.com').getHost();
+const ip_inc: boolean = IPAddr.new('10.0.0.0/8').isInclude('10.1.2.3');
+const ip_cidr: string = IPAddrSub.new('192.168.1.0/24').cidr();
+const zlib_crc: number = Zlib.crc32('hello');
+const zlib_ver: string = ZlibSub.zlibVersion();
+const sio_s: string = StringIO.new('hi').getString();
+const sio_len: number = StringIOSub.new('hi').getLength();
+const bm_sec: number = Benchmark.realtime(() => 1);
+const bm_tms = BenchmarkSub.Tms.new(0, 0, 0, 0, 1);
+const log_lvl: number = Logger.new(null).getLevel();
+const log_const: 1 = LoggerSub.INFO;
+const sc_tok: string | null = StringScanner.new('hi').scan(/\w+/);
+const sc_eos: boolean = StringScannerSub.new('').isEos();
 
 const patches: ['Object', 'Array', 'String', 'Number', 'Date', 'Set'] = [
     ObjectPatch,
@@ -114,6 +146,9 @@ type BadBrowserPathname = typeof BrowserRootType.Pathname;
 type BadBrowserTempfile = typeof BrowserRootType.Tempfile;
 // @ts-expect-error BrowserRootType excludes Process
 type BadBrowserProcess = typeof BrowserRootType.Process;
+// @ts-expect-error BrowserRootType excludes Zlib
+type BadBrowserZlib = typeof BrowserRootType.Zlib;
+const browser_has_cgi: typeof BrowserRootType.CGI = CGI;
 
 void [
     ver,
@@ -166,4 +201,21 @@ void [
     re_rb_names,
     g_re_rb_escape,
     browser_has_csv,
+    cgi_esc,
+    cgi_parse,
+    uri_s,
+    uri_h,
+    ip_inc,
+    ip_cidr,
+    zlib_crc,
+    zlib_ver,
+    sio_s,
+    sio_len,
+    bm_sec,
+    bm_tms,
+    log_lvl,
+    log_const,
+    sc_tok,
+    sc_eos,
+    browser_has_cgi,
 ];

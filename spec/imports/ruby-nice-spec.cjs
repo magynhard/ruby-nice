@@ -35,6 +35,14 @@ const {
     CSV,
     Tempfile,
     Process: RProcess,
+    CGI,
+    URI,
+    IPAddr,
+    Zlib,
+    StringIO,
+    Benchmark,
+    Logger,
+    StringScanner,
 } = require('ruby-nice');
 
 describe('RubyNice', function () {
@@ -77,6 +85,14 @@ describe('Ported classes', function () {
         assert.deepEqual(CSV.parse('a,b\n1,2'), [['a', 'b'], ['1', '2']]);
         assert.equal(typeof Tempfile.new, 'function');
         assert.equal(RProcess.pid(), process.pid);
+        assert.equal(CGI.escapeHTML('<b>'), '&lt;b&gt;');
+        assert.equal(URI.join('https://example.com/a', 'b').toS(), 'https://example.com/b');
+        assert.equal(IPAddr.new('192.168.1.0/24').isInclude('192.168.1.9'), true);
+        assert.equal(Zlib.crc32('hello'), 907060870);
+        assert.equal(StringIO.new('hi').read(), 'hi');
+        assert.equal(typeof Benchmark.realtime(() => 1), 'number');
+        assert.equal(Logger.new(null).getLevel(), Logger.DEBUG);
+        assert.equal(StringScanner.new('abc').scan(/\w+/), 'abc');
         assert.equal(new Date(0).utc().isThursday(), true);
         assert.equal(new Set([1, 2]).isSuperset(new Set([1])), true);
         assert.equal(/abc/.isMatch('abc'), true);
@@ -97,6 +113,14 @@ describe('Ported classes', function () {
         assert.equal(typeof require('ruby-nice/csv').parse, 'function');
         assert.equal(typeof require('ruby-nice/tempfile').new, 'function');
         assert.equal(typeof require('ruby-nice/process').pid, 'function');
+        assert.equal(typeof require('ruby-nice/cgi').escapeHTML, 'function');
+        assert.equal(typeof require('ruby-nice/uri').parse, 'function');
+        assert.equal(typeof require('ruby-nice/ipaddr').new, 'function');
+        assert.equal(typeof require('ruby-nice/zlib').gzip, 'function');
+        assert.equal(typeof require('ruby-nice/stringio').new, 'function');
+        assert.equal(typeof require('ruby-nice/benchmark').realtime, 'function');
+        assert.equal(typeof require('ruby-nice/logger').new, 'function');
+        assert.equal(typeof require('ruby-nice/string-scanner').new, 'function');
         assert.equal(require('ruby-nice/object'), 'Object');
         assert.equal(require('ruby-nice/array'), 'Array');
         assert.equal(require('ruby-nice/string'), 'String');
@@ -114,7 +138,15 @@ describe('Ported classes', function () {
         assert.equal(typeof browser_bundle.Base64.encode64, 'function');
         assert.deepEqual(browser_bundle.Range.new(1, 3).toA(), [1, 2, 3]);
         assert.deepEqual(browser_bundle.CSV.parse('a,b\n1,2'), [['a', 'b'], ['1', '2']]);
+        assert.equal(browser_bundle.CGI.escapeHTML('<b>'), '&lt;b&gt;');
+        assert.equal(browser_bundle.URI.join('https://example.com/a', 'b').toS(), 'https://example.com/b');
+        assert.equal(browser_bundle.IPAddr.new('192.168.1.0/24').isInclude('192.168.1.9'), true);
+        assert.equal(browser_bundle.StringIO.new('hi').read(), 'hi');
+        assert.equal(typeof browser_bundle.Benchmark.realtime(() => 1), 'number');
+        assert.equal(browser_bundle.Logger.new(null).getLevel(), 0);
+        assert.equal(browser_bundle.StringScanner.new('abc').scan(/\w+/), 'abc');
         assert.equal(browser_bundle.Digest, undefined);
+        assert.equal(browser_bundle.Zlib, undefined);
         assert.equal(browser_bundle.Pathname, undefined);
         assert.equal(browser_bundle.Tempfile, undefined);
         assert.equal(browser_bundle.Process, undefined);

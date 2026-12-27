@@ -4,7 +4,7 @@
  * The nice javascript library to rubynize your javascript to be a happy programmer again.
  *
  * @version 0.5.0
- * @date 2026-12-27T18:34:53.214Z
+ * @date 2026-12-27T19:29:56.509Z
  * @link https://github.com/magynhard/ruby-nice
  * @author Matthäus J. N. Beyrle
  * @copyright Matthäus J. N. Beyrle
@@ -10382,6 +10382,20 @@ class RubyNiceRange {
             RubyNiceRange._iterateStrings(this._begin, this._end, this._exclude_end, fn);
             return this;
         }
+        if (this._kind === 'custom') {
+            let cur = this._begin;
+            while (this._end === null || (this._exclude_end ? RubyNiceRange._compare(cur, this._end) < 0 : RubyNiceRange._compare(cur, this._end) <= 0)) {
+                if (fn(cur) === false) {
+                    break;
+                }
+                const next = cur.succ();
+                if (RubyNiceRange._compare(next, cur) <= 0) {
+                    break;
+                }
+                cur = next;
+            }
+            return this;
+        }
         let cur = new Date(this._begin.getTime());
         while (this._end === null || (this._exclude_end ? cur.getTime() < this._end.getTime() : cur.getTime() <= this._end.getTime())) {
             if (fn(cur) === false) {
@@ -11328,6 +11342,9 @@ class RubyNiceRange {
         if (val instanceof Date) {
             return Number.isNaN(val.getTime()) ? 'invalid' : 'date';
         }
+        if (typeof val === 'object' && typeof val._compareTo === 'function' && typeof val.succ === 'function') {
+            return 'custom';
+        }
         return 'invalid';
     }
 
@@ -11346,6 +11363,9 @@ class RubyNiceRange {
             const tb = b.getTime();
             return ta < tb ? -1 : (ta > tb ? 1 : 0);
         }
+        if (a !== null && typeof a === 'object' && typeof a._compareTo === 'function') {
+            return a._compareTo(b);
+        }
         throw new Error('ArgumentError (comparison failed)');
     }
 
@@ -11358,6 +11378,9 @@ class RubyNiceRange {
         }
         if (a instanceof Date && b instanceof Date) {
             return a.getTime() === b.getTime();
+        }
+        if (a !== null && b !== null && typeof a === 'object' && typeof b === 'object' && typeof a._compareTo === 'function' && typeof b._compareTo === 'function') {
+            return a._compareTo(b) === 0;
         }
         return false;
     }
@@ -13201,6 +13224,4046 @@ if (typeof RubyNice !== 'undefined') {
 
 
 
+
+/**
+ * CGI escaping and query parsing utilities matching Ruby 4.0 `CGI::Escape` (and `CGI.parse`).
+ *
+ * Works in both Node.js and browser environments with zero runtime dependencies.
+ *
+ */
+class CGI {
+    /**
+     * Escapes special HTML characters (`&`, `"`, `'`, `<`, `>`) into HTML entities.
+     *
+     * @example
+     *
+     * RubyNice.CGI.escapeHTML('a<b>c&"d"\'e');
+     * // => 'a&lt;b&gt;c&amp;&quot;d&quot;&#39;e'
+     *
+     * @param {string} str
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/CGI/Escape.html#method-i-escapeHTML
+     * @see https://docs.ruby-lang.org/en/4.0/CGI/Escape.html#method-i-escape_html
+     */
+    static escapeHTML(str) {
+        const self = CGI;
+        self._assertString(str);
+        return str.replace(/[&"'<>]/g, (ch) => self._HTML_ESCAPE_MAP[ch]);
+    }
+
+    /**
+     * CamelCase alias for `CGI.escapeHTML()`.
+     *
+     * @example
+     *
+     * RubyNice.CGI.escapeHtml('<script>alert(1)</script>');
+     * // => '&lt;script&gt;alert(1)&lt;/script&gt;'
+     *
+     * @param {string} str
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/CGI/Escape.html#method-i-escapeHTML
+     */
+    static escapeHtml(str) {
+        return CGI.escapeHTML(str);
+    }
+
+    /**
+     * Short alias for `CGI.escapeHTML()` (mirrors Ruby `ERB::Util.h` / `CGI.h`).
+     *
+     * @example
+     *
+     * RubyNice.CGI.h('<b>hi</b>');
+     * // => '&lt;b&gt;hi&lt;/b&gt;'
+     *
+     * @param {string} str
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/CGI/Escape.html#method-i-escapeHTML
+     */
+    static h(str) {
+        return CGI.escapeHTML(str);
+    }
+
+    /**
+     * Unescapes HTML entities (`&amp;`, `&quot;`, `&apos;`, `&lt;`, `&gt;`, decimal `&#NNN;`,
+     * and hexadecimal `&#xHHH;`) back into characters.
+     *
+     * @example
+     *
+     * RubyNice.CGI.unescapeHTML('&lt;b&gt;&amp;&quot;&#39;&#x27;&#65;');
+     * // => '<b>&"\'\'\'A'
+     *
+     * @param {string} str
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/CGI/Escape.html#method-i-unescapeHTML
+     * @see https://docs.ruby-lang.org/en/4.0/CGI/Escape.html#method-i-unescape_html
+     */
+    static unescapeHTML(str) {
+        const self = CGI;
+        self._assertString(str);
+        return str.replace(/&(amp|quot|apos|lt|gt|#0*[0-9]+|#[xX]0*[0-9a-fA-F]+);/g, (match, entity) => {
+            if (Object.prototype.hasOwnProperty.call(self._HTML_UNESCAPE_MAP, entity)) {
+                return self._HTML_UNESCAPE_MAP[entity];
+            } else if (entity[0] === '#') {
+                const is_hex = entity[1] === 'x' || entity[1] === 'X';
+                const code = parseInt(entity.slice(is_hex ? 2 : 1), is_hex ? 16 : 10);
+                if (Number.isInteger(code) && code >= 0 && code <= 0x10ffff) {
+                    return String.fromCodePoint(code);
+                } else {
+                    return match;
+                }
+            } else {
+                return match;
+            }
+        });
+    }
+
+    /**
+     * CamelCase alias for `CGI.unescapeHTML()`.
+     *
+     * @example
+     *
+     * RubyNice.CGI.unescapeHtml('&lt;a&gt;');
+     * // => '<a>'
+     *
+     * @param {string} str
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/CGI/Escape.html#method-i-unescapeHTML
+     */
+    static unescapeHtml(str) {
+        return CGI.unescapeHTML(str);
+    }
+
+    /**
+     * Escapes only the specified HTML elements (tags) case-insensitively.
+     *
+     * @example
+     *
+     * RubyNice.CGI.escapeElement('<BR><A HREF="url">x</A><IMG>', 'A', 'IMG');
+     * // => '<BR>&lt;A HREF=&quot;url&quot;&gt;x&lt;/A&gt;&lt;IMG&gt;'
+     *
+     * @param {string} str
+     * @param {...string} elements
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/CGI/Escape.html#method-i-escapeElement
+     * @see https://docs.ruby-lang.org/en/4.0/CGI/Escape.html#method-i-escape_element
+     */
+    static escapeElement(str, ...elements) {
+        const self = CGI;
+        self._assertString(str);
+        if (elements.length === 0) {
+            return str;
+        } else {
+            const escaped_names = elements.map((el) => String(el).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+            const regex = new RegExp(`</?(?:${escaped_names.join('|')})(?![A-Za-z0-9_:-])[^>]*>`, 'gi');
+            return str.replace(regex, (tag) => self.escapeHTML(tag));
+        }
+    }
+
+    /**
+     * Unescapes only the specified HTML elements (tags) case-insensitively.
+     *
+     * @example
+     *
+     * RubyNice.CGI.unescapeElement('<BR>&lt;A HREF=&quot;url&quot;&gt;x&lt;/A&gt;', 'A');
+     * // => '<BR><A HREF="url">x</A>'
+     *
+     * @param {string} str
+     * @param {...string} elements
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/CGI/Escape.html#method-i-unescapeElement
+     * @see https://docs.ruby-lang.org/en/4.0/CGI/Escape.html#method-i-unescape_element
+     */
+    static unescapeElement(str, ...elements) {
+        const self = CGI;
+        self._assertString(str);
+        if (elements.length === 0) {
+            return str;
+        } else {
+            const escaped_names = elements.map((el) => String(el).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+            const regex = new RegExp(`&lt;/?(?:${escaped_names.join('|')})(?![A-Za-z0-9_:-])(?:(?!&gt;).)*&gt;`, 'gi');
+            return str.replace(regex, (tag) => self.unescapeHTML(tag));
+        }
+    }
+
+    /**
+     * URL-encodes a string using `application/x-www-form-urlencoded` rules (spaces become `+`,
+     * UTF-8 bytes outside `A-Za-z0-9_.-~` are percent-encoded).
+     *
+     * @example
+     *
+     * RubyNice.CGI.escape('a b+c/d~e-f_g.h!');
+     * // => 'a+b%2Bc%2Fd~e-f_g.h%21'
+     *
+     * @param {string} str
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/CGI/Escape.html#method-i-escape
+     */
+    static escape(str) {
+        const self = CGI;
+        self._assertString(str);
+        return self._percentEncode(str, true);
+    }
+
+    /**
+     * URL-decodes an `application/x-www-form-urlencoded` string (`+` becomes space,
+     * percent-encoded UTF-8 sequences are decoded).
+     *
+     * @example
+     *
+     * RubyNice.CGI.unescape('a+b%2Bc%2Fd%C3%A4');
+     * // => 'a b+c/dä'
+     *
+     * @param {string} str
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/CGI/Escape.html#method-i-unescape
+     */
+    static unescape(str) {
+        const self = CGI;
+        self._assertString(str);
+        return self._percentDecode(str, true);
+    }
+
+    /**
+     * Percent-encodes a string according to RFC 3986 (spaces become `%20`).
+     *
+     * @example
+     *
+     * RubyNice.CGI.escapeURIComponent('a b+c/d~e-f_g.h!');
+     * // => 'a%20b%2Bc%2Fd~e-f_g.h%21'
+     *
+     * @param {string} str
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/CGI/Escape.html#method-i-escapeURIComponent
+     * @see https://docs.ruby-lang.org/en/4.0/CGI/Escape.html#method-i-escape_uri_component
+     */
+    static escapeURIComponent(str) {
+        const self = CGI;
+        self._assertString(str);
+        return self._percentEncode(str, false);
+    }
+
+    /**
+     * CamelCase alias for `CGI.escapeURIComponent()`.
+     *
+     * @example
+     *
+     * RubyNice.CGI.escapeUriComponent('a b/c');
+     * // => 'a%20b%2Fc'
+     *
+     * @param {string} str
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/CGI/Escape.html#method-i-escapeURIComponent
+     */
+    static escapeUriComponent(str) {
+        return CGI.escapeURIComponent(str);
+    }
+
+    /**
+     * Decodes an RFC 3986 percent-encoded URI component (`+` is preserved literally).
+     *
+     * @example
+     *
+     * RubyNice.CGI.unescapeURIComponent('a%20b%2Bc%2Fd+e');
+     * // => 'a b+c/d+e'
+     *
+     * @param {string} str
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/CGI/Escape.html#method-i-unescapeURIComponent
+     * @see https://docs.ruby-lang.org/en/4.0/CGI/Escape.html#method-i-unescape_uri_component
+     */
+    static unescapeURIComponent(str) {
+        const self = CGI;
+        self._assertString(str);
+        return self._percentDecode(str, false);
+    }
+
+    /**
+     * CamelCase alias for `CGI.unescapeURIComponent()`.
+     *
+     * @example
+     *
+     * RubyNice.CGI.unescapeUriComponent('a%20b+c');
+     * // => 'a b+c'
+     *
+     * @param {string} str
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/CGI/Escape.html#method-i-unescapeURIComponent
+     */
+    static unescapeUriComponent(str) {
+        return CGI.unescapeURIComponent(str);
+    }
+
+    /**
+     * Parses a URL query string into a plain object mapping each key to an array of values,
+     * mirroring Ruby `CGI.parse`.
+     *
+     * @example
+     *
+     * RubyNice.CGI.parse('a=1&b=2&a=3&flag');
+     * // => { a: ['1', '3'], b: ['2'], flag: [''] }
+     *
+     * @param {string} query_string
+     * @returns {Object<string, string[]>}
+     */
+    static parse(query_string) {
+        const self = CGI;
+        self._assertString(query_string);
+        const result = {};
+        if (query_string.length === 0) {
+            return result;
+        } else {
+            const parts = query_string.split(/[&;]/);
+            for (let i = 0; i < parts.length; ++i) {
+                const pair = parts[i];
+                if (pair.length === 0) {
+                    continue;
+                }
+                const eq_idx = pair.indexOf('=');
+                const raw_key = eq_idx === -1 ? pair : pair.slice(0, eq_idx);
+                const raw_val = eq_idx === -1 ? '' : pair.slice(eq_idx + 1);
+                const key = self.unescape(raw_key);
+                const val = self.unescape(raw_val);
+                if (!Object.prototype.hasOwnProperty.call(result, key)) {
+                    Object.defineProperty(result, key, {
+                        value: [val],
+                        writable: true,
+                        enumerable: true,
+                        configurable: true,
+                    });
+                } else {
+                    result[key].push(val);
+                }
+            }
+            return result;
+        }
+    }
+
+    /**
+     * @private
+     */
+    static _assertString(str) {
+        if (typeof str !== 'string') {
+            throw new Error(`TypeError (no implicit conversion of ${Typifier.getType(str)} into String)`);
+        }
+    }
+
+    /**
+     * @private
+     */
+    static _percentEncode(str, space_as_plus) {
+        const bytes = CGI._TEXT_ENCODER.encode(str);
+        let out = '';
+        for (let i = 0; i < bytes.length; ++i) {
+            const b = bytes[i];
+            if (
+                (b >= 0x41 && b <= 0x5a) ||
+                (b >= 0x61 && b <= 0x7a) ||
+                (b >= 0x30 && b <= 0x39) ||
+                b === 0x2d || b === 0x2e || b === 0x5f || b === 0x7e
+            ) {
+                out += String.fromCharCode(b);
+            } else if (space_as_plus && b === 0x20) {
+                out += '+';
+            } else {
+                out += '%' + b.toString(16).toUpperCase().padStart(2, '0');
+            }
+        }
+        return out;
+    }
+
+    /**
+     * @private
+     */
+    static _percentDecode(str, plus_as_space) {
+        const input = plus_as_space ? str.replace(/\+/g, ' ') : str;
+        const bytes = [];
+        for (let i = 0; i < input.length; ++i) {
+            if (input[i] === '%' && i + 2 < input.length && /^[0-9a-fA-F]{2}$/.test(input.slice(i + 1, i + 3))) {
+                bytes.push(parseInt(input.slice(i + 1, i + 3), 16));
+                i += 2;
+            } else {
+                const encoded = CGI._TEXT_ENCODER.encode(input[i]);
+                for (let j = 0; j < encoded.length; ++j) {
+                    bytes.push(encoded[j]);
+                }
+            }
+        }
+        return CGI._TEXT_DECODER.decode(new Uint8Array(bytes));
+    }
+}
+
+/**
+ * @private
+ */
+CGI._HTML_ESCAPE_MAP = {
+    '&': '&amp;',
+    '"': '&quot;',
+    "'": '&#39;',
+    '<': '&lt;',
+    '>': '&gt;',
+};
+
+/**
+ * @private
+ */
+CGI._HTML_UNESCAPE_MAP = {
+    amp: '&',
+    quot: '"',
+    apos: "'",
+    lt: '<',
+    gt: '>',
+};
+
+/**
+ * @private
+ */
+CGI._TEXT_ENCODER = new TextEncoder();
+
+/**
+ * @private
+ */
+CGI._TEXT_DECODER = new TextDecoder('utf-8');
+
+RubyNice.CGI = CGI;
+
+
+
+
+
+/**
+ * URI parsing, manipulation, and encoding utilities mirroring Ruby 4.0 `URI` and `URI::Generic`.
+ *
+ * Works in both Node.js and browser environments with zero runtime dependencies.
+ *
+ */
+class URI {
+    /**
+     * Creates a new `URI` instance from a component object or URI string.
+     *
+     * @example
+     *
+     * const u = new RubyNice.URI({ scheme: 'https', host: 'example.com', path: '/a' });
+     * u.toS(); // => 'https://example.com/a'
+     *
+     * @param {string|Object} components
+     * @see https://docs.ruby-lang.org/en/4.0/URI/Generic.html#method-c-new
+     */
+    constructor(components = {}) {
+        if (typeof components === 'string') {
+            const parts = URI.split(components);
+            this._scheme = parts[0];
+            this._userinfo = parts[1];
+            this._host = parts[2];
+            this._port = parts[3] !== null ? parseInt(parts[3], 10) : null;
+            this._registry = parts[4];
+            this._path = parts[5] === null ? '' : parts[5];
+            this._opaque = parts[6];
+            this._query = parts[7];
+            this._fragment = parts[8];
+        } else if (components !== null && typeof components === 'object') {
+            this._scheme = components.scheme !== undefined ? components.scheme : null;
+            this._userinfo = components.userinfo !== undefined ? components.userinfo : null;
+            if (components.user !== undefined || components.password !== undefined) {
+                const user = components.user !== undefined && components.user !== null ? String(components.user) : '';
+                const pass = components.password !== undefined && components.password !== null ? String(components.password) : null;
+                this._userinfo = pass !== null ? `${user}:${pass}` : (user !== '' ? user : null);
+            }
+            this._host = components.host !== undefined ? components.host : null;
+            this._port = components.port !== undefined && components.port !== null ? parseInt(String(components.port), 10) : null;
+            this._registry = components.registry !== undefined ? components.registry : null;
+            this._path = components.path !== undefined && components.path !== null ? String(components.path) : '';
+            this._opaque = components.opaque !== undefined ? components.opaque : null;
+            this._query = components.query !== undefined ? components.query : null;
+            this._fragment = components.fragment !== undefined ? components.fragment : null;
+        } else {
+            throw new Error(`TypeError (no implicit conversion of ${Typifier.getType(components)} into String)`);
+        }
+    }
+
+    /**
+     * Ruby-idiomatic factory alias for `new RubyNice.URI(...)`.
+     *
+     * @example
+     *
+     * RubyNice.URI.new({ scheme: 'https', host: 'example.com', path: '/api' }).toS();
+     * // => 'https://example.com/api'
+     *
+     * @param {string|Object} [components={}]
+     * @returns {URI}
+     */
+    static new(components = {}) {
+        return new URI(components);
+    }
+
+    /**
+     * Builds a new `URI` from a component map (alias for `URI.new()`).
+     *
+     * @example
+     *
+     * RubyNice.URI.for({ scheme: 'https', host: 'example.com', path: '/x' }).toS();
+     * // => 'https://example.com/x'
+     *
+     * @param {Object} components
+     * @returns {URI}
+     * @see https://docs.ruby-lang.org/en/4.0/URI.html#method-c-for
+     */
+    static for(components) {
+        return new URI(components);
+    }
+
+    /**
+     * Splits a URI string into the 9-element Ruby `URI.split` tuple:
+     * `[scheme, userinfo, host, port, registry, path, opaque, query, fragment]`.
+     *
+     * @example
+     *
+     * RubyNice.URI.split('http://user:pass@example.com:8080/a/b?k=1#frag');
+     * // => ['http', 'user:pass', 'example.com', '8080', null, '/a/b', null, 'k=1', 'frag']
+     *
+     * @param {string} str
+     * @returns {Array<string|null>}
+     * @see https://docs.ruby-lang.org/en/4.0/URI.html#method-c-split
+     */
+    static split(str) {
+        if (typeof str !== 'string') {
+            throw new Error(`TypeError (bad URI (is not URI?): ${String(str)})`);
+        }
+        const match = URI._RFC3986_RE.exec(str);
+        if (!match) {
+            throw new Error(`ArgumentError (URI::InvalidURIError: bad URI (is not URI?): ${str})`);
+        }
+        const scheme = match[2] !== undefined ? match[2] : null;
+        const authority = match[4] !== undefined ? match[4] : null;
+        const raw_path = match[5] !== undefined ? match[5] : '';
+        const query = match[7] !== undefined ? match[7] : null;
+        const fragment = match[9] !== undefined ? match[9] : null;
+
+        let userinfo = null;
+        let host = null;
+        let port = null;
+        let registry = null;
+        let path = raw_path;
+        let opaque = null;
+
+        if (authority !== null) {
+            const at_idx = authority.lastIndexOf('@');
+            const hostport = at_idx !== -1 ? authority.slice(at_idx + 1) : authority;
+            if (at_idx !== -1) {
+                userinfo = authority.slice(0, at_idx);
+            }
+            if (hostport.startsWith('[')) {
+                const bracket_end = hostport.indexOf(']');
+                if (bracket_end === -1) {
+                    throw new Error(`ArgumentError (URI::InvalidURIError: bad host in URI: ${str})`);
+                }
+                host = hostport.slice(0, bracket_end + 1);
+                const rest = hostport.slice(bracket_end + 1);
+                if (rest.startsWith(':') && rest.length > 1) {
+                    port = rest.slice(1);
+                }
+            } else {
+                const colon_idx = hostport.lastIndexOf(':');
+                if (colon_idx !== -1) {
+                    host = hostport.slice(0, colon_idx);
+                    const p = hostport.slice(colon_idx + 1);
+                    port = p.length > 0 ? p : null;
+                } else {
+                    host = hostport;
+                }
+            }
+            if (host === '') {
+                host = null;
+            }
+        } else if (scheme !== null && !raw_path.startsWith('/') && raw_path.length > 0) {
+            opaque = raw_path;
+            path = null;
+        }
+
+        return [scheme, userinfo, host, port, registry, path, opaque, query, fragment];
+    }
+
+    /**
+     * Parses a URI string and returns a `URI` instance.
+     *
+     * @example
+     *
+     * RubyNice.URI.parse('https://example.com/a?x=1').getHost(); // => 'example.com'
+     *
+     * @param {string} str
+     * @returns {URI}
+     * @see https://docs.ruby-lang.org/en/4.0/URI.html#method-c-parse
+     */
+    static parse(str) {
+        return new URI(str);
+    }
+
+    /**
+     * Joins one or more URI strings or `URI` instances into a single `URI` instance.
+     *
+     * @example
+     *
+     * RubyNice.URI.join('https://example.com/a/b', '../c', 'd').toS();
+     * // => 'https://example.com/d'
+     *
+     * @param {...(string|URI)} uris
+     * @returns {URI}
+     * @see https://docs.ruby-lang.org/en/4.0/URI.html#method-c-join
+     */
+    static join(...uris) {
+        if (uris.length === 0) {
+            throw new Error('ArgumentError (wrong number of arguments (given 0, expected 1+))');
+        }
+        let acc = uris[0] instanceof URI ? uris[0]._clone() : URI.parse(uris[0]);
+        for (let i = 1; i < uris.length; ++i) {
+            acc = acc.merge(uris[i]);
+        }
+        return acc;
+    }
+
+    /**
+     * Encodes an array of `[key, value]` pairs or a plain object as `application/x-www-form-urlencoded`.
+     *
+     * @example
+     *
+     * RubyNice.URI.encodeWwwForm([['q', 'ruby nice'], ['tag', 'a'], ['tag', null]]);
+     * // => 'q=ruby+nice&tag=a&tag'
+     *
+     * @param {Array<Array<any>>|Object} enum_or_obj
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/URI.html#method-c-encode_www_form
+     */
+    static encodeWwwForm(enum_or_obj) {
+        const self = URI;
+        const parts = [];
+        if (Array.isArray(enum_or_obj)) {
+            for (let i = 0; i < enum_or_obj.length; ++i) {
+                const pair = enum_or_obj[i];
+                const k = self.encodeWwwFormComponent(String(pair[0]));
+                const v = pair.length < 2 || pair[1] === null || pair[1] === undefined ? null : pair[1];
+                if (v === null) {
+                    parts.push(k);
+                } else if (Array.isArray(v)) {
+                    for (let j = 0; j < v.length; ++j) {
+                        parts.push(v[j] === null || v[j] === undefined ? k : `${k}=${self.encodeWwwFormComponent(String(v[j]))}`);
+                    }
+                } else {
+                    parts.push(`${k}=${self.encodeWwwFormComponent(String(v))}`);
+                }
+            }
+        } else if (Typifier.isObject(enum_or_obj)) {
+            const keys = Object.keys(enum_or_obj);
+            for (let i = 0; i < keys.length; ++i) {
+                const key = keys[i];
+                const k = self.encodeWwwFormComponent(key);
+                const v = enum_or_obj[key];
+                if (v === null || v === undefined) {
+                    parts.push(k);
+                } else if (Array.isArray(v)) {
+                    for (let j = 0; j < v.length; ++j) {
+                        parts.push(v[j] === null || v[j] === undefined ? k : `${k}=${self.encodeWwwFormComponent(String(v[j]))}`);
+                    }
+                } else {
+                    parts.push(`${k}=${self.encodeWwwFormComponent(String(v))}`);
+                }
+            }
+        } else {
+            throw new Error(`TypeError (expected Array or plain Object, got ${Typifier.getType(enum_or_obj)})`);
+        }
+        return parts.join('&');
+    }
+
+    /**
+     * Decodes an `application/x-www-form-urlencoded` string into an array of `[key, value]` tuples.
+     *
+     * @example
+     *
+     * RubyNice.URI.decodeWwwForm('q=ruby+nice&flag&tag=a&tag=b');
+     * // => [['q', 'ruby nice'], ['flag', ''], ['tag', 'a'], ['tag', 'b']]
+     *
+     * @param {string} str
+     * @returns {Array<Array<string>>}
+     * @see https://docs.ruby-lang.org/en/4.0/URI.html#method-c-decode_www_form
+     */
+    static decodeWwwForm(str) {
+        const self = URI;
+        if (typeof str !== 'string') {
+            throw new Error(`TypeError (no implicit conversion of ${Typifier.getType(str)} into String)`);
+        }
+        if (str.length === 0) {
+            return [];
+        } else {
+            const pairs = str.split('&');
+            const out = [];
+            for (let i = 0; i < pairs.length; ++i) {
+                const pair = pairs[i];
+                const eq_idx = pair.indexOf('=');
+                if (eq_idx === -1) {
+                    out.push([self.decodeWwwFormComponent(pair), '']);
+                } else {
+                    out.push([
+                        self.decodeWwwFormComponent(pair.slice(0, eq_idx)),
+                        self.decodeWwwFormComponent(pair.slice(eq_idx + 1)),
+                    ]);
+                }
+            }
+            return out;
+        }
+    }
+
+    /**
+     * Encodes a single `application/x-www-form-urlencoded` component (spaces become `+`, `*` preserved like Ruby).
+     *
+     * @example
+     *
+     * RubyNice.URI.encodeWwwFormComponent('a b+c/d*e');
+     * // => 'a+b%2Bc%2Fd*e'
+     *
+     * @param {string} str
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/URI.html#method-c-encode_www_form_component
+     */
+    static encodeWwwFormComponent(str) {
+        return URI._encodeComponent(String(str), true, true);
+    }
+
+    /**
+     * Decodes a single `application/x-www-form-urlencoded` component (`+` becomes space).
+     *
+     * @example
+     *
+     * RubyNice.URI.decodeWwwFormComponent('a+b%2Bc%2Fd');
+     * // => 'a b+c/d'
+     *
+     * @param {string} str
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/URI.html#method-c-decode_www_form_component
+     */
+    static decodeWwwFormComponent(str) {
+        return URI._decodeComponent(String(str), true);
+    }
+
+    /**
+     * Percent-encodes a URI component (spaces become `%20`, `*` preserved like Ruby 4.0).
+     *
+     * @example
+     *
+     * RubyNice.URI.encodeUriComponent('a b+c/d*e');
+     * // => 'a%20b%2Bc%2Fd*e'
+     *
+     * @param {string} str
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/URI.html#method-c-encode_uri_component
+     */
+    static encodeUriComponent(str) {
+        return URI._encodeComponent(String(str), false, true);
+    }
+
+    /**
+     * Decodes a percent-encoded URI component (`+` stays literal).
+     *
+     * @example
+     *
+     * RubyNice.URI.decodeUriComponent('a%20b%2Bc+e');
+     * // => 'a b+c+e'
+     *
+     * @param {string} str
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/URI.html#method-c-decode_uri_component
+     */
+    static decodeUriComponent(str) {
+        return URI._decodeComponent(String(str), false);
+    }
+
+    /**
+     * Extracts URI substrings from text, optionally filtered by scheme names.
+     *
+     * @example
+     *
+     * RubyNice.URI.extract('see https://a.com and http://b.org/x!', ['http', 'https']);
+     * // => ['https://a.com', 'http://b.org/x!']
+     *
+     * @param {string} str
+     * @param {string[]} [schemes]
+     * @returns {string[]}
+     * @see https://docs.ruby-lang.org/en/4.0/URI.html#method-c-extract
+     */
+    static extract(str, schemes) {
+        const self = URI;
+        if (typeof str !== 'string') {
+            throw new Error(`TypeError (no implicit conversion of ${Typifier.getType(str)} into String)`);
+        }
+        const re = self.regexp(schemes);
+        const global_re = new RegExp(re.source, 'gi');
+        const matches = str.match(global_re);
+        return matches ? matches : [];
+    }
+
+    /**
+     * Returns a `RegExp` matching URIs, optionally restricted to the given scheme list.
+     *
+     * @example
+     *
+     * RubyNice.URI.regexp(['http', 'https']).test('https://example.com'); // => true
+     *
+     * @param {string[]} [schemes]
+     * @returns {RegExp}
+     * @see https://docs.ruby-lang.org/en/4.0/URI.html#method-c-regexp
+     */
+    static regexp(schemes) {
+        if (Array.isArray(schemes) && schemes.length > 0) {
+            const escaped = schemes.map((s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+            return new RegExp(`(?:${escaped}):[^\\s"'<>]+`, 'i');
+        } else {
+            return /[a-zA-Z][a-zA-Z0-9+.-]*:[^\s"'<>]+/;
+        }
+    }
+
+    /**
+     * Returns a map of known URI scheme names (upper-case) to `URI`.
+     *
+     * @example
+     *
+     * Object.keys(RubyNice.URI.schemeList()).includes('HTTPS'); // => true
+     *
+     * @returns {Object<string, Function>}
+     * @see https://docs.ruby-lang.org/en/4.0/URI.html#method-c-scheme_list
+     */
+    static schemeList() {
+        const schemes = {};
+        const names = Object.keys(URI._DEFAULT_PORTS);
+        for (let i = 0; i < names.length; ++i) {
+            schemes[names[i].toUpperCase()] = URI;
+        }
+        return schemes;
+    }
+
+    /**
+     * Returns the encoding name used by `URI` (`'UTF-8'`).
+     *
+     * @example
+     *
+     * RubyNice.URI.getEncoding(); // => 'UTF-8'
+     *
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/URI.html#method-c-get_encoding
+     */
+    static getEncoding() {
+        return 'UTF-8';
+    }
+
+    /**
+     * @returns {string|null}
+     * @see https://docs.ruby-lang.org/en/4.0/URI/Generic.html#method-i-scheme
+     */
+    getScheme() { return this._scheme; }
+    /**
+     * @param {string|null} val
+     * @returns {string|null}
+     * @see https://docs.ruby-lang.org/en/4.0/URI/Generic.html#method-i-scheme-3D
+     */
+    setScheme(val) { this._scheme = val; return val; }
+
+    /**
+     * @returns {string|null}
+     * @see https://docs.ruby-lang.org/en/4.0/URI/Generic.html#method-i-userinfo
+     */
+    getUserinfo() { return this._userinfo; }
+    /**
+     * @param {string|null} val
+     * @returns {string|null}
+     * @see https://docs.ruby-lang.org/en/4.0/URI/Generic.html#method-i-userinfo-3D
+     */
+    setUserinfo(val) { this._userinfo = val; return val; }
+
+    /**
+     * @returns {string|null}
+     * @see https://docs.ruby-lang.org/en/4.0/URI/Generic.html#method-i-user
+     */
+    getUser() {
+        if (this._userinfo === null) {
+            return null;
+        } else {
+            const idx = this._userinfo.indexOf(':');
+            return idx === -1 ? this._userinfo : this._userinfo.slice(0, idx);
+        }
+    }
+    /**
+     * @param {string|null} val
+     * @returns {string|null}
+     * @see https://docs.ruby-lang.org/en/4.0/URI/Generic.html#method-i-user-3D
+     */
+    setUser(val) {
+        const pass = this.getPassword();
+        if (val === null || val === undefined) {
+            this._userinfo = null;
+        } else {
+            this._userinfo = pass !== null ? `${val}:${pass}` : String(val);
+        }
+        return val;
+    }
+
+    /**
+     * @returns {string|null}
+     * @see https://docs.ruby-lang.org/en/4.0/URI/Generic.html#method-i-decoded_user
+     */
+    getDecodedUser() {
+        const u = this.getUser();
+        return u === null ? null : URI.decodeUriComponent(u);
+    }
+
+    /**
+     * @returns {string|null}
+     * @see https://docs.ruby-lang.org/en/4.0/URI/Generic.html#method-i-password
+     */
+    getPassword() {
+        if (this._userinfo === null) {
+            return null;
+        } else {
+            const idx = this._userinfo.indexOf(':');
+            return idx === -1 ? null : this._userinfo.slice(idx + 1);
+        }
+    }
+    /**
+     * @param {string|null} val
+     * @returns {string|null}
+     * @see https://docs.ruby-lang.org/en/4.0/URI/Generic.html#method-i-password-3D
+     */
+    setPassword(val) {
+        const user = this.getUser() || '';
+        this._userinfo = val === null || val === undefined ? (user === '' ? null : user) : `${user}:${val}`;
+        return val;
+    }
+
+    /**
+     * @returns {string|null}
+     * @see https://docs.ruby-lang.org/en/4.0/URI/Generic.html#method-i-decoded_password
+     */
+    getDecodedPassword() {
+        const p = this.getPassword();
+        return p === null ? null : URI.decodeUriComponent(p);
+    }
+
+    /**
+     * @returns {string|null}
+     * @see https://docs.ruby-lang.org/en/4.0/URI/Generic.html#method-i-host
+     */
+    getHost() { return this._host; }
+    /**
+     * @param {string|null} val
+     * @returns {string|null}
+     * @see https://docs.ruby-lang.org/en/4.0/URI/Generic.html#method-i-host-3D
+     */
+    setHost(val) { this._host = val; return val; }
+
+    /**
+     * Returns host without surrounding brackets for IPv6 literals.
+     *
+     * @returns {string|null}
+     * @see https://docs.ruby-lang.org/en/4.0/URI/Generic.html#method-i-hostname
+     */
+    getHostname() {
+        if (this._host === null) {
+            return null;
+        } else if (this._host.startsWith('[') && this._host.endsWith(']')) {
+            return this._host.slice(1, -1);
+        } else {
+            return this._host;
+        }
+    }
+    /**
+     * @param {string|null} val
+     * @returns {string|null}
+     * @see https://docs.ruby-lang.org/en/4.0/URI/Generic.html#method-i-hostname-3D
+     */
+    setHostname(val) {
+        if (val !== null && val !== undefined && val.includes(':') && !val.startsWith('[')) {
+            this._host = `[${val}]`;
+        } else {
+            this._host = val;
+        }
+        return val;
+    }
+
+    /**
+     * @returns {number|null}
+     * @see https://docs.ruby-lang.org/en/4.0/URI/Generic.html#method-i-port
+     */
+    getPort() {
+        return this._port !== null ? this._port : this.getDefaultPort();
+    }
+    /**
+     * @param {number|string|null} val
+     * @returns {number|null}
+     * @see https://docs.ruby-lang.org/en/4.0/URI/Generic.html#method-i-port-3D
+     */
+    setPort(val) {
+        this._port = val === null || val === undefined ? null : parseInt(String(val), 10);
+        return this._port;
+    }
+
+    /**
+     * @returns {number|null}
+     * @see https://docs.ruby-lang.org/en/4.0/URI/Generic.html#method-i-default_port
+     */
+    getDefaultPort() {
+        if (this._scheme === null) {
+            return null;
+        } else {
+            const key = this._scheme.toLowerCase();
+            return Object.prototype.hasOwnProperty.call(URI._DEFAULT_PORTS, key) ? URI._DEFAULT_PORTS[key] : null;
+        }
+    }
+
+    /**
+     * @returns {string|null}
+     * @see https://docs.ruby-lang.org/en/4.0/URI/Generic.html#method-i-registry
+     */
+    getRegistry() { return this._registry; }
+    /**
+     * @param {string|null} val
+     * @returns {string|null}
+     * @see https://docs.ruby-lang.org/en/4.0/URI/Generic.html#method-i-registry-3D
+     */
+    setRegistry(val) { this._registry = val; return val; }
+
+    /**
+     * @returns {string|null}
+     * @see https://docs.ruby-lang.org/en/4.0/URI/Generic.html#method-i-path
+     */
+    getPath() { return this._path; }
+    /**
+     * @param {string|null} val
+     * @returns {string|null}
+     * @see https://docs.ruby-lang.org/en/4.0/URI/Generic.html#method-i-path-3D
+     */
+    setPath(val) { this._path = val === null || val === undefined ? '' : String(val); return this._path; }
+
+    /**
+     * @returns {string|null}
+     * @see https://docs.ruby-lang.org/en/4.0/URI/Generic.html#method-i-opaque
+     */
+    getOpaque() { return this._opaque; }
+    /**
+     * @param {string|null} val
+     * @returns {string|null}
+     * @see https://docs.ruby-lang.org/en/4.0/URI/Generic.html#method-i-opaque-3D
+     */
+    setOpaque(val) { this._opaque = val; return val; }
+
+    /**
+     * @returns {string|null}
+     * @see https://docs.ruby-lang.org/en/4.0/URI/Generic.html#method-i-query
+     */
+    getQuery() { return this._query; }
+    /**
+     * @param {string|null} val
+     * @returns {string|null}
+     * @see https://docs.ruby-lang.org/en/4.0/URI/Generic.html#method-i-query-3D
+     */
+    setQuery(val) { this._query = val; return val; }
+
+    /**
+     * @returns {string|null}
+     * @see https://docs.ruby-lang.org/en/4.0/URI/Generic.html#method-i-fragment
+     */
+    getFragment() { return this._fragment; }
+    /**
+     * @param {string|null} val
+     * @returns {string|null}
+     * @see https://docs.ruby-lang.org/en/4.0/URI/Generic.html#method-i-fragment-3D
+     */
+    setFragment(val) { this._fragment = val; return val; }
+
+    /**
+     * Returns the authority string (`[userinfo@]host[:port]`), or `null` if absent.
+     *
+     * @returns {string|null}
+     * @see https://docs.ruby-lang.org/en/4.0/URI/Generic.html#method-i-authority
+     */
+    getAuthority() {
+        if (this._host === null) {
+            return null;
+        } else {
+            let auth = '';
+            if (this._userinfo !== null) {
+                auth += `${this._userinfo}@`;
+            }
+            auth += this._host;
+            if (this._port !== null && this._port !== this.getDefaultPort()) {
+                auth += `:${this._port}`;
+            }
+            return auth;
+        }
+    }
+
+    /**
+     * Returns the list of component names for this URI.
+     *
+     * @returns {string[]}
+     * @see https://docs.ruby-lang.org/en/4.0/URI/Generic.html#method-i-component
+     */
+    getComponent() {
+        return ['scheme', 'userinfo', 'host', 'port', 'registry', 'path', 'opaque', 'query', 'fragment'];
+    }
+
+    /**
+     * @returns {boolean}
+     * @see https://docs.ruby-lang.org/en/4.0/URI/Generic.html#method-i-absolute-3F
+     */
+    isAbsolute() {
+        return this._scheme !== null;
+    }
+
+    /**
+     * @returns {boolean}
+     * @see https://docs.ruby-lang.org/en/4.0/URI/Generic.html#method-i-absolute
+     */
+    absolute() {
+        return this.isAbsolute();
+    }
+
+    /**
+     * @returns {boolean}
+     * @see https://docs.ruby-lang.org/en/4.0/URI/Generic.html#method-i-relative-3F
+     */
+    isRelative() {
+        return this._scheme === null;
+    }
+
+    /**
+     * @returns {boolean}
+     * @see https://docs.ruby-lang.org/en/4.0/URI/Generic.html#method-i-hierarchical-3F
+     */
+    isHierarchical() {
+        return this._opaque === null;
+    }
+
+    /**
+     * Returns a new `URI` resulting from merging `other` onto this URI (RFC 3986).
+     *
+     * @example
+     *
+     * RubyNice.URI.parse('https://example.com/a/b').merge('c?q=1').toS();
+     * // => 'https://example.com/a/c?q=1'
+     *
+     * @param {string|URI} other
+     * @returns {URI}
+     * @see https://docs.ruby-lang.org/en/4.0/URI/Generic.html#method-i-merge
+     */
+    merge(other) {
+        const ref = other instanceof URI ? other : URI.parse(other);
+        const result = this._clone();
+        if (ref._scheme !== null) {
+            return ref._clone();
+        } else if (ref._host !== null) {
+            result._userinfo = ref._userinfo;
+            result._host = ref._host;
+            result._port = ref._port;
+            result._path = URI._removeDotSegments(ref._path || '');
+            result._query = ref._query;
+            result._fragment = ref._fragment;
+            return result;
+        } else {
+            if (!ref._path) {
+                result._query = ref._query !== null ? ref._query : this._query;
+            } else if (ref._path.startsWith('/')) {
+                result._path = URI._removeDotSegments(ref._path);
+                result._query = ref._query;
+            } else {
+                const base_path = this._path || '';
+                const slash_idx = base_path.lastIndexOf('/');
+                const merged = slash_idx === -1 ? `/${ref._path}` : `${base_path.slice(0, slash_idx + 1)}${ref._path}`;
+                result._path = URI._removeDotSegments(merged);
+                result._query = ref._query;
+            }
+            result._fragment = ref._fragment;
+            return result;
+        }
+    }
+
+    /**
+     * Mutates this URI in place by merging `other`, returning `this`.
+     *
+     * @param {string|URI} other
+     * @returns {URI}
+     * @see https://docs.ruby-lang.org/en/4.0/URI/Generic.html#method-i-merge-21
+     */
+    mergeBang(other) {
+        const merged = this.merge(other);
+        this._copyFrom(merged);
+        return this;
+    }
+
+    /**
+     * Returns a normalized copy (lowercased scheme/host, default port stripped, empty path set to `/` when host present).
+     *
+     * @example
+     *
+     * RubyNice.URI.parse('HTTPS://Example.COM:443').normalize().toS();
+     * // => 'https://example.com/'
+     *
+     * @returns {URI}
+     * @see https://docs.ruby-lang.org/en/4.0/URI/Generic.html#method-i-normalize
+     */
+    normalize() {
+        const copy = this._clone();
+        copy.normalizeBang();
+        return copy;
+    }
+
+    /**
+     * Normalizes this URI in place and returns `this`.
+     *
+     * @returns {URI}
+     * @see https://docs.ruby-lang.org/en/4.0/URI/Generic.html#method-i-normalize-21
+     */
+    normalizeBang() {
+        if (this._scheme !== null) {
+            this._scheme = this._scheme.toLowerCase();
+        }
+        if (this._host !== null) {
+            this._host = this._host.toLowerCase();
+            if (this._path === '' || this._path === null) {
+                this._path = '/';
+            }
+        }
+        if (this._port !== null && this._port === this.getDefaultPort()) {
+            this._port = null;
+        }
+        return this;
+    }
+
+    /**
+     * Returns a relative `URI` representing the route from `src` to `this`.
+     *
+     * @example
+     *
+     * RubyNice.URI.parse('https://example.com/a/b/c').routeFrom('https://example.com/a/d').toS();
+     * // => 'b/c'
+     *
+     * @param {string|URI} src
+     * @returns {URI}
+     * @see https://docs.ruby-lang.org/en/4.0/URI/Generic.html#method-i-route_from
+     */
+    routeFrom(src) {
+        const base = src instanceof URI ? src : URI.parse(src);
+        if (
+            (this._scheme || '').toLowerCase() !== (base._scheme || '').toLowerCase() ||
+            (this._host || '').toLowerCase() !== (base._host || '').toLowerCase() ||
+            this.getPort() !== base.getPort()
+        ) {
+            return this._clone();
+        } else {
+            const target_parts = (this._path || '/').split('/').slice(1);
+            const base_parts = (base._path || '/').split('/').slice(1);
+            base_parts.pop();
+            let common = 0;
+            while (common < target_parts.length && common < base_parts.length && target_parts[common] === base_parts[common]) {
+                common += 1;
+            }
+            const up = new Array(Math.max(0, base_parts.length - common)).fill('..');
+            const down = target_parts.slice(common);
+            const rel_path = [...up, ...down].join('/') || './';
+            return new URI({ path: rel_path, query: this._query, fragment: this._fragment });
+        }
+    }
+
+    /**
+     * Returns a relative `URI` representing the route from `this` to `dst`.
+     *
+     * @example
+     *
+     * RubyNice.URI.parse('https://example.com/a/d').routeTo('https://example.com/a/b/c').toS();
+     * // => 'b/c'
+     *
+     * @param {string|URI} dst
+     * @returns {URI}
+     * @see https://docs.ruby-lang.org/en/4.0/URI/Generic.html#method-i-route_to
+     */
+    routeTo(dst) {
+        const target = dst instanceof URI ? dst : URI.parse(dst);
+        return target.routeFrom(this);
+    }
+
+    /**
+     * Returns the selected URI component values in order.
+     *
+     * @example
+     *
+     * RubyNice.URI.parse('https://example.com/a?x=1').select('scheme', 'host', 'path');
+     * // => ['https', 'example.com', '/a']
+     *
+     * @param {...string} components
+     * @returns {Array<string|number|null>}
+     * @see https://docs.ruby-lang.org/en/4.0/URI/Generic.html#method-i-select
+     */
+    select(...components) {
+        const getters = {
+            scheme: () => this._scheme,
+            userinfo: () => this._userinfo,
+            user: () => this.getUser(),
+            password: () => this.getPassword(),
+            host: () => this._host,
+            hostname: () => this.getHostname(),
+            port: () => this.getPort(),
+            registry: () => this._registry,
+            path: () => this._path,
+            opaque: () => this._opaque,
+            query: () => this._query,
+            fragment: () => this._fragment,
+        };
+        return components.map((comp) => {
+            if (!Object.prototype.hasOwnProperty.call(getters, comp)) {
+                throw new Error(`ArgumentError (expected one of ${Object.keys(getters).join(', ')}, got ${comp})`);
+            }
+            return getters[comp]();
+        });
+    }
+
+    /**
+     * Compares this URI with another URI for string equality.
+     *
+     * @param {*} other
+     * @returns {boolean}
+     */
+    isEqual(other) {
+        return other instanceof URI && this.toS() === other.toS();
+    }
+
+    /**
+     * Returns the serialized URI string.
+     *
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/URI/Generic.html#method-i-to_s
+     */
+    toS() {
+        let out = '';
+        if (this._scheme !== null) {
+            out += `${this._scheme}:`;
+        }
+        if (this._opaque !== null) {
+            out += this._opaque;
+        } else {
+            const auth = this.getAuthority();
+            if (auth !== null) {
+                out += `//${auth}`;
+            }
+            if (this._path !== null) {
+                out += this._path;
+            }
+            if (this._query !== null) {
+                out += `?${this._query}`;
+            }
+        }
+        if (this._fragment !== null) {
+            out += `#${this._fragment}`;
+        }
+        return out;
+    }
+
+    /**
+     * Alias for `toS()`.
+     *
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/URI/Generic.html#method-i-to_str
+     */
+    toStr() {
+        return this.toS();
+    }
+
+    /**
+     * @private
+     */
+    _clone() {
+        return new URI({
+            scheme: this._scheme,
+            userinfo: this._userinfo,
+            host: this._host,
+            port: this._port,
+            registry: this._registry,
+            path: this._path,
+            opaque: this._opaque,
+            query: this._query,
+            fragment: this._fragment,
+        });
+    }
+
+    /**
+     * @private
+     */
+    _copyFrom(other) {
+        this._scheme = other._scheme;
+        this._userinfo = other._userinfo;
+        this._host = other._host;
+        this._port = other._port;
+        this._registry = other._registry;
+        this._path = other._path;
+        this._opaque = other._opaque;
+        this._query = other._query;
+        this._fragment = other._fragment;
+    }
+
+    /**
+     * @private
+     */
+    static _removeDotSegments(path) {
+        const parts = path.split('/');
+        const stack = [];
+        const is_abs = path.startsWith('/');
+        const trailing_slash = path.endsWith('/');
+        for (let i = 0; i < parts.length; ++i) {
+            const seg = parts[i];
+            if (seg === '' || seg === '.') {
+                continue;
+            } else if (seg === '..') {
+                if (stack.length > 0 && stack[stack.length - 1] !== '..') {
+                    stack.pop();
+                } else if (!is_abs) {
+                    stack.push('..');
+                }
+            } else {
+                stack.push(seg);
+            }
+        }
+        let res = (is_abs ? '/' : '') + stack.join('/');
+        if (trailing_slash && !res.endsWith('/')) {
+            res += '/';
+        }
+        return res;
+    }
+
+    /**
+     * @private
+     */
+    static _encodeComponent(str, space_as_plus, allow_star) {
+        const bytes = URI._TEXT_ENCODER.encode(str);
+        let out = '';
+        for (let i = 0; i < bytes.length; ++i) {
+            const b = bytes[i];
+            if (
+                (b >= 0x41 && b <= 0x5a) ||
+                (b >= 0x61 && b <= 0x7a) ||
+                (b >= 0x30 && b <= 0x39) ||
+                b === 0x2d || b === 0x2e || b === 0x5f || b === 0x7e ||
+                (allow_star && b === 0x2a)
+            ) {
+                out += String.fromCharCode(b);
+            } else if (space_as_plus && b === 0x20) {
+                out += '+';
+            } else {
+                out += '%' + b.toString(16).toUpperCase().padStart(2, '0');
+            }
+        }
+        return out;
+    }
+
+    /**
+     * @private
+     */
+    static _decodeComponent(str, plus_as_space) {
+        const input = plus_as_space ? str.replace(/\+/g, ' ') : str;
+        const bytes = [];
+        for (let i = 0; i < input.length; ++i) {
+            if (input[i] === '%' && i + 2 < input.length && /^[0-9a-fA-F]{2}$/.test(input.slice(i + 1, i + 3))) {
+                bytes.push(parseInt(input.slice(i + 1, i + 3), 16));
+                i += 2;
+            } else {
+                const encoded = URI._TEXT_ENCODER.encode(input[i]);
+                for (let j = 0; j < encoded.length; ++j) {
+                    bytes.push(encoded[j]);
+                }
+            }
+        }
+        return URI._TEXT_DECODER.decode(new Uint8Array(bytes));
+    }
+}
+
+/**
+ * @private
+ */
+URI._RFC3986_RE = /^(([^:/?#]+):)?(\/\/([^/?#]*))?([^?#]*)(\?([^#]*))?(#(.*))?/;
+
+/**
+ * @private
+ */
+URI._DEFAULT_PORTS = {
+    http: 80,
+    https: 443,
+    ftp: 21,
+    ssh: 22,
+    ws: 80,
+    wss: 443,
+};
+
+/**
+ * @private
+ */
+URI._TEXT_ENCODER = new TextEncoder();
+
+/**
+ * @private
+ */
+URI._TEXT_DECODER = new TextDecoder('utf-8');
+
+URI.Generic = URI;
+RubyNice.URI = URI;
+
+
+
+
+
+/**
+ * IPAddr provides IPv4 and IPv6 address manipulation using `BigInt` internally,
+ * mirroring Ruby 4.0 `IPAddr` in both Node.js and browser environments.
+ *
+ */
+class IPAddr {
+    /**
+     * Creates a new `IPAddr` from a string (including CIDR or netmask), integer/`bigint`, or another `IPAddr`.
+     *
+     * @example
+     *
+     * const net = new RubyNice.IPAddr('192.168.1.0/24');
+     * net.isInclude('192.168.1.42'); // => true
+     *
+     * @param {string|number|bigint|IPAddr} [addr]
+     * @param {string|number} [family]
+     * @see https://docs.ruby-lang.org/en/4.0/IPAddr.html#method-c-new
+     */
+    constructor(addr = '::', family) {
+        if (addr instanceof IPAddr) {
+            this._addr = addr._addr;
+            this._family = addr._family;
+            this._mask_addr = addr._mask_addr;
+            this._zone_id = addr._zone_id;
+            return;
+        }
+        this._zone_id = null;
+        const norm_family = IPAddr._normalizeFamily(family);
+        if (typeof addr === 'number' || typeof addr === 'bigint') {
+            const val = typeof addr === 'bigint' ? addr : BigInt(Math.trunc(addr));
+            if (val < BigInt(0)) {
+                throw new Error('ArgumentError (IPAddr::InvalidAddressError: negative address)');
+            }
+            if (norm_family === 'AF_INET' || (norm_family === null && val <= IPAddr.IN4MASK)) {
+                if (val > IPAddr.IN4MASK) {
+                    throw new Error('ArgumentError (IPAddr::InvalidAddressError: invalid IPv4 address)');
+                }
+                this._family = 'AF_INET';
+                this._addr = val;
+                this._mask_addr = IPAddr.IN4MASK;
+            } else if (val <= IPAddr.IN6MASK) {
+                this._family = 'AF_INET6';
+                this._addr = val;
+                this._mask_addr = IPAddr.IN6MASK;
+            } else {
+                throw new Error('ArgumentError (IPAddr::InvalidAddressError: invalid address)');
+            }
+            return;
+        }
+        if (typeof addr !== 'string') {
+            throw new Error(`TypeError (IPAddr::InvalidAddressError: expected string, number, bigint, or IPAddr, got ${Typifier.getType(addr)})`);
+        }
+        const trimmed = addr.trim();
+        const slash_idx = trimmed.indexOf('/');
+        let addr_part = slash_idx === -1 ? trimmed : trimmed.slice(0, slash_idx);
+        const mask_part = slash_idx === -1 ? null : trimmed.slice(slash_idx + 1);
+        const zone_idx = addr_part.indexOf('%');
+        if (zone_idx !== -1) {
+            this._zone_id = addr_part.slice(zone_idx);
+            addr_part = addr_part.slice(0, zone_idx);
+        }
+        if (norm_family === 'AF_INET' || (norm_family === null && !addr_part.includes(':'))) {
+            this._family = 'AF_INET';
+            this._addr = IPAddr._parseIpv4(addr_part);
+            this._mask_addr = mask_part !== null ? IPAddr._parseMask(mask_part, 'AF_INET') : IPAddr.IN4MASK;
+            this._addr = this._addr & this._mask_addr;
+        } else {
+            this._family = 'AF_INET6';
+            this._addr = IPAddr._parseIpv6(addr_part);
+            this._mask_addr = mask_part !== null ? IPAddr._parseMask(mask_part, 'AF_INET6') : IPAddr.IN6MASK;
+            this._addr = this._addr & this._mask_addr;
+        }
+    }
+
+    /**
+     * Ruby-idiomatic factory alias for `new RubyNice.IPAddr(...)`.
+     *
+     * @param {string|number|bigint|IPAddr} [addr]
+     * @param {string|number} [family]
+     * @returns {IPAddr}
+     * @see https://docs.ruby-lang.org/en/4.0/IPAddr.html#method-c-new
+     */
+    static new(addr = '::', family) {
+        return new IPAddr(addr, family);
+    }
+
+    /**
+     * Creates an `IPAddr` from a 4-byte (IPv4) or 16-byte (IPv6) network-byte-order `Uint8Array`.
+     *
+     * @example
+     *
+     * RubyNice.IPAddr.newNtoh(new Uint8Array([127, 0, 0, 1])).toS(); // => '127.0.0.1'
+     *
+     * @param {Uint8Array} bytes
+     * @returns {IPAddr}
+     * @see https://docs.ruby-lang.org/en/4.0/IPAddr.html#method-c-new_ntoh
+     */
+    static newNtoh(bytes) {
+        return new IPAddr(IPAddr.ntop(bytes));
+    }
+
+    /**
+     * Converts a 4-byte (IPv4) or 16-byte (IPv6) network-byte-order `Uint8Array` into a string.
+     *
+     * @example
+     *
+     * RubyNice.IPAddr.ntop(new Uint8Array([127, 0, 0, 1])); // => '127.0.0.1'
+     *
+     * @param {Uint8Array} bytes
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/IPAddr.html#method-c-ntop
+     */
+    static ntop(bytes) {
+        if (!(bytes instanceof Uint8Array)) {
+            throw new Error(`TypeError (expected Uint8Array, got ${Typifier.getType(bytes)})`);
+        } else if (bytes.length === 4) {
+            return `${bytes[0]}.${bytes[1]}.${bytes[2]}.${bytes[3]}`;
+        } else if (bytes.length === 16) {
+            const groups = [];
+            for (let i = 0; i < 16; i += 2) {
+                const word = (bytes[i] << 8) | bytes[i + 1];
+                groups.push(word.toString(16).padStart(4, '0'));
+            }
+            return groups.join(':');
+        } else {
+            throw new Error('ArgumentError (IPAddr::AddressFamilyError: unsupported address length)');
+        }
+    }
+
+    /**
+     * Returns `'AF_INET'` for IPv4 or `'AF_INET6'` for IPv6.
+     *
+     * **Difference to Ruby:** Returns string family labels (`'AF_INET'` / `'AF_INET6'`)
+     * instead of OS-dependent numeric `Socket::AF_*` constants.
+     *
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/IPAddr.html#method-i-family
+     */
+    getFamily() {
+        return this._family;
+    }
+
+    /**
+     * @returns {boolean}
+     * @see https://docs.ruby-lang.org/en/4.0/IPAddr.html#method-i-ipv4-3F
+     */
+    isIpv4() { return this._family === 'AF_INET'; }
+
+    /**
+     * @returns {boolean}
+     * @see https://docs.ruby-lang.org/en/4.0/IPAddr.html#method-i-ipv6-3F
+     */
+    isIpv6() { return this._family === 'AF_INET6'; }
+
+    /**
+     * @returns {boolean}
+     * @see https://docs.ruby-lang.org/en/4.0/IPAddr.html#method-i-loopback-3F
+     */
+    isLoopback() {
+        if (this.isIpv4()) {
+            return (this._addr & BigInt('0xff000000')) === BigInt('0x7f000000');
+        } else {
+            return this._addr === BigInt(1);
+        }
+    }
+
+    /**
+     * @returns {boolean}
+     * @see https://docs.ruby-lang.org/en/4.0/IPAddr.html#method-i-private-3F
+     */
+    isPrivate() {
+        if (this.isIpv4()) {
+            return (
+                (this._addr >= BigInt('0x0a000000') && this._addr <= BigInt('0x0affffff')) ||
+                (this._addr >= BigInt('0xac100000') && this._addr <= BigInt('0xac1fffff')) ||
+                (this._addr >= BigInt('0xc0a80000') && this._addr <= BigInt('0xc0a8ffff'))
+            );
+        } else {
+            const first_byte = this._addr >> BigInt(120);
+            return first_byte === BigInt('0xfc') || first_byte === BigInt('0xfd');
+        }
+    }
+
+    /**
+     * @returns {boolean}
+     * @see https://docs.ruby-lang.org/en/4.0/IPAddr.html#method-i-link_local-3F
+     */
+    isLinkLocal() {
+        if (this.isIpv4()) {
+            return (this._addr & BigInt('0xffff0000')) === BigInt('0xa9fe0000');
+        } else {
+            return (this._addr >> BigInt(118)) === BigInt('0x3fa');
+        }
+    }
+
+    /**
+     * @returns {boolean}
+     * @see https://docs.ruby-lang.org/en/4.0/IPAddr.html#method-i-ipv4_mapped-3F
+     */
+    isIpv4Mapped() {
+        return this.isIpv6() && (this._addr >> BigInt(32)) === BigInt('0xffff');
+    }
+
+    /**
+     * @returns {boolean}
+     * @see https://docs.ruby-lang.org/en/4.0/IPAddr.html#method-i-ipv4_compat-3F
+     */
+    isIpv4Compat() {
+        return this.isIpv6() && (this._addr >> BigInt(32)) === BigInt(0) && this._addr !== BigInt(0) && this._addr !== BigInt(1);
+    }
+
+    /**
+     * Returns `true` if `other` is contained inside this network/address block.
+     *
+     * @param {string|number|bigint|IPAddr} other
+     * @returns {boolean}
+     * @see https://docs.ruby-lang.org/en/4.0/IPAddr.html#method-i-include-3F
+     */
+    isInclude(other) {
+        const target = other instanceof IPAddr ? other : new IPAddr(other);
+        if (this._family !== target._family) {
+            return false;
+        } else {
+            const end_mask = this._fullMask();
+            const net_start = this._addr & this._mask_addr;
+            const net_end = net_start | (end_mask ^ this._mask_addr);
+            const t_start = target._addr & target._mask_addr;
+            const t_end = t_start | (end_mask ^ target._mask_addr);
+            return t_start >= net_start && t_end <= net_end;
+        }
+    }
+
+    /**
+     * @returns {number}
+     * @see https://docs.ruby-lang.org/en/4.0/IPAddr.html#method-i-prefix
+     */
+    getPrefix() {
+        const bits = this.isIpv4() ? 32 : 128;
+        let m = this._mask_addr;
+        let count = 0;
+        for (let i = bits - 1; i >= 0; --i) {
+            if (((m >> BigInt(i)) & BigInt(1)) === BigInt(1)) {
+                count += 1;
+            } else {
+                break;
+            }
+        }
+        return count;
+    }
+
+    /**
+     * @param {number} len
+     * @returns {number}
+     * @see https://docs.ruby-lang.org/en/4.0/IPAddr.html#method-i-prefix-3D
+     */
+    setPrefix(len) {
+        this._mask_addr = IPAddr._maskFromPrefix(len, this._family);
+        this._addr = this._addr & this._mask_addr;
+        return len;
+    }
+
+    /**
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/IPAddr.html#method-i-netmask
+     */
+    getNetmask() {
+        return IPAddr._formatAddr(this._mask_addr, this._family);
+    }
+
+    /**
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/IPAddr.html#method-i-wildcard_mask
+     */
+    getWildcardMask() {
+        return IPAddr._formatAddr(this._fullMask() ^ this._mask_addr, this._family);
+    }
+
+    /**
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/IPAddr.html#method-i-cidr
+     */
+    cidr() {
+        return `${this.toS()}/${this.getPrefix()}`;
+    }
+
+    /**
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/IPAddr.html#method-i-to_s
+     */
+    toS() {
+        const base = IPAddr._formatAddr(this._addr, this._family);
+        return this._zone_id ? `${base}${this._zone_id}` : base;
+    }
+
+    /**
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/IPAddr.html#method-i-to_string
+     */
+    toString() {
+        if (this.isIpv4()) {
+            return IPAddr._formatAddr(this._addr, 'AF_INET');
+        } else {
+            const hex = this._addr.toString(16).padStart(32, '0');
+            const groups = [];
+            for (let i = 0; i < 32; i += 4) {
+                groups.push(hex.slice(i, i + 4));
+            }
+            return groups.join(':');
+        }
+    }
+
+    /**
+     * Returns the numeric integer value of the address (`number` for IPv4, `bigint` for IPv6).
+     *
+     * **Difference to Ruby:** Returns a JS `number` for 32-bit IPv4 addresses and a `bigint`
+     * for 128-bit IPv6 addresses to avoid IEEE-754 precision loss.
+     *
+     * @returns {number|bigint}
+     * @see https://docs.ruby-lang.org/en/4.0/IPAddr.html#method-i-to_i
+     */
+    toI() {
+        return this.isIpv4() ? Number(this._addr) : this._addr;
+    }
+
+    /**
+     * Returns the network-byte-order representation as a 4-byte or 16-byte `Uint8Array`.
+     *
+     * @returns {Uint8Array}
+     * @see https://docs.ruby-lang.org/en/4.0/IPAddr.html#method-i-hton
+     */
+    hton() {
+        const len = this.isIpv4() ? 4 : 16;
+        const out = new Uint8Array(len);
+        let v = this._addr;
+        for (let i = len - 1; i >= 0; --i) {
+            out[i] = Number(v & BigInt('0xff'));
+            v = v >> BigInt(8);
+        }
+        return out;
+    }
+
+    /**
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/IPAddr.html#method-i-reverse
+     */
+    reverse() {
+        if (this.isIpv4()) {
+            return IPAddr._formatAddr(this._addr, 'AF_INET').split('.').reverse().join('.') + '.in-addr.arpa';
+        } else {
+            return this.ip6Arpa();
+        }
+    }
+
+    /**
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/IPAddr.html#method-i-ip6_arpa
+     */
+    ip6Arpa() {
+        if (!this.isIpv6()) {
+            throw new Error('ArgumentError (IPAddr::InvalidAddressError: not an IPv6 address)');
+        } else {
+            return this._addr.toString(16).padStart(32, '0').split('').reverse().join('.') + '.ip6.arpa';
+        }
+    }
+
+    /**
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/IPAddr.html#method-i-ip6_int
+     */
+    ip6Int() {
+        if (!this.isIpv6()) {
+            throw new Error('ArgumentError (IPAddr::InvalidAddressError: not an IPv6 address)');
+        } else {
+            return this._addr.toString(16).padStart(32, '0').split('').reverse().join('.') + '.ip6.int';
+        }
+    }
+
+    /**
+     * @returns {string|null}
+     * @see https://docs.ruby-lang.org/en/4.0/IPAddr.html#method-i-zone_id
+     */
+    getZoneId() {
+        return this._zone_id;
+    }
+
+    /**
+     * @param {string|null} zone
+     * @returns {string|null}
+     * @see https://docs.ruby-lang.org/en/4.0/IPAddr.html#method-i-zone_id-3D
+     */
+    setZoneId(zone) {
+        if (zone === null || zone === undefined || zone === '') {
+            this._zone_id = null;
+        } else {
+            const z = String(zone);
+            this._zone_id = z.startsWith('%') ? z : `%${z}`;
+        }
+        return this._zone_id;
+    }
+
+    /**
+     * Returns a new `IPAddr` masked with `prefixlen_or_mask`.
+     *
+     * @param {number|string} prefixlen_or_mask
+     * @returns {IPAddr}
+     * @see https://docs.ruby-lang.org/en/4.0/IPAddr.html#method-i-mask
+     */
+    mask(prefixlen_or_mask) {
+        const copy = new IPAddr(this);
+        copy._mask_addr = IPAddr._parseMask(String(prefixlen_or_mask), this._family);
+        copy._addr = copy._addr & copy._mask_addr;
+        return copy;
+    }
+
+    /**
+     * Returns the next IP address.
+     *
+     * @returns {IPAddr}
+     * @see https://docs.ruby-lang.org/en/4.0/IPAddr.html#method-i-succ
+     */
+    succ() {
+        const full = this._fullMask();
+        const next_val = (this._addr + BigInt(1)) & full;
+        return IPAddr._fromBigInt(next_val, this._family, full);
+    }
+
+    /**
+     * Returns a `RubyNice.Range` spanning from the first to the last address in this network block.
+     *
+     * @returns {RubyNiceRange}
+     * @see https://docs.ruby-lang.org/en/4.0/IPAddr.html#method-i-to_range
+     */
+    toRange() {
+        const full = this._fullMask();
+        const start = this._addr & this._mask_addr;
+        const end = start | (full ^ this._mask_addr);
+        return new RubyNiceRange(
+            IPAddr._fromBigInt(start, this._family, full),
+            IPAddr._fromBigInt(end, this._family, full)
+        );
+    }
+
+    /**
+     * @returns {IPAddr}
+     * @see https://docs.ruby-lang.org/en/4.0/IPAddr.html#method-i-ipv4_mapped
+     */
+    ipv4Mapped() {
+        if (!this.isIpv4()) {
+            throw new Error('ArgumentError (IPAddr::InvalidAddressError: not an IPv4 address)');
+        } else {
+            return IPAddr._fromBigInt(BigInt('0xffff00000000') | this._addr, 'AF_INET6', (this._mask_addr | (BigInt('0xffffffffffffffffffffffff') << BigInt(32))) & IPAddr.IN6MASK);
+        }
+    }
+
+    /**
+     * @returns {IPAddr}
+     * @see https://docs.ruby-lang.org/en/4.0/IPAddr.html#method-i-ipv4_compat
+     */
+    ipv4Compat() {
+        if (!this.isIpv4()) {
+            throw new Error('ArgumentError (IPAddr::InvalidAddressError: not an IPv4 address)');
+        } else {
+            return IPAddr._fromBigInt(this._addr, 'AF_INET6', (this._mask_addr | (BigInt('0xffffffffffffffffffffffff') << BigInt(32))) & IPAddr.IN6MASK);
+        }
+    }
+
+    /**
+     * Converts an IPv4-mapped IPv6 address back to a native IPv4 `IPAddr`, or returns a copy of `this`.
+     *
+     * @returns {IPAddr}
+     * @see https://docs.ruby-lang.org/en/4.0/IPAddr.html#method-i-native
+     */
+    native() {
+        if (this.isIpv4Mapped()) {
+            return IPAddr._fromBigInt(this._addr & IPAddr.IN4MASK, 'AF_INET', this._mask_addr & IPAddr.IN4MASK);
+        } else {
+            return new IPAddr(this);
+        }
+    }
+
+    /**
+     * Bitwise AND with another `IPAddr` or integer mask.
+     *
+     * @param {IPAddr|number|bigint} other
+     * @returns {IPAddr}
+     */
+    and(other) {
+        const val = other instanceof IPAddr ? other._addr : BigInt(other);
+        return IPAddr._fromBigInt((this._addr & val) & this._fullMask(), this._family, this._fullMask());
+    }
+
+    /**
+     * Bitwise OR with another `IPAddr` or integer mask.
+     *
+     * @param {IPAddr|number|bigint} other
+     * @returns {IPAddr}
+     */
+    or(other) {
+        const val = other instanceof IPAddr ? other._addr : BigInt(other);
+        return IPAddr._fromBigInt((this._addr | val) & this._fullMask(), this._family, this._fullMask());
+    }
+
+    /**
+     * Bitwise complement within the address family width.
+     *
+     * @returns {IPAddr}
+     */
+    not() {
+        const full = this._fullMask();
+        return IPAddr._fromBigInt(full ^ this._addr, this._family, full);
+    }
+
+    /**
+     * Bitwise right shift.
+     *
+     * @param {number} bits
+     * @returns {IPAddr}
+     */
+    shiftRight(bits) {
+        return IPAddr._fromBigInt((this._addr >> BigInt(bits)) & this._fullMask(), this._family, this._fullMask());
+    }
+
+    /**
+     * Bitwise left shift.
+     *
+     * @param {number} bits
+     * @returns {IPAddr}
+     */
+    shiftLeft(bits) {
+        return IPAddr._fromBigInt((this._addr << BigInt(bits)) & this._fullMask(), this._family, this._fullMask());
+    }
+
+    /**
+     * Compares this `IPAddr` with another (`-1`, `0`, `1`).
+     *
+     * @param {IPAddr} other
+     * @returns {number}
+     */
+    compare(other) {
+        if (!(other instanceof IPAddr)) {
+            throw new Error(`ArgumentError (cannot compare IPAddr with ${Typifier.getType(other)})`);
+        } else if (this._family !== other._family) {
+            return this._family < other._family ? -1 : 1;
+        } else if (this._addr !== other._addr) {
+            return this._addr < other._addr ? -1 : 1;
+        } else if (this._mask_addr !== other._mask_addr) {
+            return this._mask_addr < other._mask_addr ? -1 : 1;
+        } else {
+            return 0;
+        }
+    }
+
+    /**
+     * Internal comparable hook used by `RubyNice.Range`.
+     *
+     * @param {IPAddr} other
+     * @returns {number}
+     * @private
+     */
+    _compareTo(other) {
+        return this.compare(other);
+    }
+
+    /**
+     * @param {*} other
+     * @returns {boolean}
+     */
+    isEqual(other) {
+        return other instanceof IPAddr && this.compare(other) === 0 && this._zone_id === other._zone_id;
+    }
+
+    /**
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/IPAddr.html#method-i-as_json
+     */
+    asJson() {
+        return this.toS();
+    }
+
+    /**
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/IPAddr.html#method-i-to_json
+     */
+    toJson() {
+        return JSON.stringify(this.toS());
+    }
+
+    /**
+     * @private
+     */
+    _fullMask() {
+        return this.isIpv4() ? IPAddr.IN4MASK : IPAddr.IN6MASK;
+    }
+
+    /**
+     * @private
+     */
+    static _fromBigInt(addr, family, mask_addr) {
+        const inst = Object.create(IPAddr.prototype);
+        inst._addr = addr;
+        inst._family = family;
+        inst._mask_addr = mask_addr;
+        inst._zone_id = null;
+        return inst;
+    }
+
+    /**
+     * @private
+     */
+    static _normalizeFamily(family) {
+        if (family === undefined || family === null) {
+            return null;
+        } else if (family === 'AF_INET' || family === 2 || family === 4) {
+            return 'AF_INET';
+        } else if (family === 'AF_INET6' || family === 10 || family === 30 || family === 6) {
+            return 'AF_INET6';
+        } else {
+            throw new Error(`ArgumentError (IPAddr::AddressFamilyError: unsupported address family ${family})`);
+        }
+    }
+
+    /**
+     * @private
+     */
+    static _maskFromPrefix(prefix, family) {
+        const bits = family === 'AF_INET' ? 32 : 128;
+        if (typeof prefix !== 'number' || !Number.isInteger(prefix) || prefix < 0 || prefix > bits) {
+            throw new Error(`ArgumentError (IPAddr::InvalidPrefixError: invalid prefix ${prefix})`);
+        } else if (prefix === 0) {
+            return BigInt(0);
+        } else {
+            const full = family === 'AF_INET' ? IPAddr.IN4MASK : IPAddr.IN6MASK;
+            return (full << BigInt(bits - prefix)) & full;
+        }
+    }
+
+    /**
+     * @private
+     */
+    static _parseMask(mask_str, family) {
+        if (/^[0-9]+$/.test(mask_str)) {
+            return IPAddr._maskFromPrefix(parseInt(mask_str, 10), family);
+        } else if (family === 'AF_INET') {
+            return IPAddr._parseIpv4(mask_str);
+        } else {
+            return IPAddr._parseIpv6(mask_str);
+        }
+    }
+
+    /**
+     * @private
+     */
+    static _parseIpv4(str) {
+        const parts = str.split('.');
+        if (parts.length !== 4) {
+            throw new Error(`ArgumentError (IPAddr::InvalidAddressError: invalid IPv4 address: ${str})`);
+        }
+        let val = BigInt(0);
+        for (let i = 0; i < 4; ++i) {
+            if (!/^[0-9]+$/.test(parts[i])) {
+                throw new Error(`ArgumentError (IPAddr::InvalidAddressError: invalid IPv4 address: ${str})`);
+            }
+            const octet = parseInt(parts[i], 10);
+            if (octet < 0 || octet > 255) {
+                throw new Error(`ArgumentError (IPAddr::InvalidAddressError: invalid IPv4 address: ${str})`);
+            }
+            val = (val << BigInt(8)) | BigInt(octet);
+        }
+        return val;
+    }
+
+    /**
+     * @private
+     */
+    static _parseIpv6(str) {
+        let s = str;
+        if (s.includes('.')) {
+            const last_colon = s.lastIndexOf(':');
+            const v4_part = IPAddr._parseIpv4(s.slice(last_colon + 1));
+            const hi = Number((v4_part >> BigInt(16)) & BigInt('0xffff')).toString(16);
+            const lo = Number(v4_part & BigInt('0xffff')).toString(16);
+            s = `${s.slice(0, last_colon)}:${hi}:${lo}`;
+        }
+        const halves = s.split('::');
+        if (halves.length > 2) {
+            throw new Error(`ArgumentError (IPAddr::InvalidAddressError: invalid IPv6 address: ${str})`);
+        }
+        let groups;
+        if (halves.length === 2) {
+            const left = halves[0] === '' ? [] : halves[0].split(':');
+            const right = halves[1] === '' ? [] : halves[1].split(':');
+            const missing = 8 - left.length - right.length;
+            if (missing < 0) {
+                throw new Error(`ArgumentError (IPAddr::InvalidAddressError: invalid IPv6 address: ${str})`);
+            }
+            groups = [...left, ...new Array(missing).fill('0'), ...right];
+        } else {
+            groups = s.split(':');
+            if (groups.length !== 8) {
+                throw new Error(`ArgumentError (IPAddr::InvalidAddressError: invalid IPv6 address: ${str})`);
+            }
+        }
+        let val = BigInt(0);
+        for (let i = 0; i < 8; ++i) {
+            if (!/^[0-9a-fA-F]{1,4}$/.test(groups[i])) {
+                throw new Error(`ArgumentError (IPAddr::InvalidAddressError: invalid IPv6 address: ${str})`);
+            }
+            val = (val << BigInt(16)) | BigInt(parseInt(groups[i], 16));
+        }
+        return val;
+    }
+
+    /**
+     * @private
+     */
+    static _formatAddr(addr, family) {
+        if (family === 'AF_INET') {
+            return [
+                Number((addr >> BigInt(24)) & BigInt('0xff')),
+                Number((addr >> BigInt(16)) & BigInt('0xff')),
+                Number((addr >> BigInt(8)) & BigInt('0xff')),
+                Number(addr & BigInt('0xff')),
+            ].join('.');
+        } else {
+            const groups = [];
+            for (let i = 7; i >= 0; --i) {
+                groups.push(Number((addr >> BigInt(i * 16)) & BigInt('0xffff')).toString(16));
+            }
+            let best_start = -1;
+            let best_len = 0;
+            let cur_start = -1;
+            let cur_len = 0;
+            for (let i = 0; i < 8; ++i) {
+                if (groups[i] === '0') {
+                    if (cur_start === -1) {
+                        cur_start = i;
+                        cur_len = 1;
+                    } else {
+                        cur_len += 1;
+                    }
+                    if (cur_len > best_len) {
+                        best_start = cur_start;
+                        best_len = cur_len;
+                    }
+                } else {
+                    cur_start = -1;
+                    cur_len = 0;
+                }
+            }
+            if (best_len >= 2) {
+                const left = groups.slice(0, best_start).join(':');
+                const right = groups.slice(best_start + best_len).join(':');
+                return `${left}::${right}`;
+            } else {
+                return groups.join(':');
+            }
+        }
+    }
+}
+
+IPAddr.IN4MASK = BigInt('0xffffffff');
+IPAddr.IN6MASK = (BigInt(1) << BigInt(128)) - BigInt(1);
+
+RubyNice.IPAddr = IPAddr;
+
+
+
+
+
+/**
+ * In-memory pseudo-I/O object mirroring Ruby 4.0 `StringIO`.
+ *
+ * Works in both Node.js and browser environments and integrates directly with
+ * `FileUtils.compareStream()` and `FileUtils.copyStream()` via synchronous `read(size)` and `write(chunk)`.
+ *
+ */
+class StringIO {
+    /**
+     * Creates a new `StringIO` instance backed by `str`.
+     *
+     * @example
+     *
+     * const sio = new RubyNice.StringIO('hello\nworld\n');
+     * sio.gets(); // => 'hello\n'
+     *
+     * @param {string|Uint8Array} [str='']
+     * @param {string} [mode='r+']
+     * @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-c-new
+     */
+    constructor(str = '', mode = 'r+') {
+        this._buffer = StringIO._normalizeInput(str);
+        this._pos = 0;
+        this._lineno = 0;
+        this._closed_read = false;
+        this._closed_write = false;
+        this._sync = true;
+        this._applyMode(mode);
+    }
+
+    /**
+     * Ruby-idiomatic factory alias for `new RubyNice.StringIO(...)`.
+     *
+     * @param {string|Uint8Array} [str='']
+     * @param {string} [mode='r+']
+     * @returns {StringIO}
+     * @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-c-new
+     */
+    static new(str = '', mode = 'r+') {
+        return new StringIO(str, mode);
+    }
+
+    /**
+     * Creates a `StringIO` instance; if `fn` is provided, invokes `fn(sio)`, closes the stream
+     * in a `finally` block, and returns the callback result.
+     *
+     * @example
+     *
+     * RubyNice.StringIO.open('abc', 'r', (sio) => sio.read()); // => 'abc'
+     *
+     * @param {string|Uint8Array} [str='']
+     * @param {string|Function} [mode='r+']
+     * @param {Function} [fn]
+     * @returns {StringIO|any}
+     * @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-c-open
+     */
+    static open(str = '', mode = 'r+', fn) {
+        let actual_mode = mode;
+        let callback = fn;
+        if (typeof mode === 'function') {
+            callback = mode;
+            actual_mode = 'r+';
+        }
+        const sio = new StringIO(str, actual_mode);
+        if (typeof callback === 'function') {
+            try {
+                return callback(sio);
+            } finally {
+                sio.close();
+            }
+        } else {
+            return sio;
+        }
+    }
+
+    /** @returns {string} @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-i-string */
+    getString() { return this._buffer; }
+    /** @param {string} str @returns {string} @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-i-string-3D */
+    setString(str) {
+        this._buffer = StringIO._normalizeInput(str);
+        this._pos = 0;
+        this._lineno = 0;
+        return this._buffer;
+    }
+
+    /** @returns {number} @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-i-pos */
+    getPos() { return this._pos; }
+    /** @param {number} p @returns {number} @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-i-pos-3D */
+    setPos(p) {
+        if (typeof p !== 'number' || p < 0 || !Number.isFinite(p)) {
+            throw new Error(`RangeError (negative position ${p})`);
+        }
+        this._pos = Math.trunc(p);
+        return this._pos;
+    }
+    /** @returns {number} @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-i-tell */
+    tell() { return this._pos; }
+
+    /** @returns {number} @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-i-lineno */
+    getLineno() { return this._lineno; }
+    /** @param {number} n @returns {number} @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-i-lineno-3D */
+    setLineno(n) { this._lineno = Math.trunc(n); return this._lineno; }
+
+    /** @returns {number} @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-i-size */
+    getSize() { return this._buffer.length; }
+    /** @returns {number} @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-i-length */
+    getLength() { return this._buffer.length; }
+
+    /** @returns {number} @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-i-rewind */
+    rewind() {
+        this._pos = 0;
+        this._lineno = 0;
+        return 0;
+    }
+
+    /**
+     * Seeks to `amount` relative to `whence` (`SEEK_SET = 0`, `SEEK_CUR = 1`, `SEEK_END = 2`).
+     *
+     * @param {number} amount
+     * @param {number} [whence=0]
+     * @returns {number}
+     * @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-i-seek
+     */
+    seek(amount, whence = StringIO.SEEK_SET) {
+        this._assertNotClosed();
+        let target;
+        if (whence === StringIO.SEEK_SET) {
+            target = amount;
+        } else if (whence === StringIO.SEEK_CUR) {
+            target = this._pos + amount;
+        } else if (whence === StringIO.SEEK_END) {
+            target = this._buffer.length + amount;
+        } else {
+            throw new Error(`ArgumentError (invalid whence: ${whence})`);
+        }
+        if (target < 0) {
+            throw new Error('RangeError (EINVAL: negative seek offset)');
+        } else {
+            this._pos = Math.trunc(target);
+            return 0;
+        }
+    }
+
+    /** @returns {boolean} @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-i-eof-3F */
+    isEof() { return this._pos >= this._buffer.length; }
+    /** @returns {boolean} @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-i-eof */
+    eof() { return this.isEof(); }
+
+    /** @returns {boolean} @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-i-closed-3F */
+    isClosed() { return this._closed_read && this._closed_write; }
+    /** @returns {boolean} @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-i-closed_read-3F */
+    isClosedRead() { return this._closed_read; }
+    /** @returns {boolean} @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-i-closed_write-3F */
+    isClosedWrite() { return this._closed_write; }
+
+    /** @returns {null} @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-i-close */
+    close() { this._closed_read = true; this._closed_write = true; return null; }
+    /** @returns {null} @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-i-close_read */
+    closeRead() { this._closed_read = true; return null; }
+    /** @returns {null} @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-i-close_write */
+    closeWrite() { this._closed_write = true; return null; }
+
+    /**
+     * Reopens the `StringIO` with a new string or another `StringIO`.
+     *
+     * @param {string|StringIO} [other_or_str='']
+     * @param {string} [mode='r+']
+     * @returns {StringIO}
+     * @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-i-reopen
+     */
+    reopen(other_or_str = '', mode = 'r+') {
+        if (other_or_str instanceof StringIO) {
+            this._buffer = other_or_str._buffer;
+            this._pos = other_or_str._pos;
+            this._lineno = other_or_str._lineno;
+            this._closed_read = other_or_str._closed_read;
+            this._closed_write = other_or_str._closed_write;
+        } else {
+            this._buffer = StringIO._normalizeInput(other_or_str);
+            this._pos = 0;
+            this._lineno = 0;
+            this._closed_read = false;
+            this._closed_write = false;
+            this._applyMode(mode);
+        }
+        return this;
+    }
+
+    /** @param {number} len @returns {number} @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-i-truncate */
+    truncate(len) {
+        this._assertWritable();
+        if (typeof len !== 'number' || len < 0) {
+            throw new Error(`ArgumentError (negative length ${len})`);
+        } else {
+            const target = Math.trunc(len);
+            if (target < this._buffer.length) {
+                this._buffer = this._buffer.slice(0, target);
+            } else if (target > this._buffer.length) {
+                this._buffer = this._buffer + '\0'.repeat(target - this._buffer.length);
+            }
+            return 0;
+        }
+    }
+
+    /** @returns {StringIO} @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-i-flush */
+    flush() { return this; }
+    /** @returns {number} @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-i-fsync */
+    fsync() { return 0; }
+    /** @returns {StringIO} @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-i-binmode */
+    binmode() { return this; }
+    /** @returns {boolean} @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-i-sync */
+    isSync() { return this._sync; }
+    /** @param {boolean} flag @returns {boolean} @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-i-sync-3D */
+    setSync(flag) { this._sync = Boolean(flag); return this._sync; }
+    /** @returns {boolean} @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-i-tty-3F */
+    isTty() { return false; }
+    /** @returns {boolean} @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-i-isatty */
+    isIsatty() { return false; }
+    /** @returns {null} @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-i-fileno */
+    fileno() { return null; }
+    /** @returns {null} @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-i-pid */
+    pid() { return null; }
+
+    /**
+     * Reads up to `length` characters (or the rest of the stream when omitted).
+     *
+     * @param {number|null} [length]
+     * @returns {string|null}
+     * @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-i-read
+     */
+    read(length) {
+        this._assertReadable();
+        if (length === undefined || length === null) {
+            const rest = this._buffer.slice(this._pos);
+            this._pos = this._buffer.length;
+            return rest;
+        } else if (typeof length !== 'number' || length < 0) {
+            throw new Error(`ArgumentError (negative length ${length} given)`);
+        } else if (length === 0) {
+            return '';
+        } else if (this._pos >= this._buffer.length) {
+            return null;
+        } else {
+            const chunk = this._buffer.slice(this._pos, this._pos + Math.trunc(length));
+            this._pos += chunk.length;
+            return chunk;
+        }
+    }
+
+    /**
+     * Reads up to `maxlen` characters starting at `offset` without changing `pos`.
+     *
+     * @param {number} maxlen
+     * @param {number} offset
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-i-pread
+     */
+    pread(maxlen, offset) {
+        this._assertReadable();
+        if (offset < 0 || maxlen < 0) {
+            throw new Error('ArgumentError (negative length or offset)');
+        } else if (offset >= this._buffer.length) {
+            throw new Error('EOFError (end of file reached)');
+        } else {
+            return this._buffer.slice(offset, offset + maxlen);
+        }
+    }
+
+    /**
+     * Reads the next line up to `sep` (default `'\n'`), incrementing `lineno`.
+     *
+     * @param {string|null} [sep='\n']
+     * @param {number} [limit]
+     * @returns {string|null}
+     * @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-i-gets
+     */
+    gets(sep = '\n', limit) {
+        this._assertReadable();
+        if (this._pos >= this._buffer.length) {
+            return null;
+        }
+        let end;
+        if (sep === null) {
+            end = this._buffer.length;
+        } else {
+            const idx = this._buffer.indexOf(sep, this._pos);
+            end = idx === -1 ? this._buffer.length : idx + sep.length;
+        }
+        if (typeof limit === 'number' && limit > 0 && end - this._pos > limit) {
+            end = this._pos + Math.trunc(limit);
+        }
+        const line = this._buffer.slice(this._pos, end);
+        this._pos = end;
+        this._lineno += 1;
+        return line;
+    }
+
+    /** @returns {string|null} @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-i-getc */
+    getc() {
+        this._assertReadable();
+        if (this._pos >= this._buffer.length) {
+            return null;
+        } else {
+            const ch = this._buffer[this._pos];
+            this._pos += 1;
+            return ch;
+        }
+    }
+
+    /** @returns {number|null} @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-i-getbyte */
+    getbyte() {
+        const ch = this.getc();
+        return ch === null ? null : ch.charCodeAt(0) & 0xff;
+    }
+
+    /** @param {string|number} ch @returns {null} @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-i-ungetc */
+    ungetc(ch) {
+        this._assertReadable();
+        const s = typeof ch === 'number' ? String.fromCharCode(ch) : String(ch);
+        if (this._pos >= s.length) {
+            this._pos -= s.length;
+            this._buffer = this._buffer.slice(0, this._pos) + s + this._buffer.slice(this._pos + s.length);
+        } else {
+            this._buffer = s + this._buffer.slice(this._pos);
+            this._pos = 0;
+        }
+        return null;
+    }
+
+    /** @param {number|string} byte @returns {null} @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-i-ungetbyte */
+    ungetbyte(byte) {
+        return this.ungetc(typeof byte === 'number' ? String.fromCharCode(byte & 0xff) : byte);
+    }
+
+    /** @param {string|null} [sep='\n'] @param {number} [limit] @returns {string[]} @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-i-readlines */
+    readlines(sep = '\n', limit) {
+        const lines = [];
+        let line;
+        while ((line = this.gets(sep, limit)) !== null) {
+            lines.push(line);
+        }
+        return lines;
+    }
+
+    /** @param {string|Function} [sep='\n'] @param {Function} [fn] @returns {StringIO|string[]} @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-i-each */
+    each(sep = '\n', fn) {
+        return this.eachLine(sep, fn);
+    }
+
+    /** @param {string|Function} [sep='\n'] @param {Function} [fn] @returns {StringIO|string[]} @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-i-each_line */
+    eachLine(sep = '\n', fn) {
+        let actual_sep = sep;
+        let callback = fn;
+        if (typeof sep === 'function') {
+            callback = sep;
+            actual_sep = '\n';
+        }
+        if (typeof callback !== 'function') {
+            return this.readlines(actual_sep);
+        } else {
+            let line;
+            while ((line = this.gets(actual_sep)) !== null) {
+                if (callback(line) === false) {
+                    break;
+                }
+            }
+            return this;
+        }
+    }
+
+    /** @param {Function} [fn] @returns {StringIO|number[]} @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-i-each_byte */
+    eachByte(fn) {
+        this._assertReadable();
+        const bytes = StringIO._TEXT_ENCODER.encode(this._buffer.slice(this._pos));
+        this._pos = this._buffer.length;
+        if (typeof fn !== 'function') {
+            return Array.from(bytes);
+        } else {
+            for (let i = 0; i < bytes.length; ++i) {
+                if (fn(bytes[i]) === false) {
+                    break;
+                }
+            }
+            return this;
+        }
+    }
+
+    /** @param {Function} [fn] @returns {StringIO|string[]} @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-i-each_char */
+    eachChar(fn) {
+        this._assertReadable();
+        const chars = Array.from(this._buffer.slice(this._pos));
+        this._pos = this._buffer.length;
+        if (typeof fn !== 'function') {
+            return chars;
+        } else {
+            for (let i = 0; i < chars.length; ++i) {
+                if (fn(chars[i]) === false) {
+                    break;
+                }
+            }
+            return this;
+        }
+    }
+
+    /** @param {Function} [fn] @returns {StringIO|number[]} @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-i-each_codepoint */
+    eachCodepoint(fn) {
+        this._assertReadable();
+        const chars = Array.from(this._buffer.slice(this._pos));
+        this._pos = this._buffer.length;
+        const cps = chars.map((ch) => ch.codePointAt(0));
+        if (typeof fn !== 'function') {
+            return cps;
+        } else {
+            for (let i = 0; i < cps.length; ++i) {
+                if (fn(cps[i]) === false) {
+                    break;
+                }
+            }
+            return this;
+        }
+    }
+
+    /**
+     * Writes one or more strings or `Uint8Array` chunks at `pos`, advancing `pos`.
+     *
+     * @param {...(string|Uint8Array|any)} args
+     * @returns {number}
+     * @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-i-write
+     */
+    write(...args) {
+        this._assertWritable();
+        let written = 0;
+        for (let i = 0; i < args.length; ++i) {
+            const s = StringIO._normalizeInput(args[i]);
+            if (this._pos > this._buffer.length) {
+                this._buffer = this._buffer + '\0'.repeat(this._pos - this._buffer.length);
+            }
+            this._buffer = this._buffer.slice(0, this._pos) + s + this._buffer.slice(this._pos + s.length);
+            this._pos += s.length;
+            written += s.length;
+        }
+        return written;
+    }
+
+    /**
+     * Writes each argument followed by a newline if it does not already end with one.
+     *
+     * @param {...any} args
+     * @returns {null}
+     */
+    puts(...args) {
+        this._assertWritable();
+        if (args.length === 0) {
+            this.write('\n');
+        } else {
+            for (let i = 0; i < args.length; ++i) {
+                const s = String(args[i]);
+                this.write(s.endsWith('\n') ? s : `${s}\n`);
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Writes arguments without trailing newlines.
+     *
+     * @param {...any} args
+     * @returns {null}
+     */
+    print(...args) {
+        this._assertWritable();
+        for (let i = 0; i < args.length; ++i) {
+            this.write(String(args[i]));
+        }
+        return null;
+    }
+
+    /** @param {string|number} ch @returns {string|number} @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-i-putc */
+    putc(ch) {
+        const s = typeof ch === 'number' ? String.fromCharCode(ch & 0xff) : String(ch).slice(0, 1);
+        this.write(s);
+        return ch;
+    }
+
+    /** @private */
+    _applyMode(mode) {
+        const m = String(mode || 'r+');
+        if (m === 'r') {
+            this._closed_write = true;
+        } else if (m === 'w') {
+            this._buffer = '';
+            this._closed_read = true;
+        } else if (m === 'w+') {
+            this._buffer = '';
+        } else if (m === 'a') {
+            this._pos = this._buffer.length;
+            this._closed_read = true;
+        } else if (m === 'a+') {
+            this._pos = this._buffer.length;
+        }
+    }
+
+    /** @private */
+    _assertNotClosed() {
+        if (this._closed_read && this._closed_write) {
+            throw new Error('IOError (closed stream)');
+        }
+    }
+
+    /** @private */
+    _assertReadable() {
+        if (this._closed_read) {
+            throw new Error('IOError (not opened for reading)');
+        }
+    }
+
+    /** @private */
+    _assertWritable() {
+        if (this._closed_write) {
+            throw new Error('IOError (not opened for writing)');
+        }
+    }
+
+    /** @private */
+    static _normalizeInput(val) {
+        if (typeof val === 'string') {
+            return val;
+        } else if (val instanceof Uint8Array) {
+            return StringIO._TEXT_DECODER.decode(val);
+        } else if (val === null || val === undefined) {
+            return '';
+        } else {
+            return String(val);
+        }
+    }
+}
+
+StringIO.SEEK_SET = 0;
+StringIO.SEEK_CUR = 1;
+StringIO.SEEK_END = 2;
+
+/**
+ * @private
+ */
+StringIO._TEXT_ENCODER = new TextEncoder();
+
+/**
+ * @private
+ */
+StringIO._TEXT_DECODER = new TextDecoder('utf-8');
+
+RubyNice.StringIO = StringIO;
+
+
+
+
+
+/**
+ * Timing data object returned by `Benchmark.measure()` and `Benchmark.bm()`,
+ * mirroring Ruby 4.0 `Benchmark::Tms`.
+ */
+class BenchmarkTms {
+    /**
+     * @param {number} [utime=0]
+     * @param {number} [stime=0]
+     * @param {number} [cutime=0]
+     * @param {number} [cstime=0]
+     * @param {number} [real=0]
+     * @param {string} [label='']
+     * @see https://docs.ruby-lang.org/en/4.0/Benchmark/Tms.html#method-c-new
+     */
+    constructor(utime = 0, stime = 0, cutime = 0, cstime = 0, real = 0, label = '') {
+        this._utime = Number(utime) || 0;
+        this._stime = Number(stime) || 0;
+        this._cutime = Number(cutime) || 0;
+        this._cstime = Number(cstime) || 0;
+        this._real = Number(real) || 0;
+        this._label = label !== null && label !== undefined ? String(label) : '';
+    }
+
+    /**
+     * @param {number} [utime=0]
+     * @param {number} [stime=0]
+     * @param {number} [cutime=0]
+     * @param {number} [cstime=0]
+     * @param {number} [real=0]
+     * @param {string} [label='']
+     * @returns {BenchmarkTms}
+     */
+    static new(utime = 0, stime = 0, cutime = 0, cstime = 0, real = 0, label = '') {
+        return new BenchmarkTms(utime, stime, cutime, cstime, real, label);
+    }
+
+    /** @returns {number} @see https://docs.ruby-lang.org/en/4.0/Benchmark/Tms.html#method-i-utime */
+    getUtime() { return this._utime; }
+    /** @returns {number} @see https://docs.ruby-lang.org/en/4.0/Benchmark/Tms.html#method-i-stime */
+    getStime() { return this._stime; }
+    /** @returns {number} @see https://docs.ruby-lang.org/en/4.0/Benchmark/Tms.html#method-i-cutime */
+    getCutime() { return this._cutime; }
+    /** @returns {number} @see https://docs.ruby-lang.org/en/4.0/Benchmark/Tms.html#method-i-cstime */
+    getCstime() { return this._cstime; }
+    /** @returns {number} @see https://docs.ruby-lang.org/en/4.0/Benchmark/Tms.html#method-i-real */
+    getReal() { return this._real; }
+    /** @returns {string} @see https://docs.ruby-lang.org/en/4.0/Benchmark/Tms.html#method-i-label */
+    getLabel() { return this._label; }
+    /** @returns {number} @see https://docs.ruby-lang.org/en/4.0/Benchmark/Tms.html#method-i-total */
+    getTotal() { return this._utime + this._stime + this._cutime + this._cstime; }
+
+    /**
+     * Returns a new `BenchmarkTms` summing `this` and the duration of `fn()`.
+     *
+     * @param {Function} fn
+     * @returns {BenchmarkTms}
+     * @see https://docs.ruby-lang.org/en/4.0/Benchmark/Tms.html#method-i-add
+     */
+    add(fn) {
+        return this.plus(Benchmark.measure(this._label, fn));
+    }
+
+    /**
+     * Mutates this `BenchmarkTms` in place by adding the duration of `fn()`.
+     *
+     * @param {Function} fn
+     * @returns {BenchmarkTms}
+     * @see https://docs.ruby-lang.org/en/4.0/Benchmark/Tms.html#method-i-add-21
+     */
+    addBang(fn) {
+        const m = Benchmark.measure(this._label, fn);
+        this._utime += m._utime;
+        this._stime += m._stime;
+        this._cutime += m._cutime;
+        this._cstime += m._cstime;
+        this._real += m._real;
+        return this;
+    }
+
+    /** @param {BenchmarkTms|number} other @returns {BenchmarkTms} */
+    plus(other) {
+        const o = BenchmarkTms._coerce(other);
+        return new BenchmarkTms(
+            this._utime + o._utime,
+            this._stime + o._stime,
+            this._cutime + o._cutime,
+            this._cstime + o._cstime,
+            this._real + o._real,
+            this._label
+        );
+    }
+
+    /** @param {BenchmarkTms|number} other @returns {BenchmarkTms} */
+    minus(other) {
+        const o = BenchmarkTms._coerce(other);
+        return new BenchmarkTms(
+            this._utime - o._utime,
+            this._stime - o._stime,
+            this._cutime - o._cutime,
+            this._cstime - o._cstime,
+            this._real - o._real,
+            this._label
+        );
+    }
+
+    /** @param {number} n @returns {BenchmarkTms} */
+    multiply(n) {
+        const factor = Number(n);
+        return new BenchmarkTms(
+            this._utime * factor,
+            this._stime * factor,
+            this._cutime * factor,
+            this._cstime * factor,
+            this._real * factor,
+            this._label
+        );
+    }
+
+    /** @param {number} n @returns {BenchmarkTms} */
+    divide(n) {
+        const divisor = Number(n);
+        return new BenchmarkTms(
+            this._utime / divisor,
+            this._stime / divisor,
+            this._cutime / divisor,
+            this._cstime / divisor,
+            this._real / divisor,
+            this._label
+        );
+    }
+
+    /**
+     * Formats this timing record similarly to Ruby `Benchmark::Tms#format`.
+     *
+     * @param {string} [fmt]
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/Benchmark/Tms.html#method-i-format
+     */
+    format(fmt) {
+        const template = typeof fmt === 'string'
+            ? fmt
+            : '%10.6u %10.6y %10.6t %10.6r\n';
+        return template
+            .replace(/%(\d*)(?:\.(\d+))?([uytcrn])/g, (match, width, prec, code) => {
+                const digits = prec !== undefined ? parseInt(prec, 10) : 6;
+                let value;
+                if (code === 'u') {
+                    value = this._utime.toFixed(digits);
+                } else if (code === 'y') {
+                    value = this._stime.toFixed(digits);
+                } else if (code === 't') {
+                    value = this.getTotal().toFixed(digits);
+                } else if (code === 'r') {
+                    value = `(${this._real.toFixed(digits).padStart(width ? parseInt(width, 10) : 0)})`;
+                    return value;
+                } else if (code === 'n') {
+                    value = this._label;
+                } else {
+                    return match;
+                }
+                const min_w = width ? parseInt(width, 10) : 0;
+                return value.padStart(min_w);
+            });
+    }
+
+    /** @returns {Array<string|number>} @see https://docs.ruby-lang.org/en/4.0/Benchmark/Tms.html#method-i-to_a */
+    toA() {
+        return [this._label, this._utime, this._stime, this._cutime, this._cstime, this._real];
+    }
+
+    /** @returns {Object<string, string|number>} @see https://docs.ruby-lang.org/en/4.0/Benchmark/Tms.html#method-i-to_h */
+    toH() {
+        return {
+            label: this._label,
+            utime: this._utime,
+            stime: this._stime,
+            cutime: this._cutime,
+            cstime: this._cstime,
+            real: this._real,
+        };
+    }
+
+    /** @returns {string} @see https://docs.ruby-lang.org/en/4.0/Benchmark/Tms.html#method-i-to_s */
+    toS() {
+        return `  ${this._utime.toFixed(6)}   ${this._stime.toFixed(6)}   ${this.getTotal().toFixed(6)} (  ${this._real.toFixed(6)})\n`;
+    }
+
+    /** @private */
+    static _coerce(other) {
+        if (other instanceof BenchmarkTms) {
+            return other;
+        } else {
+            const n = Number(other);
+            return new BenchmarkTms(n, n, n, n, n);
+        }
+    }
+}
+
+/**
+ * Benchmarking utilities mirroring Ruby 4.0 `Benchmark`.
+ *
+ * Works in both Node.js and browser environments using `performance.now()` (or `Date.now()` fallback).
+ *
+ * **Difference to Ruby:** CPU user/system times (`utime`, `stime`) use `process.cpuUsage()` in Node.js
+ * and default to `0` in browsers where CPU usage counters are unavailable.
+ */
+class Benchmark {
+    /**
+     * Measures execution time of `fn()` and returns a `Benchmark.Tms` object.
+     *
+     * @example
+     *
+     * const t = RubyNice.Benchmark.measure('work', () => 1 + 1);
+     * t.getReal(); // >= 0
+     *
+     * @param {string|Function} [label='']
+     * @param {Function} [fn]
+     * @returns {BenchmarkTms}
+     * @see https://docs.ruby-lang.org/en/4.0/Benchmark.html#method-c-measure
+     */
+    static measure(label = '', fn) {
+        let actual_label = label;
+        let callback = fn;
+        if (typeof label === 'function') {
+            callback = label;
+            actual_label = '';
+        }
+        if (typeof callback !== 'function') {
+            throw new Error(`TypeError (expected a function, got ${Typifier.getType(callback)})`);
+        }
+        const cpu_before = Benchmark._cpuUsage();
+        const t0 = Benchmark._now();
+        callback();
+        const t1 = Benchmark._now();
+        const cpu_after = Benchmark._cpuUsage(cpu_before);
+        const utime = cpu_after ? cpu_after.user / 1e6 : 0;
+        const stime = cpu_after ? cpu_after.system / 1e6 : 0;
+        return new BenchmarkTms(utime, stime, 0, 0, Math.max(0, t1 - t0), actual_label);
+    }
+
+    /**
+     * Returns the elapsed wall-clock time of `fn()` in seconds.
+     *
+     * @example
+     *
+     * const sec = RubyNice.Benchmark.realtime(() => 1 + 1);
+     *
+     * @param {Function} fn
+     * @returns {number}
+     * @see https://docs.ruby-lang.org/en/4.0/Benchmark.html#method-c-realtime
+     */
+    static realtime(fn) {
+        if (typeof fn !== 'function') {
+            throw new Error(`TypeError (expected a function, got ${Typifier.getType(fn)})`);
+        }
+        const t0 = Benchmark._now();
+        fn();
+        return Math.max(0, Benchmark._now() - t0);
+    }
+
+    /**
+     * Returns the elapsed wall-clock time of `fn()` in milliseconds.
+     *
+     * @example
+     *
+     * const millis = RubyNice.Benchmark.ms(() => 1 + 1);
+     *
+     * @param {Function} fn
+     * @returns {number}
+     * @see https://docs.ruby-lang.org/en/4.0/Benchmark.html#method-c-ms
+     */
+    static ms(fn) {
+        return Benchmark.realtime(fn) * 1000;
+    }
+
+    /**
+     * Runs a formatted benchmark suite using a report object `{ report(label, fn) }`.
+     *
+     * @example
+     *
+     * const results = RubyNice.Benchmark.bm(10, (x) => {
+     *     x.report('sum:', () => 1 + 2);
+     * }, { silent: true });
+     *
+     * @param {number|Function} [label_width=0]
+     * @param {Function|Object} [fn_or_opts]
+     * @param {Object} [options={}]
+     * @returns {BenchmarkTms[]}
+     * @see https://docs.ruby-lang.org/en/4.0/Benchmark.html#method-c-bm
+     */
+    static bm(label_width = 0, fn_or_opts, options = {}) {
+        let width = label_width;
+        let callback = fn_or_opts;
+        let opts = options;
+        if (typeof label_width === 'function') {
+            opts = fn_or_opts && typeof fn_or_opts === 'object' ? fn_or_opts : {};
+            callback = label_width;
+            width = 0;
+        }
+        return Benchmark.benchmark('', width, null, callback, opts);
+    }
+
+    /**
+     * Runs a rehearsal pass followed by the measured benchmark pass.
+     *
+     * @example
+     *
+     * const results = RubyNice.Benchmark.bmbm(10, (x) => {
+     *     x.report('work:', () => 1 + 2);
+     * }, { silent: true });
+     *
+     * @param {number|Function} [width=0]
+     * @param {Function|Object} [fn_or_opts]
+     * @param {Object} [options={}]
+     * @returns {BenchmarkTms[]}
+     * @see https://docs.ruby-lang.org/en/4.0/Benchmark.html#method-c-bmbm
+     */
+    static bmbm(width = 0, fn_or_opts, options = {}) {
+        let actual_width = width;
+        let callback = fn_or_opts;
+        let opts = options;
+        if (typeof width === 'function') {
+            opts = fn_or_opts && typeof fn_or_opts === 'object' ? fn_or_opts : {};
+            callback = width;
+            actual_width = 0;
+        }
+        if (typeof callback !== 'function') {
+            throw new Error(`TypeError (expected a function, got ${Typifier.getType(callback)})`);
+        }
+        const jobs = [];
+        callback({
+            report(label, fn) {
+                jobs.push([label, fn]);
+            },
+        });
+        const silent = Boolean(opts && opts.silent);
+        const writer = opts && typeof opts.write === 'function' ? opts.write : (msg) => {
+            if (!silent && typeof console !== 'undefined' && typeof console.log === 'function') {
+                console.log(msg.replace(/\n$/, ''));
+            }
+        };
+        writer('Rehearsal ' + '-'.repeat(40) + '\n');
+        for (let i = 0; i < jobs.length; ++i) {
+            const [lbl, job_fn] = jobs[i];
+            const t = Benchmark.measure(lbl, job_fn);
+            writer(`${String(lbl).padEnd(actual_width)} ${t.toS()}`);
+        }
+        const results = [];
+        writer('-'.repeat(50) + '\n');
+        for (let i = 0; i < jobs.length; ++i) {
+            const [lbl, job_fn] = jobs[i];
+            const t = Benchmark.measure(lbl, job_fn);
+            results.push(t);
+            writer(`${String(lbl).padEnd(actual_width)} ${t.toS()}`);
+        }
+        return results;
+    }
+
+    /**
+     * Runs a custom-formatted benchmark suite and returns the array of `Benchmark.Tms` results.
+     *
+     * @param {string} [caption='']
+     * @param {number} [label_width=0]
+     * @param {string|null} [format=null]
+     * @param {Function} [fn]
+     * @param {Object} [options={}]
+     * @returns {BenchmarkTms[]}
+     * @see https://docs.ruby-lang.org/en/4.0/Benchmark.html#method-c-benchmark
+     */
+    static benchmark(caption = '', label_width = 0, format = null, fn, options = {}) {
+        if (typeof fn !== 'function') {
+            throw new Error(`TypeError (expected a function, got ${Typifier.getType(fn)})`);
+        }
+        const silent = Boolean(options && options.silent);
+        const writer = options && typeof options.write === 'function' ? options.write : (msg) => {
+            if (!silent && typeof console !== 'undefined' && typeof console.log === 'function') {
+                console.log(msg.replace(/\n$/, ''));
+            }
+        };
+        if (caption) {
+            writer(caption);
+        }
+        const results = [];
+        fn({
+            report(label, job_fn) {
+                let actual_label = label;
+                let cb = job_fn;
+                if (typeof label === 'function') {
+                    cb = label;
+                    actual_label = '';
+                }
+                const t = Benchmark.measure(actual_label, cb);
+                results.push(t);
+                const formatted = format ? t.format(format) : t.toS();
+                writer(`${String(actual_label).padEnd(label_width)} ${formatted}`);
+                return t;
+            },
+        });
+        return results;
+    }
+
+    /** @private */
+    static _now() {
+        if (typeof performance !== 'undefined' && typeof performance.now === 'function') {
+            return performance.now() / 1000;
+        } else {
+            return Date.now() / 1000;
+        }
+    }
+
+    /** @private */
+    static _cpuUsage(prev) {
+        if (typeof process !== 'undefined' && typeof process.cpuUsage === 'function') {
+            return process.cpuUsage(prev);
+        } else {
+            return null;
+        }
+    }
+}
+
+Benchmark.Tms = BenchmarkTms;
+RubyNice.Benchmark = Benchmark;
+
+
+
+
+
+/**
+ * Simple logging utility mirroring Ruby 4.0 `Logger`.
+ *
+ * Works in both Node.js and browser environments for console, `{ write(str) }` streams
+ * (including `RubyNice.StringIO`), or `null` (silent). File-path destinations require Node.js
+ * and guard via `RubyNice.ensureRunningInNodeJs()`.
+ *
+ */
+class Logger {
+    /**
+     * Creates a new `Logger` writing to `logdev`.
+     *
+     * @example
+     *
+     * const log = RubyNice.Logger.new({ write: (s) => console.log(s) }, { level: 'INFO', progname: 'app' });
+     * log.info('started');
+     *
+     * @param {string|null|{write: Function}} [logdev='stdout']
+     * @param {Object} [options={}]
+     * @param {number|string} [options.level=Logger.DEBUG]
+     * @param {string|null} [options.progname=null]
+     * @param {string|null} [options.datetime_format=null]
+     * @param {Function|null} [options.formatter=null]
+     * @see https://docs.ruby-lang.org/en/4.0/Logger.html#method-c-new
+     */
+    constructor(logdev = 'stdout', options = {}) {
+        this._level = Logger.DEBUG;
+        this._progname = null;
+        this._datetime_format = null;
+        this._formatter = null;
+        this._logdev = null;
+        this._file_path = null;
+        this._closed = false;
+
+        if (options && typeof options === 'object') {
+            if (options.level !== undefined) {
+                this.setLevel(options.level);
+            }
+            if (options.progname !== undefined) {
+                this._progname = options.progname;
+            }
+            if (options.datetime_format !== undefined) {
+                this._datetime_format = options.datetime_format;
+            }
+            if (typeof options.formatter === 'function') {
+                this._formatter = options.formatter;
+            }
+        }
+        this._setLogdev(logdev);
+    }
+
+    /**
+     * Ruby-idiomatic factory alias for `new RubyNice.Logger(...)`.
+     *
+     * @param {string|null|{write: Function}} [logdev='stdout']
+     * @param {Object} [options={}]
+     * @returns {Logger}
+     */
+    static new(logdev = 'stdout', options = {}) {
+        return new Logger(logdev, options);
+    }
+
+    /** @returns {number} @see https://docs.ruby-lang.org/en/4.0/Logger.html#method-i-level */
+    getLevel() { return this._level; }
+    /** @param {number|string} level @returns {number} @see https://docs.ruby-lang.org/en/4.0/Logger.html#method-i-level-3D */
+    setLevel(level) {
+        this._level = Logger._parseLevel(level);
+        return this._level;
+    }
+
+    /** @returns {number} @see https://docs.ruby-lang.org/en/4.0/Logger.html#method-i-sev_threshold */
+    getSevThreshold() { return this._level; }
+    /** @param {number|string} level @returns {number} @see https://docs.ruby-lang.org/en/4.0/Logger.html#method-i-sev_threshold-3D */
+    setSevThreshold(level) { return this.setLevel(level); }
+
+    /** @returns {string|null} @see https://docs.ruby-lang.org/en/4.0/Logger.html#method-i-progname */
+    getProgname() { return this._progname; }
+    /** @param {string|null} name @returns {string|null} @see https://docs.ruby-lang.org/en/4.0/Logger.html#method-i-progname-3D */
+    setProgname(name) { this._progname = name; return this._progname; }
+
+    /** @returns {string|null} @see https://docs.ruby-lang.org/en/4.0/Logger.html#method-i-datetime_format */
+    getDatetimeFormat() { return this._datetime_format; }
+    /** @param {string|null} fmt @returns {string|null} @see https://docs.ruby-lang.org/en/4.0/Logger.html#method-i-datetime_format-3D */
+    setDatetimeFormat(fmt) { this._datetime_format = fmt; return this._datetime_format; }
+
+    /** @returns {Function|null} @see https://docs.ruby-lang.org/en/4.0/Logger.html#method-i-formatter */
+    getFormatter() { return this._formatter; }
+    /** @param {Function|null} fn @returns {Function|null} @see https://docs.ruby-lang.org/en/4.0/Logger.html#method-i-formatter-3D */
+    setFormatter(fn) { this._formatter = fn; return this._formatter; }
+
+    /** @returns {boolean} @see https://docs.ruby-lang.org/en/4.0/Logger.html#method-i-debug-3F */
+    isDebug() { return this._level <= Logger.DEBUG; }
+    /** @returns {boolean} @see https://docs.ruby-lang.org/en/4.0/Logger.html#method-i-info-3F */
+    isInfo() { return this._level <= Logger.INFO; }
+    /** @returns {boolean} @see https://docs.ruby-lang.org/en/4.0/Logger.html#method-i-warn-3F */
+    isWarn() { return this._level <= Logger.WARN; }
+    /** @returns {boolean} @see https://docs.ruby-lang.org/en/4.0/Logger.html#method-i-error-3F */
+    isError() { return this._level <= Logger.ERROR; }
+    /** @returns {boolean} @see https://docs.ruby-lang.org/en/4.0/Logger.html#method-i-fatal-3F */
+    isFatal() { return this._level <= Logger.FATAL; }
+
+    /** @returns {number} @see https://docs.ruby-lang.org/en/4.0/Logger.html#method-i-debug-21 */
+    debugBang() { return this.setLevel(Logger.DEBUG); }
+    /** @returns {number} @see https://docs.ruby-lang.org/en/4.0/Logger.html#method-i-info-21 */
+    infoBang() { return this.setLevel(Logger.INFO); }
+    /** @returns {number} @see https://docs.ruby-lang.org/en/4.0/Logger.html#method-i-warn-21 */
+    warnBang() { return this.setLevel(Logger.WARN); }
+    /** @returns {number} @see https://docs.ruby-lang.org/en/4.0/Logger.html#method-i-error-21 */
+    errorBang() { return this.setLevel(Logger.ERROR); }
+    /** @returns {number} @see https://docs.ruby-lang.org/en/4.0/Logger.html#method-i-fatal-21 */
+    fatalBang() { return this.setLevel(Logger.FATAL); }
+
+    /**
+     * Logs a message if `severity` meets the current threshold.
+     *
+     * @param {number|string|null} severity
+     * @param {any} [message]
+     * @param {string|null} [progname]
+     * @param {Function} [fn]
+     * @returns {boolean}
+     * @see https://docs.ruby-lang.org/en/4.0/Logger.html#method-i-add
+     */
+    add(severity, message, progname, fn) {
+        const sev = severity === null || severity === undefined ? Logger.UNKNOWN : Logger._parseLevel(severity);
+        if (this._closed || sev < this._level) {
+            return true;
+        }
+        let actual_progname = progname !== undefined ? progname : this._progname;
+        let actual_msg = message;
+        if (typeof message === 'function') {
+            actual_msg = message();
+        } else if (message === undefined && typeof fn === 'function') {
+            actual_msg = fn();
+        } else if (message === undefined && progname !== undefined) {
+            actual_msg = progname;
+            actual_progname = this._progname;
+        }
+        const label = Logger.SEV_LABEL[sev] || 'ANY';
+        const now = new Date();
+        const line = this._formatMessage(label, now, actual_progname, actual_msg);
+        this.append(line);
+        return true;
+    }
+
+    /**
+     * Alias for `add()`.
+     *
+     * @see https://docs.ruby-lang.org/en/4.0/Logger.html#method-i-log
+     */
+    log(severity, message, progname, fn) {
+        return this.add(severity, message, progname, fn);
+    }
+
+    /**
+     * Writes a raw message directly to the log device (mirrors `Logger#<<`).
+     *
+     * @param {string} msg
+     * @returns {number|null}
+     */
+    append(msg) {
+        if (this._closed || this._logdev === null) {
+            return null;
+        }
+        const text = String(msg);
+        if (this._file_path !== null) {
+            RubyNice.ensureRunningInNodeJs();
+            Fs.appendFileSync(this._file_path, text, 'utf8');
+            return text.length;
+        } else if (typeof this._logdev.write === 'function') {
+            this._logdev.write(text);
+            return text.length;
+        } else {
+            return null;
+        }
+    }
+
+    /** @see https://docs.ruby-lang.org/en/4.0/Logger.html#method-i-debug */
+    debug(progname_or_msg, fn) { return this._logWithHelper(Logger.DEBUG, progname_or_msg, fn); }
+    /** @see https://docs.ruby-lang.org/en/4.0/Logger.html#method-i-info */
+    info(progname_or_msg, fn) { return this._logWithHelper(Logger.INFO, progname_or_msg, fn); }
+    /** @see https://docs.ruby-lang.org/en/4.0/Logger.html#method-i-warn */
+    warn(progname_or_msg, fn) { return this._logWithHelper(Logger.WARN, progname_or_msg, fn); }
+    /** @see https://docs.ruby-lang.org/en/4.0/Logger.html#method-i-error */
+    error(progname_or_msg, fn) { return this._logWithHelper(Logger.ERROR, progname_or_msg, fn); }
+    /** @see https://docs.ruby-lang.org/en/4.0/Logger.html#method-i-fatal */
+    fatal(progname_or_msg, fn) { return this._logWithHelper(Logger.FATAL, progname_or_msg, fn); }
+    /** @see https://docs.ruby-lang.org/en/4.0/Logger.html#method-i-unknown */
+    unknown(progname_or_msg, fn) { return this._logWithHelper(Logger.UNKNOWN, progname_or_msg, fn); }
+
+    /**
+     * Temporarily changes the log level for the duration of `fn()`, restoring it in `finally`.
+     *
+     * @param {number|string} temp_level
+     * @param {Function} fn
+     * @returns {any}
+     * @see https://docs.ruby-lang.org/en/4.0/Logger.html#method-i-with_level
+     */
+    withLevel(temp_level, fn) {
+        if (typeof fn !== 'function') {
+            throw new Error(`TypeError (expected a function, got ${Typifier.getType(fn)})`);
+        }
+        const prev = this._level;
+        this.setLevel(temp_level);
+        try {
+            return fn();
+        } finally {
+            this._level = prev;
+        }
+    }
+
+    /**
+     * Reopens the logger against a new or existing log device.
+     *
+     * @param {string|null|{write: Function}} [logdev]
+     * @returns {Logger}
+     * @see https://docs.ruby-lang.org/en/4.0/Logger.html#method-i-reopen
+     */
+    reopen(logdev) {
+        this._closed = false;
+        if (logdev !== undefined) {
+            this._setLogdev(logdev);
+        }
+        return this;
+    }
+
+    /**
+     * Closes the logger so subsequent writes are ignored.
+     *
+     * @returns {null}
+     * @see https://docs.ruby-lang.org/en/4.0/Logger.html#method-i-close
+     */
+    close() {
+        this._closed = true;
+        return null;
+    }
+
+    /** @private */
+    _logWithHelper(severity, progname_or_msg, fn) {
+        if (typeof fn === 'function') {
+            return this.add(severity, undefined, progname_or_msg, fn);
+        } else if (typeof progname_or_msg === 'function') {
+            return this.add(severity, progname_or_msg, this._progname);
+        } else {
+            return this.add(severity, progname_or_msg, this._progname);
+        }
+    }
+
+    /** @private */
+    _formatMessage(severity, time, progname, msg) {
+        if (typeof this._formatter === 'function') {
+            return this._formatter(severity, time, progname, msg);
+        } else {
+            const sev_char = severity[0];
+            const ts = this._datetime_format
+                ? this._formatDate(time, this._datetime_format)
+                : time.toISOString();
+            const text = msg instanceof Error ? `${msg.name}: ${msg.message}` : String(msg);
+            const prog = progname ? String(progname) : '';
+            return `${sev_char}, [${ts}] ${severity.padStart(5)} -- ${prog}: ${text}\n`;
+        }
+    }
+
+    /** @private */
+    _formatDate(date, fmt) {
+        return fmt
+            .replace(/%Y/g, String(date.getFullYear()))
+            .replace(/%m/g, String(date.getMonth() + 1).padStart(2, '0'))
+            .replace(/%d/g, String(date.getDate()).padStart(2, '0'))
+            .replace(/%H/g, String(date.getHours()).padStart(2, '0'))
+            .replace(/%M/g, String(date.getMinutes()).padStart(2, '0'))
+            .replace(/%S/g, String(date.getSeconds()).padStart(2, '0'));
+    }
+
+    /** @private */
+    _setLogdev(logdev) {
+        this._file_path = null;
+        if (logdev === null || logdev === undefined) {
+            this._logdev = null;
+        } else if (logdev === 'stdout') {
+            this._logdev = { write: (s) => console.log(s.replace(/\n$/, '')) };
+        } else if (logdev === 'stderr') {
+            this._logdev = { write: (s) => console.error(s.replace(/\n$/, '')) };
+        } else if (typeof logdev === 'string') {
+            RubyNice.ensureRunningInNodeJs();
+            this._file_path = logdev;
+            this._logdev = { file: logdev };
+        } else if (typeof logdev === 'object' && typeof logdev.write === 'function') {
+            this._logdev = logdev;
+        } else {
+            throw new Error(`TypeError (invalid log device: ${Typifier.getType(logdev)})`);
+        }
+    }
+
+    /** @private */
+    static _parseLevel(level) {
+        if (typeof level === 'number' && Number.isInteger(level)) {
+            return level;
+        } else if (typeof level === 'string') {
+            const key = level.toUpperCase();
+            if (Object.prototype.hasOwnProperty.call(Logger._LEVEL_MAP, key)) {
+                return Logger._LEVEL_MAP[key];
+            } else {
+                throw new Error(`ArgumentError (invalid log level: ${level})`);
+            }
+        } else {
+            throw new Error(`ArgumentError (invalid log level: ${String(level)})`);
+        }
+    }
+}
+
+Logger.DEBUG = 0;
+Logger.INFO = 1;
+Logger.WARN = 2;
+Logger.ERROR = 3;
+Logger.FATAL = 4;
+Logger.UNKNOWN = 5;
+Logger.SEV_LABEL = ['DEBUG', 'INFO', 'WARN', 'ERROR', 'FATAL', 'ANY'];
+
+/** @private */
+Logger._LEVEL_MAP = {
+    DEBUG: 0,
+    INFO: 1,
+    WARN: 2,
+    ERROR: 3,
+    FATAL: 4,
+    UNKNOWN: 5,
+    ANY: 5,
+};
+
+RubyNice.Logger = Logger;
+
+
+
+
+
+/**
+ * Lexical scanner for strings mirroring Ruby 4.0 `StringScanner`.
+ *
+ * Works in both Node.js and browser environments with zero runtime dependencies.
+ *
+ */
+class StringScanner {
+    /**
+     * Creates a new `StringScanner` positioned at index `0` of `str`.
+     *
+     * @example
+     *
+     * const sc = new RubyNice.StringScanner('hello 123 world');
+     * sc.scan(/\w+/); // => 'hello'
+     *
+     * @param {string} str
+     * @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-c-new
+     */
+    constructor(str) {
+        if (typeof str !== 'string') {
+            throw new Error(`TypeError (no implicit conversion of ${Typifier.getType(str)} into String)`);
+        }
+        this._string = str;
+        this._pos = 0;
+        this._prev_pos = null;
+        this._last_match = null;
+        this._match_start = null;
+        this._match_end = null;
+        this._fixed_anchor = false;
+    }
+
+    /**
+     * Ruby-idiomatic factory alias for `new RubyNice.StringScanner(...)`.
+     *
+     * @param {string} str
+     * @returns {StringScanner}
+     */
+    static new(str) {
+        return new StringScanner(str);
+    }
+
+    /**
+     * Scans `pattern` anchored at the current position, advancing `pos` on match.
+     *
+     * @param {RegExp|string} pattern
+     * @returns {string|null}
+     * @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-scan
+     */
+    scan(pattern) {
+        return this.scanFull(pattern, true, true);
+    }
+
+    /**
+     * Scans forward until `pattern` matches, advancing `pos` past the match.
+     *
+     * @param {RegExp|string} pattern
+     * @returns {string|null}
+     * @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-scan_until
+     */
+    scanUntil(pattern) {
+        return this.searchFull(pattern, true, true);
+    }
+
+    /**
+     * Skips over `pattern` anchored at the current position, returning the match length or `null`.
+     *
+     * @param {RegExp|string} pattern
+     * @returns {number|null}
+     * @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-skip
+     */
+    skip(pattern) {
+        return this.scanFull(pattern, true, false);
+    }
+
+    /**
+     * Skips forward until `pattern` matches, returning bytes/chars advanced or `null`.
+     *
+     * @param {RegExp|string} pattern
+     * @returns {number|null}
+     * @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-skip_until
+     */
+    skipUntil(pattern) {
+        return this.searchFull(pattern, true, false);
+    }
+
+    /**
+     * Checks `pattern` anchored at `pos` without advancing `pos`, returning the matched string or `null`.
+     *
+     * @param {RegExp|string} pattern
+     * @returns {string|null}
+     * @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-check
+     */
+    check(pattern) {
+        return this.scanFull(pattern, false, true);
+    }
+
+    /**
+     * Searches forward for `pattern` without advancing `pos`, returning the substring up to and including the match.
+     *
+     * @param {RegExp|string} pattern
+     * @returns {string|null}
+     * @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-check_until
+     */
+    checkUntil(pattern) {
+        return this.searchFull(pattern, false, true);
+    }
+
+    /**
+     * Searches forward for `pattern` without advancing `pos`, returning the distance to the end of the match or `null`.
+     *
+     * @param {RegExp|string} pattern
+     * @returns {number|null}
+     * @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-exist-3F
+     */
+    exist(pattern) {
+        return this.searchFull(pattern, false, false);
+    }
+
+    /**
+     * Tests `pattern` anchored at `pos` without advancing `pos`, returning the match length or `null`
+     * (matching Ruby `StringScanner#match?`).
+     *
+     * @param {RegExp|string} pattern
+     * @returns {number|null}
+     * @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-match-3F
+     */
+    match(pattern) {
+        return this.scanFull(pattern, false, false);
+    }
+
+    /**
+     * Tests `pattern` anchored at `pos` with explicit `advance_pointer` and `return_string` flags.
+     *
+     * @param {RegExp|string} pattern
+     * @param {boolean} advance_pointer
+     * @param {boolean} return_string
+     * @returns {string|number|null}
+     * @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-scan_full
+     */
+    scanFull(pattern, advance_pointer, return_string) {
+        const re = StringScanner._toStickyRegExp(pattern);
+        re.lastIndex = this._pos;
+        const m = re.exec(this._string);
+        if (!m) {
+            this._clearMatch();
+            return null;
+        }
+        return this._recordMatch(m, this._pos, m.index + m[0].length, advance_pointer, return_string);
+    }
+
+    /**
+     * Searches forward from `pos` for `pattern` with explicit `advance_pointer` and `return_string` flags.
+     *
+     * @param {RegExp|string} pattern
+     * @param {boolean} advance_pointer
+     * @param {boolean} return_string
+     * @returns {string|number|null}
+     * @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-search_full
+     */
+    searchFull(pattern, advance_pointer, return_string) {
+        const re = StringScanner._toGlobalRegExp(pattern);
+        re.lastIndex = this._pos;
+        const m = re.exec(this._string);
+        if (!m) {
+            this._clearMatch();
+            return null;
+        }
+        return this._recordMatch(m, this._pos, m.index + m[0].length, advance_pointer, return_string);
+    }
+
+    /**
+     * Scans a single character and returns it, or `null` at end-of-string.
+     *
+     * @returns {string|null}
+     * @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-getch
+     */
+    getch() {
+        return this.scan(/./su);
+    }
+
+    /**
+     * Scans a single character/byte and returns it, or `null` at end-of-string.
+     *
+     * @returns {string|null}
+     * @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-get_byte
+     */
+    getByte() {
+        if (this._pos >= this._string.length) {
+            this._clearMatch();
+            return null;
+        } else {
+            return this.scan(/[\s\S]/);
+        }
+    }
+
+    /**
+     * Scans one byte and returns its numeric byte value (`0..255`), or `null` at EOF.
+     *
+     * @returns {number|null}
+     * @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-scan_byte
+     */
+    scanByte() {
+        const ch = this.getByte();
+        return ch === null ? null : ch.charCodeAt(0) & 0xff;
+    }
+
+    /**
+     * Scans an integer literal at `pos` (with optional `{ base: 10 }` option matching Ruby 4.0).
+     *
+     * @param {Object} [options={}]
+     * @param {number} [options.base=10]
+     * @returns {number|null}
+     * @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-scan_integer
+     */
+    scanInteger(options = {}) {
+        const base = options && options.base !== undefined ? options.base : 10;
+        let pattern;
+        if (base === 16) {
+            pattern = /[+-]?(?:0[xX])?[0-9a-fA-F]+/;
+        } else if (base === 8) {
+            pattern = /[+-]?(?:0[oO])?[0-7]+/;
+        } else if (base === 2) {
+            pattern = /[+-]?(?:0[bB])?[01]+/;
+        } else if (base === 10) {
+            pattern = /[+-]?[0-9]+/;
+        } else {
+            throw new Error(`ArgumentError (invalid radix ${base})`);
+        }
+        const matched = this.scan(pattern);
+        if (matched === null) {
+            return null;
+        } else {
+            const cleaned = matched.replace(/^([+-]?)0[xXoObB]/, '$1');
+            return parseInt(cleaned, base);
+        }
+    }
+
+    /**
+     * Returns the next `len` characters without advancing `pos`.
+     *
+     * @param {number} len
+     * @returns {string}
+     * @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-peek
+     */
+    peek(len) {
+        if (typeof len !== 'number' || len < 0) {
+            throw new Error(`ArgumentError (negative string size (or size too big))`);
+        } else {
+            return this._string.slice(this._pos, this._pos + Math.trunc(len));
+        }
+    }
+
+    /**
+     * Returns the next byte value (`0..255`) without advancing `pos`, or `null` at EOF.
+     *
+     * @returns {number|null}
+     * @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-peek_byte
+     */
+    peekByte() {
+        return this._pos >= this._string.length ? null : (this._string.charCodeAt(this._pos) & 0xff);
+    }
+
+    /** @returns {string} @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-string */
+    getString() { return this._string; }
+    /** @param {string} str @returns {string} @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-string-3D */
+    setString(str) {
+        this._string = String(str);
+        this.reset();
+        return this._string;
+    }
+    /** @param {string} str @returns {StringScanner} */
+    concat(str) {
+        this._string += String(str);
+        return this;
+    }
+
+    /** @returns {number} @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-pos */
+    getPos() { return this._pos; }
+    /** @param {number} p @returns {number} @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-pos-3D */
+    setPos(p) {
+        if (typeof p !== 'number' || p < 0 || p > this._string.length) {
+            throw new Error(`RangeError (index out of range: ${p})`);
+        }
+        this._pos = Math.trunc(p);
+        return this._pos;
+    }
+    /** @returns {number} @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-pointer */
+    getPointer() { return this._pos; }
+    /** @param {number} p @returns {number} @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-pointer-3D */
+    setPointer(p) { return this.setPos(p); }
+    /** @returns {number} @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-charpos */
+    getCharpos() { return this._pos; }
+    /** @returns {number} @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-size */
+    getSize() { return this._last_match ? this._last_match.length : 0; }
+
+    /** @returns {boolean} @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-eos-3F */
+    isEos() { return this._pos >= this._string.length; }
+    /** @returns {boolean} @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-bol-3F */
+    isBol() { return this._pos === 0 || this._string[this._pos - 1] === '\n'; }
+    /** @returns {boolean} @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-beginning_of_line-3F */
+    isBeginningOfLine() { return this.isBol(); }
+    /** @returns {boolean} @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-rest-3F */
+    isRest() { return !this.isEos(); }
+    /** @returns {string} @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-rest */
+    getRest() { return this._string.slice(this._pos); }
+    /** @returns {number} @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-rest_size */
+    getRestSize() { return Math.max(0, this._string.length - this._pos); }
+
+    /** @returns {StringScanner} @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-reset */
+    reset() {
+        this._pos = 0;
+        this._prev_pos = null;
+        this._clearMatch();
+        return this;
+    }
+
+    /** @returns {StringScanner} @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-terminate */
+    terminate() {
+        this._pos = this._string.length;
+        this._prev_pos = null;
+        this._clearMatch();
+        return this;
+    }
+
+    /** @returns {StringScanner} @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-unscan */
+    unscan() {
+        if (this._prev_pos === null) {
+            throw new Error('ScanError (unscan failed: previous match record not exist)');
+        }
+        this._pos = this._prev_pos;
+        this._prev_pos = null;
+        this._clearMatch();
+        return this;
+    }
+
+    /** @returns {boolean} @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-matched-3F */
+    isMatched() { return this._last_match !== null; }
+    /** @returns {string|null} @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-matched */
+    getMatched() { return this._last_match ? this._last_match[0] : null; }
+    /** @returns {number|null} @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-matched_size */
+    getMatchedSize() { return this._last_match ? this._last_match[0].length : null; }
+    /** @returns {string|null} @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-pre_match */
+    getPreMatch() { return this._last_match ? this._string.slice(0, this._match_start) : null; }
+    /** @returns {string|null} @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-post_match */
+    getPostMatch() { return this._last_match ? this._string.slice(this._match_end) : null; }
+
+    /** @returns {Array<string|null>|null} @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-captures */
+    getCaptures() {
+        if (!this._last_match) {
+            return null;
+        } else {
+            return this._last_match.slice(1).map((v) => (v === undefined ? null : v));
+        }
+    }
+
+    /** @returns {Object<string, string|null>} @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-named_captures */
+    getNamedCaptures() {
+        const result = {};
+        if (this._last_match && this._last_match.groups) {
+            const keys = Object.keys(this._last_match.groups);
+            for (let i = 0; i < keys.length; ++i) {
+                const k = keys[i];
+                const v = this._last_match.groups[k];
+                result[k] = v === undefined ? null : v;
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Returns capture group by numeric index or group name (mirrors `StringScanner#[]`).
+     *
+     * @param {number|string} index_or_name
+     * @returns {string|null}
+     */
+    getCapture(index_or_name) {
+        if (!this._last_match) {
+            return null;
+        } else if (typeof index_or_name === 'number') {
+            const idx = index_or_name < 0 ? this._last_match.length + index_or_name : index_or_name;
+            const val = this._last_match[idx];
+            return val === undefined ? null : val;
+        } else if (this._last_match.groups && Object.prototype.hasOwnProperty.call(this._last_match.groups, index_or_name)) {
+            const val = this._last_match.groups[index_or_name];
+            return val === undefined ? null : val;
+        } else {
+            return null;
+        }
+    }
+
+    /**
+     * Returns an array of captures corresponding to the given indices or names.
+     *
+     * @param {...(number|string)} indices
+     * @returns {Array<string|null>}
+     * @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-values_at
+     */
+    valuesAt(...indices) {
+        return indices.map((idx) => this.getCapture(idx));
+    }
+
+    /** @returns {boolean} @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-fixed_anchor-3F */
+    isFixedAnchor() { return this._fixed_anchor; }
+
+    /** @returns {string} @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-inspect */
+    inspect() {
+        return `#<StringScanner ${this._pos}/${this._string.length} ${JSON.stringify(this._string)}>`;
+    }
+
+    /** @private */
+    _recordMatch(match, start_pos, end_pos, advance_pointer, return_string) {
+        if (advance_pointer) {
+            this._prev_pos = this._pos;
+            this._pos = end_pos;
+        } else {
+            this._prev_pos = null;
+        }
+        this._last_match = match;
+        this._match_start = match.index;
+        this._match_end = end_pos;
+        if (return_string) {
+            return this._string.slice(start_pos, end_pos);
+        } else {
+            return end_pos - start_pos;
+        }
+    }
+
+    /** @private */
+    _clearMatch() {
+        this._last_match = null;
+        this._match_start = null;
+        this._match_end = null;
+    }
+
+    /** @private */
+    static _toStickyRegExp(pattern) {
+        if (pattern instanceof RegExp) {
+            const flags = pattern.flags.replace(/[gy]/g, '') + 'y';
+            return new RegExp(pattern.source, flags);
+        } else if (typeof pattern === 'string') {
+            return new RegExp(pattern.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'y');
+        } else {
+            throw new Error(`TypeError (wrong argument type ${Typifier.getType(pattern)} (expected Regexp or String))`);
+        }
+    }
+
+    /** @private */
+    static _toGlobalRegExp(pattern) {
+        if (pattern instanceof RegExp) {
+            const flags = pattern.flags.replace(/[gy]/g, '') + 'g';
+            return new RegExp(pattern.source, flags);
+        } else if (typeof pattern === 'string') {
+            return new RegExp(pattern.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g');
+        } else {
+            throw new Error(`TypeError (wrong argument type ${Typifier.getType(pattern)} (expected Regexp or String))`);
+        }
+    }
+}
+
+RubyNice.StringScanner = StringScanner;
+
+
+
+
 RubyNice.RubyNice = RubyNice;
 const _RubyNiceMath = RubyNice.Math;
 const _RubyNiceRegexp = RubyNice.Regexp;
@@ -13209,6 +17272,13 @@ const _RubyNiceShellwords = RubyNice.Shellwords;
 const _RubyNiceBase64 = RubyNice.Base64;
 const _RubyNiceRange = RubyNice.Range;
 const _RubyNiceCSV = RubyNice.CSV;
+const _RubyNiceCGI = RubyNice.CGI;
+const _RubyNiceURI = RubyNice.URI;
+const _RubyNiceIPAddr = RubyNice.IPAddr;
+const _RubyNiceStringIO = RubyNice.StringIO;
+const _RubyNiceBenchmark = RubyNice.Benchmark;
+const _RubyNiceLogger = RubyNice.Logger;
+const _RubyNiceStringScanner = RubyNice.StringScanner;
 export default RubyNice;
 export {
     RubyNice,
@@ -13219,4 +17289,11 @@ export {
     _RubyNiceBase64 as Base64,
     _RubyNiceRange as Range,
     _RubyNiceCSV as CSV,
+    _RubyNiceCGI as CGI,
+    _RubyNiceURI as URI,
+    _RubyNiceIPAddr as IPAddr,
+    _RubyNiceStringIO as StringIO,
+    _RubyNiceBenchmark as Benchmark,
+    _RubyNiceLogger as Logger,
+    _RubyNiceStringScanner as StringScanner,
 };

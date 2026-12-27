@@ -21,6 +21,14 @@ import { Pathname as PathnameClass } from './pathname.js';
 import { CSV as CSVClass } from './csv.js';
 import { Tempfile as TempfileClass } from './tempfile.js';
 import { Process as ProcessClass } from './process.js';
+import { CGI as CGIClass } from './cgi.js';
+import { URI as URIClass } from './uri.js';
+import { IPAddr as IPAddrClass } from './ipaddr.js';
+import { Zlib as ZlibClass } from './zlib.js';
+import { StringIO as StringIOClass } from './stringio.js';
+import { Benchmark as BenchmarkClass, BenchmarkTms as BenchmarkTmsClass } from './benchmark.js';
+import { Logger as LoggerClass } from './logger.js';
+import { StringScanner as StringScannerClass } from './string-scanner.js';
 
 declare class RubyNiceRoot extends RubyNiceClass {
     static RubyNice: typeof RubyNiceClass;
@@ -40,6 +48,14 @@ declare class RubyNiceRoot extends RubyNiceClass {
     static CSV: typeof CSVClass;
     static Tempfile: typeof TempfileClass;
     static Process: typeof ProcessClass;
+    static CGI: typeof CGIClass;
+    static URI: typeof URIClass;
+    static IPAddr: typeof IPAddrClass;
+    static Zlib: typeof ZlibClass;
+    static StringIO: typeof StringIOClass;
+    static Benchmark: typeof BenchmarkClass;
+    static Logger: typeof LoggerClass;
+    static StringScanner: typeof StringScannerClass;
 }
 
 declare namespace RubyNiceRoot {
@@ -60,6 +76,15 @@ declare namespace RubyNiceRoot {
     export type CSV = CSVClass;
     export type Tempfile = TempfileClass;
     export type Process = ProcessClass;
+    export type CGI = CGIClass;
+    export type URI = URIClass;
+    export type IPAddr = IPAddrClass;
+    export type Zlib = ZlibClass;
+    export type StringIO = StringIOClass;
+    export type Benchmark = BenchmarkClass;
+    export type BenchmarkTms = BenchmarkTmsClass;
+    export type Logger = LoggerClass;
+    export type StringScanner = StringScannerClass;
 }
 
 export = RubyNiceRoot;

@@ -16,6 +16,14 @@ import RubyNiceDefault, {
     CSV,
     Tempfile,
     Process as RProcess,
+    CGI,
+    URI,
+    IPAddr,
+    Zlib,
+    StringIO,
+    Benchmark,
+    Logger,
+    StringScanner,
 } from 'ruby-nice';
 import RubyNiceClassSub from 'ruby-nice/ruby-nice-class';
 import DirSub from 'ruby-nice/dir';
@@ -40,6 +48,14 @@ import PathnameSub from 'ruby-nice/pathname';
 import CSVSub from 'ruby-nice/csv';
 import TempfileSub from 'ruby-nice/tempfile';
 import ProcessSub from 'ruby-nice/process';
+import CGISub from 'ruby-nice/cgi';
+import URISub from 'ruby-nice/uri';
+import IPAddrSub from 'ruby-nice/ipaddr';
+import ZlibSub from 'ruby-nice/zlib';
+import StringIOSub from 'ruby-nice/stringio';
+import BenchmarkSub from 'ruby-nice/benchmark';
+import LoggerSub from 'ruby-nice/logger';
+import StringScannerSub from 'ruby-nice/string-scanner';
 import type BrowserDefault from '../../types/browser.mjs';
 
 // Root & subpath World 2 checks
@@ -609,4 +625,44 @@ void [
     g_re_esc,
     g_re_rb_esc,
     g_re_rb_last,
+];
+
+const cgi_esc: string = CGI.escapeHTML('<b>');
+const cgi_parse: Record<string, string[]> = CGISub.parse('a=1');
+const uri_s: string = URI.join('https://example.com/a', 'b').toS();
+const uri_sub = URISub.parse('https://example.com');
+const ip_inc: boolean = IPAddr.new('10.0.0.0/8').isInclude('10.1.2.3');
+const ip_cidr: string = IPAddrSub.new('192.168.1.0/24').cidr();
+const zlib_crc: number = Zlib.crc32('hello');
+const zlib_ver: string = ZlibSub.zlibVersion();
+const sio_s: string = StringIO.new('hi').getString();
+const sio_len: number = StringIOSub.new('hi').getLength();
+const bm_sec: number = Benchmark.realtime(() => 1);
+const bm_tms = BenchmarkSub.Tms.new(0, 0, 0, 0, 1);
+const log_lvl: number = Logger.new(null).getLevel();
+const log_c: 1 = LoggerSub.INFO;
+const sc_tok: string | null = StringScanner.new('hi').scan(/\w+/);
+const sc_eos: boolean = StringScannerSub.new('').isEos();
+
+// World 2 Web-Stdlib has zero rb_* mirrors
+// @ts-expect-error World 2 CGI has no rb_escape
+CGI.rb_escape('a');
+// @ts-expect-error World 2 URI has no rb_parse
+URI.rb_parse('https://example.com');
+// @ts-expect-error World 2 IPAddr has no rb_new
+IPAddr.rb_new('127.0.0.1');
+// @ts-expect-error World 2 Zlib has no rb_gzip
+Zlib.rb_gzip('a');
+// @ts-expect-error World 2 StringIO has no rb_new
+StringIO.rb_new('a');
+// @ts-expect-error World 2 Benchmark has no rb_realtime
+Benchmark.rb_realtime(() => 1);
+// @ts-expect-error World 2 Logger has no rb_new
+Logger.rb_new(null);
+// @ts-expect-error World 2 StringScanner has no rb_new
+StringScanner.rb_new('a');
+
+void [
+    cgi_esc, cgi_parse, uri_s, uri_sub, ip_inc, ip_cidr, zlib_crc, zlib_ver,
+    sio_s, sio_len, bm_sec, bm_tms, log_lvl, log_c, sc_tok, sc_eos,
 ];

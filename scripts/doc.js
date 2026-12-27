@@ -52,6 +52,22 @@ function beautifyDoc(file) {
         anchor_name = "CSV";
     } else if (file.endsWith("digest.jsdoc.md")) {
         anchor_name = "DigestBase";
+    } else if (file.endsWith("cgi.jsdoc.md")) {
+        anchor_name = "CGI";
+    } else if (file.endsWith("uri.jsdoc.md")) {
+        anchor_name = "URI";
+    } else if (file.endsWith("ipaddr.jsdoc.md")) {
+        anchor_name = "IPAddr";
+    } else if (file.endsWith("stringio.jsdoc.md")) {
+        anchor_name = "StringIO";
+    } else if (file.endsWith("benchmark.jsdoc.md")) {
+        anchor_name = "Benchmark";
+    } else if (file.endsWith("logger.jsdoc.md")) {
+        anchor_name = "Logger";
+    } else if (file.endsWith("string-scanner.jsdoc.md")) {
+        anchor_name = "StringScanner";
+    } else if (file.endsWith("zlib.jsdoc.md")) {
+        anchor_name = "Zlib";
     }
     const escaped_anchor_name = anchor_name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const function_description_regex = new RegExp(`## Classes.*<a name="${escaped_anchor_name}"><\\/a>`, 'gms');

@@ -529,5 +529,89 @@
       "warmup": "Ruby GC/VM warmup hint"
     },
     "planned_names": {}
+  },
+  "CGI": {
+    "native": {},
+    "not_portable": {},
+    "planned_names": {}
+  },
+  "URI": {
+    "native": {},
+    "not_portable": {
+      ".const_missing": "Ruby constant autoloading hook",
+      ".parser=": "Ruby URI parser replacement hook",
+      ".register_scheme": "Ruby URI scheme subclass registry",
+      "#coerce": "Ruby numeric/URI coercion protocol",
+      "#eql?": "Ruby Hash equality protocol",
+      "#find_proxy": "OS environment/system proxy lookup",
+      "#hash": "Ruby Hash key hashing",
+      "#inspect": "Ruby debug representation",
+      "#parser": "Ruby URI parser object"
+    },
+    "planned_names": {}
+  },
+  "IPAddr": {
+    "native": {},
+    "not_portable": {
+      "#&": "Ruby operator (use and())",
+      "#+": "Ruby operator",
+      "#-": "Ruby operator",
+      "#<<": "Ruby operator (use shiftLeft())",
+      "#<=>": "Ruby operator (use compare())",
+      "#==": "Ruby operator (use isEqual())",
+      "#===": "Ruby operator (use isInclude())",
+      "#>>": "Ruby operator (use shiftRight())",
+      "#|": "Ruby operator (use or())",
+      "#~": "Ruby operator (use not())",
+      "#eql?": "Ruby Hash equality protocol",
+      "#hash": "Ruby Hash key hashing",
+      "#inspect": "Ruby debug representation"
+    },
+    "planned_names": {}
+  },
+  "Zlib": {
+    "native": {},
+    "not_portable": {},
+    "planned_names": {}
+  },
+  "StringIO": {
+    "native": {},
+    "not_portable": {
+      "#external_encoding": "Ruby Encoding model (JS uses UTF-16)",
+      "#internal_encoding": "Ruby Encoding model (JS uses UTF-16)",
+      "#set_encoding": "Ruby Encoding model (JS uses UTF-16)",
+      "#set_encoding_by_bom": "Ruby Encoding model (JS uses UTF-16)",
+      "#fcntl": "POSIX fcntl(2) syscall",
+      "#puts": "Ruby IO helper (implemented as puts())",
+      "#print": "Ruby IO helper (implemented as print())"
+    },
+    "planned_names": {}
+  },
+  "Benchmark": {
+    "native": {},
+    "not_portable": {
+      "#*": "Ruby operator (use multiply())",
+      "#+": "Ruby operator (use plus())",
+      "#-": "Ruby operator (use minus())",
+      "#/": "Ruby operator (use divide())"
+    },
+    "planned_names": {}
+  },
+  "Logger": {
+    "native": {},
+    "not_portable": {
+      "#<<": "Ruby operator (use append())"
+    },
+    "planned_names": {}
+  },
+  "StringScanner": {
+    "native": {},
+    "not_portable": {
+      ".must_C_version": "Ruby C extension compatibility shim",
+      "#<<": "Ruby operator (use concat())",
+      "#[]": "Ruby operator (use getCapture())",
+      "#concat": "Ruby StringScanner mutator (implemented as concat())"
+    },
+    "planned_names": {}
   }
 }

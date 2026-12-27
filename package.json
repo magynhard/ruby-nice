@@ -257,6 +257,86 @@
         "default": "./src/ruby-nice/process.js"
       }
     },
+    "./cgi": {
+      "import": {
+        "types": "./types/cgi.d.mts",
+        "default": "./src/ruby-nice/cgi.js"
+      },
+      "require": {
+        "types": "./types/cgi.d.cts",
+        "default": "./src/ruby-nice/cgi.js"
+      }
+    },
+    "./uri": {
+      "import": {
+        "types": "./types/uri.d.mts",
+        "default": "./src/ruby-nice/uri.js"
+      },
+      "require": {
+        "types": "./types/uri.d.cts",
+        "default": "./src/ruby-nice/uri.js"
+      }
+    },
+    "./ipaddr": {
+      "import": {
+        "types": "./types/ipaddr.d.mts",
+        "default": "./src/ruby-nice/ipaddr.js"
+      },
+      "require": {
+        "types": "./types/ipaddr.d.cts",
+        "default": "./src/ruby-nice/ipaddr.js"
+      }
+    },
+    "./zlib": {
+      "import": {
+        "types": "./types/zlib.d.mts",
+        "default": "./src/ruby-nice/zlib.js"
+      },
+      "require": {
+        "types": "./types/zlib.d.cts",
+        "default": "./src/ruby-nice/zlib.js"
+      }
+    },
+    "./stringio": {
+      "import": {
+        "types": "./types/stringio.d.mts",
+        "default": "./src/ruby-nice/stringio.js"
+      },
+      "require": {
+        "types": "./types/stringio.d.cts",
+        "default": "./src/ruby-nice/stringio.js"
+      }
+    },
+    "./benchmark": {
+      "import": {
+        "types": "./types/benchmark.d.mts",
+        "default": "./src/ruby-nice/benchmark.js"
+      },
+      "require": {
+        "types": "./types/benchmark.d.cts",
+        "default": "./src/ruby-nice/benchmark.js"
+      }
+    },
+    "./logger": {
+      "import": {
+        "types": "./types/logger.d.mts",
+        "default": "./src/ruby-nice/logger.js"
+      },
+      "require": {
+        "types": "./types/logger.d.cts",
+        "default": "./src/ruby-nice/logger.js"
+      }
+    },
+    "./string-scanner": {
+      "import": {
+        "types": "./types/string-scanner.d.mts",
+        "default": "./src/ruby-nice/string-scanner.js"
+      },
+      "require": {
+        "types": "./types/string-scanner.d.cts",
+        "default": "./src/ruby-nice/string-scanner.js"
+      }
+    },
     "./*": "./src/ruby-nice/*.js"
   },
   "main": "src/ruby-nice/ruby-nice.js",
@@ -290,6 +370,7 @@
     "types/**/*.d.mts",
     "types/**/*.d.cts",
     "doc/**/*",
+    "assets/**/*",
     "CHANGELOG.md"
   ],
   "repository": {

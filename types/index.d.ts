@@ -21,6 +21,14 @@ import { Pathname } from './pathname.js';
 import { CSV } from './csv.js';
 import { Tempfile } from './tempfile.js';
 import { Process } from './process.js';
+import { CGI } from './cgi.js';
+import { URI } from './uri.js';
+import { IPAddr } from './ipaddr.js';
+import { Zlib } from './zlib.js';
+import { StringIO } from './stringio.js';
+import { Benchmark } from './benchmark.js';
+import { Logger } from './logger.js';
+import { StringScanner } from './string-scanner.js';
 
 declare class RubyNiceRoot extends RubyNiceClass {
     static RubyNice: typeof RubyNiceClass;
@@ -40,6 +48,14 @@ declare class RubyNiceRoot extends RubyNiceClass {
     static CSV: typeof CSV;
     static Tempfile: typeof Tempfile;
     static Process: typeof Process;
+    static CGI: typeof CGI;
+    static URI: typeof URI;
+    static IPAddr: typeof IPAddr;
+    static Zlib: typeof Zlib;
+    static StringIO: typeof StringIO;
+    static Benchmark: typeof Benchmark;
+    static Logger: typeof Logger;
+    static StringScanner: typeof StringScanner;
 }
 
 export default RubyNiceRoot;
@@ -61,4 +77,12 @@ export {
     CSV,
     Tempfile,
     Process,
+    CGI,
+    URI,
+    IPAddr,
+    Zlib,
+    StringIO,
+    Benchmark,
+    Logger,
+    StringScanner,
 };

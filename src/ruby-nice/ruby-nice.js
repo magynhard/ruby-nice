@@ -28,5 +28,13 @@ if (typeof module !== 'undefined' && module.exports) {
     exports.CSV = require('./csv');
     exports.Tempfile = require('./tempfile');
     exports.Process = require('./process');
+    exports.CGI = require('./cgi');
+    exports.URI = require('./uri');
+    exports.IPAddr = require('./ipaddr');
+    exports.Zlib = require('./zlib');
+    exports.StringIO = require('./stringio');
+    exports.Benchmark = require('./benchmark');
+    exports.Logger = require('./logger');
+    exports.StringScanner = require('./string-scanner');
 }
 //<!-- /MODULE -->//
