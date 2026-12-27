@@ -226,7 +226,7 @@ Setup: use Node ≥ 22 (see `.nvmrc`), then run `yarn setup` (installs root deps
 | Command | What it does |
 |---|---|
 | `yarn test` | Unit specs (`vitest run`) and the three import specs (`spec/imports/*` via `node --test`). |
-| `yarn test:unit` | Unit specs only (785 passing at the time of writing). |
+| `yarn test:unit` | Unit specs only (809 passing at the time of writing). |
 | `yarn test:coverage` | Unit specs with v8 coverage report and minimum thresholds. |
 | `yarn test:types` | Runs TypeScript type checks via `tsc --noEmit` against `spec/types/`. |
 | `yarn test:watch` | Vitest watch mode. |
