@@ -1,3 +1,14 @@
+const native_string_methods = {
+    includes: String.prototype.includes,
+    replace: String.prototype.replace,
+    slice: String.prototype.slice,
+    split: String.prototype.split,
+    startsWith: String.prototype.startsWith,
+    toLowerCase: String.prototype.toLowerCase,
+    toUpperCase: String.prototype.toUpperCase,
+    trim: String.prototype.trim,
+};
+
 describe('String', function () {
     beforeEach(function () {
         // require inside, to make not available in other tests but only here in this file
@@ -400,6 +411,93 @@ describe('String', function () {
             expect(() => "hello".center(4, '')).toThrow(new Error('ArgumentError (zero width padding)'));
             expect(() => "hello".ljust(10, '')).toThrow(new Error('ArgumentError (zero width padding)'));
             expect(() => "hello".rjust(10, '')).toThrow(new Error('ArgumentError (zero width padding)'));
+        });
+    });
+
+    describe('rb_* mirrors, descriptors, and No-Override guard', function () {
+        const string_mirrors = [
+            ['capitalize', 'rb_capitalize'],
+            ['toDownCase', 'rb_downcase'],
+            ['toUpCase', 'rb_upcase'],
+            ['scan', 'rb_scan'],
+            ['strip', 'rb_strip'],
+            ['lstrip', 'rb_lstrip'],
+            ['rstrip', 'rb_rstrip'],
+            ['chomp', 'rb_chomp'],
+            ['chop', 'rb_chop'],
+            ['swapcase', 'rb_swapcase'],
+            ['reverse', 'rb_reverse'],
+            ['chars', 'rb_chars'],
+            ['lines', 'rb_lines'],
+            ['squeeze', 'rb_squeeze'],
+            ['tr', 'rb_tr'],
+            ['deletePrefix', 'rb_delete_prefix'],
+            ['deleteSuffix', 'rb_delete_suffix'],
+            ['isEmpty', 'rb_empty__q'],
+            ['center', 'rb_center'],
+            ['ljust', 'rb_ljust'],
+            ['rjust', 'rb_rjust'],
+        ];
+
+        it('registers every String.prototype rb_* mirror with exact function identity and non-enumerable descriptor', function () {
+            for (const [js_name, rb_name] of string_mirrors) {
+                expect(String.prototype[rb_name]).toBe(String.prototype[js_name]);
+                for (const prop of [js_name, rb_name]) {
+                    const desc = Object.getOwnPropertyDescriptor(String.prototype, prop);
+                    expect(desc).toBeDefined();
+                    expect(desc.writable).toBe(true);
+                    expect(desc.configurable).toBe(true);
+                    expect(desc.enumerable).toBe(false);
+                }
+            }
+        });
+
+        it('does not register rb_* mirrors for JS-only helpers (getFirst, getLast, getSample) or bang methods', function () {
+            const forbidden_string_rb = [
+                'rb_first', 'rb_last', 'rb_sample',
+                'rb_get_first', 'rb_get_last', 'rb_get_sample',
+                'rb_strip__b', 'rb_upcase__b', 'rb_downcase__b', 'rb_capitalize__b',
+            ];
+            for (const prop of forbidden_string_rb) {
+                expect(Object.hasOwn(String.prototype, prop)).toBe(false);
+            }
+        });
+
+        it('behaves identically through all String rb_* mirrors', function () {
+            expect('hELLO'.rb_capitalize()).toBe('Hello');
+            expect('ABC'.rb_downcase()).toBe('abc');
+            expect('abc'.rb_upcase()).toBe('ABC');
+            expect('a1b2'.rb_scan(/\d/)).toEqual(['1', '2']);
+            expect('  hi  '.rb_strip()).toBe('hi');
+            expect('  hi  '.rb_lstrip()).toBe('hi  ');
+            expect('  hi  '.rb_rstrip()).toBe('  hi');
+            expect('hi\n'.rb_chomp()).toBe('hi');
+            expect('hi\r\n'.rb_chop()).toBe('hi');
+            expect('AbC'.rb_swapcase()).toBe('aBc');
+            expect('abc'.rb_reverse()).toBe('cba');
+            expect('ab'.rb_chars()).toEqual(['a', 'b']);
+            expect('a\nb'.rb_lines()).toEqual(['a\n', 'b']);
+            expect('aaabbb'.rb_squeeze()).toBe('ab');
+            expect('hello'.rb_tr('el', 'ip')).toBe('hippo');
+            expect('hello'.rb_delete_prefix('he')).toBe('llo');
+            expect('hello'.rb_delete_suffix('lo')).toBe('hel');
+            expect(''.rb_empty__q()).toBe(true);
+            expect('a'.rb_empty__q()).toBe(false);
+            expect('hi'.rb_center(6, '-')).toBe('--hi--');
+            expect('hi'.rb_ljust(4, '.')).toBe('hi..');
+            expect('hi'.rb_rjust(4, '.')).toBe('..hi');
+        });
+
+        it('leaves native String.prototype methods 100% untouched and guards pre-existing direct properties', function () {
+            for (const [name, original] of Object.entries(native_string_methods)) {
+                expect(String.prototype[name]).toBe(original);
+            }
+            const RubyNice = require('../src/ruby-nice/ruby-nice-class.js');
+            const pre_existing = function () { return 'native-reverse'; };
+            const mock_proto = { reverse: pre_existing };
+            RubyNice.definePatchMethod(mock_proto, 'reverse', 'reverse', String.prototype.reverse);
+            expect(mock_proto.reverse).toBe(pre_existing);
+            expect(mock_proto.rb_reverse).toBe(String.prototype.reverse);
         });
     });
 });

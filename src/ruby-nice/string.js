@@ -1,6 +1,7 @@
 //<!-- MODULE -->//
 if (typeof require === 'function' && typeof module !== 'undefined' && module.exports) {
     var Typifier = require('typifier');
+    var RubyNice = require('./ruby-nice-class');
 }
 //<!-- /MODULE -->//
 
@@ -20,6 +21,8 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
          * **Difference to Ruby:** Uses uppercase instead of Unicode titlecase for the first character
          * (e.g. `"ß".capitalize()` returns `"SS"` instead of `"Ss"`).
          *
+         * **Ruby alias:** `rb_capitalize()`
+         *
          * @example
          *      'hELLO'.capitalize()
          *      // => 'Hello'
@@ -34,6 +37,8 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
          * Convert all characters inside the string
          * into lower case (locale-independent)
          *
+         * **Ruby alias:** `rb_downcase()`
+         *
          * @example
          *      'this-isAnExample_string'.toDownCase()
          *      // => 'this-isanexample_string'
@@ -47,6 +52,8 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
         /**
          * Convert all characters inside the string
          * into upper case (locale-independent)
+         *
+         * **Ruby alias:** `rb_upcase()`
          *
          * @example
          *  'this-isAnExample_string'.toUpCase()
@@ -100,6 +107,8 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
          * For each match, a result is generated and either added to the result array. If the pattern contains no groups, each individual result consists of the matched string.
          * If the pattern contains groups, each individual result is itself an array containing one entry per group.
          *
+         * **Ruby alias:** `rb_scan()`
+         *
          * @example
          *      let a = "cruel world";
          *
@@ -127,6 +136,8 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
          *
          * Does not strip Unicode non-breaking space (`\u00a0`), matching Ruby.
          *
+         * **Ruby alias:** `rb_strip()`
+         *
          * @example
          *      "  hello  ".strip()
          *      // => "hello"
@@ -144,6 +155,8 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
          * Returns a copy of the string with leading ASCII whitespace
          * (`\0`, `\t`, `\n`, `\v`, `\f`, `\r`, `' '`) removed.
          *
+         * **Ruby alias:** `rb_lstrip()`
+         *
          * @example
          *      "  hello  ".lstrip()
          *      // => "hello  "
@@ -160,6 +173,8 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
         /**
          * Returns a copy of the string with trailing ASCII whitespace
          * (`\0`, `\t`, `\n`, `\v`, `\f`, `\r`, `' '`) removed.
+         *
+         * **Ruby alias:** `rb_rstrip()`
          *
          * @example
          *      "  hello  ".rstrip()
@@ -180,6 +195,8 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
          * If `separator` is omitted or `"\n"`, removes one trailing `\r\n`, `\n`, or `\r`.
          * If `separator` is `null`, returns the string unchanged.
          * If `separator` is `""` (paragraph mode), removes all trailing `\n` and `\r\n` sequences.
+         *
+         * **Ruby alias:** `rb_chomp()`
          *
          * @example
          *      "hello\r\n".chomp()
@@ -203,6 +220,8 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
          * If the string ends with `\r\n`, both characters are removed.
          * Applying `chop` to an empty string returns `""`.
          *
+         * **Ruby alias:** `rb_chop()`
+         *
          * @example
          *      "string\r\n".chop()
          *      // => "string"
@@ -223,6 +242,8 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
          * Returns a copy of the string with uppercase characters converted to lowercase
          * and lowercase characters converted to uppercase (locale-independent).
          *
+         * **Ruby alias:** `rb_swapcase()`
+         *
          * @example
          *      "Hello".swapcase()
          *      // => "hELLO"
@@ -240,6 +261,8 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
          * Returns a new string with the characters from the string in reverse order,
          * preserving Unicode code points / surrogate pairs.
          *
+         * **Ruby alias:** `rb_reverse()`
+         *
          * @example
          *      "stressed".reverse()
          *      // => "desserts"
@@ -255,6 +278,8 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
 
         /**
          * Returns an array of Unicode characters (code points) in the string.
+         *
+         * **Ruby alias:** `rb_chars()`
          *
          * @example
          *      "a🚀b".chars()
@@ -274,6 +299,8 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
          *
          * Supports `separator = ""` (paragraph mode), `separator = null` (single element),
          * and `{ chomp: true }` to strip trailing separators from each line.
+         *
+         * **Ruby alias:** `rb_lines()`
          *
          * @example
          *      "hello\nworld\n".lines()
@@ -300,6 +327,8 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
          *
          * With no arguments, all runs of identical characters are squeezed.
          *
+         * **Ruby alias:** `rb_squeeze()`
+         *
          * @example
          *      "yellow moon".squeeze()
          *      // => "yelow mon"
@@ -325,6 +354,8 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
          * If `to_str` is empty, matching characters are deleted.
          * If `to_str` is shorter than `from_str`, its last character is repeated.
          *
+         * **Ruby alias:** `rb_tr()`
+         *
          * @example
          *      "hello".tr("el", "ip")
          *      // => "hippo"
@@ -346,6 +377,8 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
         /**
          * Returns a copy of the string with leading `prefix` deleted if present.
          *
+         * **Ruby alias:** `rb_delete_prefix()`
+         *
          * @example
          *      "hello".deletePrefix("hel")
          *      // => "lo"
@@ -362,6 +395,8 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
 
         /**
          * Returns a copy of the string with trailing `suffix` deleted if present.
+         *
+         * **Ruby alias:** `rb_delete_suffix()`
          *
          * @example
          *      "hello".deleteSuffix("llo")
@@ -380,6 +415,8 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
         /**
          * Returns `true` if the string has a length of zero, `false` otherwise.
          *
+         * **Ruby alias:** `rb_empty__q()`
+         *
          * @example
          *      "".isEmpty()
          *      // => true
@@ -397,6 +434,8 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
          * Centers the string in `width` (measured in Unicode code points).
          * If `width` is greater than the string's character length, returns a new string of length `width`
          * padded on both sides with `pad_str` (default `" "`).
+         *
+         * **Ruby alias:** `rb_center()`
          *
          * @example
          *      "hello".center(4)
@@ -418,6 +457,8 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
          * If `width` is greater than the string's character length, returns a new string of length `width`
          * padded on the right with `pad_str` (default `" "`).
          *
+         * **Ruby alias:** `rb_ljust()`
+         *
          * @example
          *      "hello".ljust(10, "1234")
          *      // => "hello12341"
@@ -435,6 +476,8 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
          * If `width` is greater than the string's character length, returns a new string of length `width`
          * padded on the left with `pad_str` (default `" "`).
          *
+         * **Ruby alias:** `rb_rjust()`
+         *
          * @example
          *      "hello".rjust(10, "1234")
          *      // => "12341hello"
@@ -450,153 +493,36 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
 });
 //<!-- /DOC -->//
 
-Object.defineProperty(String.prototype, 'capitalize', {
-    /**
-     * Returns a copy of the string with the first character converted to uppercase
-     * and the remainder converted to lowercase.
-     *
-     * **Difference to Ruby:** Uses uppercase instead of Unicode titlecase for the first character
-     * (e.g. `"ß".capitalize()` returns `"SS"` instead of `"Ss"`).
-     *
-     * @example
-     *  'hELLO'.capitalize()
-     *  // => 'Hello'
-     *
-     * @returns {string}
-     * @see https://docs.ruby-lang.org/en/4.0/String.html#method-i-capitalize
-     */
-    value: function capitalize() {
+RubyNice.definePatchMethod(String.prototype, 'capitalize', 'capitalize', function capitalize() {
         const chars = [...this];
         if (chars.length === 0) {
             return '';
         }
         return chars[0].toUpperCase() + chars.slice(1).join('').toLowerCase();
-    },
-    writable: true,
-    configurable: true,
-    enumerable: false
-});
+    });
 
-Object.defineProperty(String.prototype, 'toDownCase', {
-    /**
-     * Convert all characters inside the string
-     * into lower case (locale-independent)
-     *
-     * @example
-     *  'this-isAnExample_string'.toDownCase()
-     *  // => 'this-isanexample_string'
-     *
-     * @returns {string}
-     * @see https://docs.ruby-lang.org/en/4.0/String.html#method-i-downcase
-     */
-    value: function toDownCase() {
+RubyNice.definePatchMethod(String.prototype, 'toDownCase', 'downcase', function toDownCase() {
         return this.toLowerCase();
-    },
-    writable: true,
-    configurable: true,
-    enumerable: false
-});
+    });
 
-Object.defineProperty(String.prototype, 'toUpCase', {
-    /**
-     * Convert all characters inside the string
-     * into upper case (locale-independent)
-     *
-     * @example conversion
-     *      'this-isAnExample_string'.toUpCase() // => 'THIS-ISANEXAMPLE_STRING'
-     *
-     * @returns {string}
-     * @see https://docs.ruby-lang.org/en/4.0/String.html#method-i-upcase
-     */
-    value: function toUpCase() {
+RubyNice.definePatchMethod(String.prototype, 'toUpCase', 'upcase', function toUpCase() {
         return this.toUpperCase();
-    },
-    writable: true,
-    configurable: true,
-    enumerable: false
-});
+    });
 
-Object.defineProperty(String.prototype, 'getFirst', {
-    /**
-     * Get first character of the current string
-     *
-     * @example
-     *  'Happy'.getFirst()
-     *  // => 'H'
-     *
-     * @returns {string}
-     */
-    value: function getFirst() {
+RubyNice.definePatchMethod(String.prototype, 'getFirst', null, function getFirst() {
         return this[0];
-    },
-    writable: true,
-    configurable: true,
-    enumerable: false
-});
+    });
 
-Object.defineProperty(String.prototype, 'getLast', {
-    /**
-     * Get last character of the current string
-     *
-     * @example
-     *  'Happy'.getLast()
-     *  // => 'y'
-     *
-     * @returns {string}
-     */
-    value: function getLast() {
+RubyNice.definePatchMethod(String.prototype, 'getLast', null, function getLast() {
         return this[this.length - 1];
-    },
-    writable: true,
-    configurable: true,
-    enumerable: false
-});
+    });
 
-Object.defineProperty(String.prototype, 'getSample', {
-    /**
-     * Returns a random element of the string
-     *
-     * @example
-     *      'Happy'.getSample()
-     *      // => 'H' | 'a' | 'p' | 'y'
-     *
-     * @returns {Object}
-     */
-    value: function getSample() {
+RubyNice.definePatchMethod(String.prototype, 'getSample', null, function getSample() {
         const random_index = Math.floor(Math.random() * this.length);
         return this[random_index];
-    },
-    writable: true,
-    configurable: true,
-    enumerable: false
-});
+    });
 
-Object.defineProperty(String.prototype, 'scan', {
-    /**
-     * Matching the pattern (which may be a Regexp or a String).
-     *
-     * For each match, a result is generated and either added to the result array. If the pattern contains no groups, each individual result consists of the matched string.
-     * If the pattern contains groups, each individual result is itself an array containing one entry per group.
-     *
-     * @example
-     *      let a = "cruel world";
-     *
-     *      a.scan(/\w+/)
-     *      // => ["cruel", "world"]
-     *
-     *      a.scan(/.../)
-     *      // => ["cru", "el ", "wor"]
-     *
-     *      a.scan(/(...)/)
-     *      // => [["cru"], ["el "], ["wor"]]
-     *
-     *      a.scan(/(..)(..)/)
-     *      // => [["cr", "ue"], ["l ", "wo"]]
-     *
-     * @param {string|RegExp} pattern
-     * @see https://docs.ruby-lang.org/en/4.0/String.html#method-i-scan
-     */
-    value: function scan(pattern) {
+RubyNice.definePatchMethod(String.prototype, 'scan', 'scan', function scan(pattern) {
         if(typeof pattern === "undefined") {
             throw new Error(`ArgumentError (wrong number of arguments (given 0, expected 1))`);
         }
@@ -627,106 +553,21 @@ Object.defineProperty(String.prototype, 'scan', {
         }
         pattern.lastIndex = original_index;
         return results;
-    },
-    writable: true,
-    configurable: true,
-    enumerable: false
-});
+    });
 
-Object.defineProperty(String.prototype, 'strip', {
-    /**
-     * Returns a copy of the string with leading and trailing ASCII whitespace
-     * (`\0`, `\t`, `\n`, `\v`, `\f`, `\r`, `' '`) removed.
-     *
-     * Does not strip Unicode non-breaking space (`\u00a0`), matching Ruby.
-     *
-     * @example
-     *      "  hello  ".strip()
-     *      // => "hello"
-     *
-     *      "\0\t\n\v\f\r hello \0\t\n\v\f\r".strip()
-     *      // => "hello"
-     *
-     * @returns {string}
-     * @see https://docs.ruby-lang.org/en/4.0/String.html#method-i-strip
-     */
-    value: function strip() {
+RubyNice.definePatchMethod(String.prototype, 'strip', 'strip', function strip() {
         return this.replace(/^[\0\t\n\v\f\r ]+|[\0\t\n\v\f\r ]+$/g, '');
-    },
-    writable: true,
-    configurable: true,
-    enumerable: false
-});
+    });
 
-Object.defineProperty(String.prototype, 'lstrip', {
-    /**
-     * Returns a copy of the string with leading ASCII whitespace
-     * (`\0`, `\t`, `\n`, `\v`, `\f`, `\r`, `' '`) removed.
-     *
-     * @example
-     *      "  hello  ".lstrip()
-     *      // => "hello  "
-     *
-     *      "\0  hello".lstrip()
-     *      // => "hello"
-     *
-     * @returns {string}
-     * @see https://docs.ruby-lang.org/en/4.0/String.html#method-i-lstrip
-     */
-    value: function lstrip() {
+RubyNice.definePatchMethod(String.prototype, 'lstrip', 'lstrip', function lstrip() {
         return this.replace(/^[\0\t\n\v\f\r ]+/, '');
-    },
-    writable: true,
-    configurable: true,
-    enumerable: false
-});
+    });
 
-Object.defineProperty(String.prototype, 'rstrip', {
-    /**
-     * Returns a copy of the string with trailing ASCII whitespace
-     * (`\0`, `\t`, `\n`, `\v`, `\f`, `\r`, `' '`) removed.
-     *
-     * @example
-     *      "  hello  ".rstrip()
-     *      // => "  hello"
-     *
-     *      "hello\t\n\r\v\f\0".rstrip()
-     *      // => "hello"
-     *
-     * @returns {string}
-     * @see https://docs.ruby-lang.org/en/4.0/String.html#method-i-rstrip
-     */
-    value: function rstrip() {
+RubyNice.definePatchMethod(String.prototype, 'rstrip', 'rstrip', function rstrip() {
         return this.replace(/[\0\t\n\v\f\r ]+$/, '');
-    },
-    writable: true,
-    configurable: true,
-    enumerable: false
-});
+    });
 
-Object.defineProperty(String.prototype, 'chomp', {
-    /**
-     * Returns a new string with the given record separator removed from the end of the string (if present).
-     *
-     * If `separator` is omitted or `"\n"`, removes one trailing `\r\n`, `\n`, or `\r`.
-     * If `separator` is `null`, returns the string unchanged.
-     * If `separator` is `""` (paragraph mode), removes all trailing `\n` and `\r\n` sequences.
-     *
-     * @example
-     *      "hello\r\n".chomp()
-     *      // => "hello"
-     *
-     *      "hello\n\r\n".chomp("")
-     *      // => "hello"
-     *
-     *      "hello".chomp("llo")
-     *      // => "he"
-     *
-     * @param {string|null} [separator]
-     * @returns {string}
-     * @see https://docs.ruby-lang.org/en/4.0/String.html#method-i-chomp
-     */
-    value: function chomp(separator) {
+RubyNice.definePatchMethod(String.prototype, 'chomp', 'chomp', function chomp(separator) {
         if (typeof separator === 'undefined' || separator === '\n') {
             return this.replace(/(?:\r\n|\r|\n)$/, '');
         }
@@ -740,32 +581,9 @@ Object.defineProperty(String.prototype, 'chomp', {
             return this.replace(/(?:\r?\n)+$/, '');
         }
         return this.endsWith(separator) ? this.slice(0, this.length - separator.length) : String(this);
-    },
-    writable: true,
-    configurable: true,
-    enumerable: false
-});
+    });
 
-Object.defineProperty(String.prototype, 'chop', {
-    /**
-     * Returns a new string with the last character removed.
-     * If the string ends with `\r\n`, both characters are removed.
-     * Applying `chop` to an empty string returns `""`.
-     *
-     * @example
-     *      "string\r\n".chop()
-     *      // => "string"
-     *
-     *      "string".chop()
-     *      // => "strin"
-     *
-     *      "a🚀".chop()
-     *      // => "a"
-     *
-     * @returns {string}
-     * @see https://docs.ruby-lang.org/en/4.0/String.html#method-i-chop
-     */
-    value: function chop() {
+RubyNice.definePatchMethod(String.prototype, 'chop', 'chop', function chop() {
         if (this.length === 0) {
             return '';
         }
@@ -773,28 +591,9 @@ Object.defineProperty(String.prototype, 'chop', {
             return this.slice(0, -2);
         }
         return [...this].slice(0, -1).join('');
-    },
-    writable: true,
-    configurable: true,
-    enumerable: false
-});
+    });
 
-Object.defineProperty(String.prototype, 'swapcase', {
-    /**
-     * Returns a copy of the string with uppercase characters converted to lowercase
-     * and lowercase characters converted to uppercase (locale-independent).
-     *
-     * @example
-     *      "Hello".swapcase()
-     *      // => "hELLO"
-     *
-     *      "ÄöÜ".swapcase()
-     *      // => "äÖü"
-     *
-     * @returns {string}
-     * @see https://docs.ruby-lang.org/en/4.0/String.html#method-i-swapcase
-     */
-    value: function swapcase() {
+RubyNice.definePatchMethod(String.prototype, 'swapcase', 'swapcase', function swapcase() {
         const str_chars = [...this];
         let result = '';
         for (let i = 0; i < str_chars.length; i++) {
@@ -807,80 +606,17 @@ Object.defineProperty(String.prototype, 'swapcase', {
             }
         }
         return result;
-    },
-    writable: true,
-    configurable: true,
-    enumerable: false
-});
+    });
 
-Object.defineProperty(String.prototype, 'reverse', {
-    /**
-     * Returns a new string with the characters from the string in reverse order,
-     * preserving Unicode code points / surrogate pairs.
-     *
-     * @example
-     *      "stressed".reverse()
-     *      // => "desserts"
-     *
-     *      "a🚀b".reverse()
-     *      // => "b🚀a"
-     *
-     * @returns {string}
-     * @see https://docs.ruby-lang.org/en/4.0/String.html#method-i-reverse
-     */
-    value: function reverse() {
+RubyNice.definePatchMethod(String.prototype, 'reverse', 'reverse', function reverse() {
         return [...this].reverse().join('');
-    },
-    writable: true,
-    configurable: true,
-    enumerable: false
-});
+    });
 
-Object.defineProperty(String.prototype, 'chars', {
-    /**
-     * Returns an array of Unicode characters (code points) in the string.
-     *
-     * @example
-     *      "a🚀b".chars()
-     *      // => ["a", "🚀", "b"]
-     *
-     *      "".chars()
-     *      // => []
-     *
-     * @returns {Array<string>}
-     * @see https://docs.ruby-lang.org/en/4.0/String.html#method-i-chars
-     */
-    value: function chars() {
+RubyNice.definePatchMethod(String.prototype, 'chars', 'chars', function chars() {
         return [...this];
-    },
-    writable: true,
-    configurable: true,
-    enumerable: false
-});
+    });
 
-Object.defineProperty(String.prototype, 'lines', {
-    /**
-     * Returns an array of lines in the string, splitting by `separator` (default `"\n"`).
-     *
-     * Supports `separator = ""` (paragraph mode), `separator = null` (single element),
-     * and `{ chomp: true }` to strip trailing separators from each line.
-     *
-     * @example
-     *      "hello\nworld\n".lines()
-     *      // => ["hello\n", "world\n"]
-     *
-     *      "hello\r\nworld\r\n".lines({ chomp: true })
-     *      // => ["hello", "world"]
-     *
-     *      "a\n\nb\n".lines("", { chomp: true })
-     *      // => ["a", "b\n"]
-     *
-     * @param {string|null|Object} [separator_or_options="\n"]
-     * @param {Object} [options]
-     * @returns {Array<string>}
-     * @see https://docs.ruby-lang.org/en/4.0/String.html#method-i-lines
-     */
-    value: function lines(separator_or_options, options) {
+RubyNice.definePatchMethod(String.prototype, 'lines', 'lines', function lines(separator_or_options, options) {
         let separator = '\n';
         let resolved_options = {};
         if (arguments.length === 1) {
@@ -949,11 +685,7 @@ Object.defineProperty(String.prototype, 'lines', {
             result.push(this.slice(pos));
         }
         return result;
-    },
-    writable: true,
-    configurable: true,
-    enumerable: false
-});
+    });
 
 (function () {
     function _parseSelector(selector_str, allow_negation) {
@@ -1033,29 +765,7 @@ Object.defineProperty(String.prototype, 'lines', {
         return '';
     }
 
-    Object.defineProperty(String.prototype, 'squeeze', {
-        /**
-         * Builds a set of characters from the arguments using Ruby's character selector syntax
-         * (ranges `a-z`, `^` negation, `\` escapes, intersection across multiple arguments)
-         * and collapses runs of the same matching character into a single character.
-         *
-         * With no arguments, all runs of identical characters are squeezed.
-         *
-         * @example
-         *      "yellow moon".squeeze()
-         *      // => "yelow mon"
-         *
-         *      "putters shoot balls".squeeze("m-z")
-         *      // => "puters shot balls"
-         *
-         *      "aabbccdd".squeeze("a-c", "^b")
-         *      // => "abbcdd"
-         *
-         * @param {...string} [selectors]
-         * @returns {string}
-         * @see https://docs.ruby-lang.org/en/4.0/String.html#method-i-squeeze
-         */
-        value: function squeeze(...selectors) {
+    RubyNice.definePatchMethod(String.prototype, 'squeeze', 'squeeze', function squeeze(...selectors) {
             const parsed_selectors = [];
             for (let i = 0; i < selectors.length; i++) {
                 if (typeof selectors[i] !== 'string') {
@@ -1091,37 +801,9 @@ Object.defineProperty(String.prototype, 'lines', {
                 prev_char = ch;
             }
             return result;
-        },
-        writable: true,
-        configurable: true,
-        enumerable: false
-    });
+        });
 
-    Object.defineProperty(String.prototype, 'tr', {
-        /**
-         * Returns a copy of the string with the characters in `from_str` replaced
-         * by the corresponding characters in `to_str`.
-         *
-         * Supports Ruby character selector syntax (`a-z` ranges, leading `^` negation in `from_str`, `\` escapes).
-         * If `to_str` is empty, matching characters are deleted.
-         * If `to_str` is shorter than `from_str`, its last character is repeated.
-         *
-         * @example
-         *      "hello".tr("el", "ip")
-         *      // => "hippo"
-         *
-         *      "hello".tr("^aeiou", "*")
-         *      // => "*e**o"
-         *
-         *      "hello".tr("el", "")
-         *      // => "ho"
-         *
-         * @param {string} from_str
-         * @param {string} to_str
-         * @returns {string}
-         * @see https://docs.ruby-lang.org/en/4.0/String.html#method-i-tr
-         */
-        value: function tr(from_str, to_str) {
+    RubyNice.definePatchMethod(String.prototype, 'tr', 'tr', function tr(from_str, to_str) {
             if (arguments.length < 2) {
                 throw new Error(`ArgumentError (wrong number of arguments (given ${arguments.length}, expected 2))`);
             }
@@ -1171,29 +853,10 @@ Object.defineProperty(String.prototype, 'lines', {
                 }
             }
             return result;
-        },
-        writable: true,
-        configurable: true,
-        enumerable: false
-    });
+        });
 })();
 
-Object.defineProperty(String.prototype, 'deletePrefix', {
-    /**
-     * Returns a copy of the string with leading `prefix` deleted if present.
-     *
-     * @example
-     *      "hello".deletePrefix("hel")
-     *      // => "lo"
-     *
-     *      "hello".deletePrefix("lo")
-     *      // => "hello"
-     *
-     * @param {string} prefix
-     * @returns {string}
-     * @see https://docs.ruby-lang.org/en/4.0/String.html#method-i-delete_prefix
-     */
-    value: function deletePrefix(prefix) {
+RubyNice.definePatchMethod(String.prototype, 'deletePrefix', 'delete_prefix', function deletePrefix(prefix) {
         if (typeof prefix === 'undefined') {
             throw new Error('ArgumentError (wrong number of arguments (given 0, expected 1))');
         }
@@ -1201,28 +864,9 @@ Object.defineProperty(String.prototype, 'deletePrefix', {
             throw new Error(`TypeError (no implicit conversion of ${Typifier.getType(prefix)} into String)`);
         }
         return this.startsWith(prefix) ? this.slice(prefix.length) : String(this);
-    },
-    writable: true,
-    configurable: true,
-    enumerable: false
-});
+    });
 
-Object.defineProperty(String.prototype, 'deleteSuffix', {
-    /**
-     * Returns a copy of the string with trailing `suffix` deleted if present.
-     *
-     * @example
-     *      "hello".deleteSuffix("llo")
-     *      // => "he"
-     *
-     *      "hello".deleteSuffix("hel")
-     *      // => "hello"
-     *
-     * @param {string} suffix
-     * @returns {string}
-     * @see https://docs.ruby-lang.org/en/4.0/String.html#method-i-delete_suffix
-     */
-    value: function deleteSuffix(suffix) {
+RubyNice.definePatchMethod(String.prototype, 'deleteSuffix', 'delete_suffix', function deleteSuffix(suffix) {
         if (typeof suffix === 'undefined') {
             throw new Error('ArgumentError (wrong number of arguments (given 0, expected 1))');
         }
@@ -1230,33 +874,11 @@ Object.defineProperty(String.prototype, 'deleteSuffix', {
             throw new Error(`TypeError (no implicit conversion of ${Typifier.getType(suffix)} into String)`);
         }
         return suffix !== '' && this.endsWith(suffix) ? this.slice(0, this.length - suffix.length) : String(this);
-    },
-    writable: true,
-    configurable: true,
-    enumerable: false
-});
+    });
 
-Object.defineProperty(String.prototype, 'isEmpty', {
-    /**
-     * Returns `true` if the string has a length of zero, `false` otherwise.
-     *
-     * @example
-     *      "".isEmpty()
-     *      // => true
-     *
-     *      " ".isEmpty()
-     *      // => false
-     *
-     * @returns {boolean}
-     * @see https://docs.ruby-lang.org/en/4.0/String.html#method-i-empty-3F
-     */
-    value: function isEmpty() {
+RubyNice.definePatchMethod(String.prototype, 'isEmpty', 'empty?', function isEmpty() {
         return this.length === 0;
-    },
-    writable: true,
-    configurable: true,
-    enumerable: false
-});
+    });
 
 (function () {
     function _validatePadArgs(width, pad_str) {
@@ -1290,25 +912,7 @@ Object.defineProperty(String.prototype, 'isEmpty', {
         return out;
     }
 
-    Object.defineProperty(String.prototype, 'center', {
-        /**
-         * Centers the string in `width` (measured in Unicode code points).
-         * If `width` is greater than the string's character length, returns a new string of length `width`
-         * padded on both sides with `pad_str` (default `" "`).
-         *
-         * @example
-         *      "hello".center(4)
-         *      // => "hello"
-         *
-         *      "hello".center(10, "123")
-         *      // => "12hello123"
-         *
-         * @param {number} width
-         * @param {string} [pad_str=" "]
-         * @returns {string}
-         * @see https://docs.ruby-lang.org/en/4.0/String.html#method-i-center
-         */
-        value: function center(width, pad_str) {
+    RubyNice.definePatchMethod(String.prototype, 'center', 'center', function center(width, pad_str) {
             const { target_width, pad_chars } = _validatePadArgs(width, pad_str);
             const char_len = [...this].length;
             if (target_width <= char_len) {
@@ -1318,67 +922,25 @@ Object.defineProperty(String.prototype, 'isEmpty', {
             const left_len = Math.floor(total_pad / 2);
             const right_len = total_pad - left_len;
             return _buildPadding(pad_chars, left_len) + this + _buildPadding(pad_chars, right_len);
-        },
-        writable: true,
-        configurable: true,
-        enumerable: false
-    });
+        });
 
-    Object.defineProperty(String.prototype, 'ljust', {
-        /**
-         * Left-justifies the string in `width` (measured in Unicode code points).
-         * If `width` is greater than the string's character length, returns a new string of length `width`
-         * padded on the right with `pad_str` (default `" "`).
-         *
-         * @example
-         *      "hello".ljust(10, "1234")
-         *      // => "hello12341"
-         *
-         * @param {number} width
-         * @param {string} [pad_str=" "]
-         * @returns {string}
-         * @see https://docs.ruby-lang.org/en/4.0/String.html#method-i-ljust
-         */
-        value: function ljust(width, pad_str) {
+    RubyNice.definePatchMethod(String.prototype, 'ljust', 'ljust', function ljust(width, pad_str) {
             const { target_width, pad_chars } = _validatePadArgs(width, pad_str);
             const char_len = [...this].length;
             if (target_width <= char_len) {
                 return String(this);
             }
             return this + _buildPadding(pad_chars, target_width - char_len);
-        },
-        writable: true,
-        configurable: true,
-        enumerable: false
-    });
+        });
 
-    Object.defineProperty(String.prototype, 'rjust', {
-        /**
-         * Right-justifies the string in `width` (measured in Unicode code points).
-         * If `width` is greater than the string's character length, returns a new string of length `width`
-         * padded on the left with `pad_str` (default `" "`).
-         *
-         * @example
-         *      "hello".rjust(10, "1234")
-         *      // => "12341hello"
-         *
-         * @param {number} width
-         * @param {string} [pad_str=" "]
-         * @returns {string}
-         * @see https://docs.ruby-lang.org/en/4.0/String.html#method-i-rjust
-         */
-        value: function rjust(width, pad_str) {
+    RubyNice.definePatchMethod(String.prototype, 'rjust', 'rjust', function rjust(width, pad_str) {
             const { target_width, pad_chars } = _validatePadArgs(width, pad_str);
             const char_len = [...this].length;
             if (target_width <= char_len) {
                 return String(this);
             }
             return _buildPadding(pad_chars, target_width - char_len) + this;
-        },
-        writable: true,
-        configurable: true,
-        enumerable: false
-    });
+        });
 })();
 
 //<!-- MODULE -->//
