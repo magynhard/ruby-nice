@@ -1,9 +1,14 @@
 const native_string_methods = {
+    endsWith: String.prototype.endsWith,
     includes: String.prototype.includes,
+    indexOf: String.prototype.indexOf,
+    lastIndexOf: String.prototype.lastIndexOf,
+    match: String.prototype.match,
     replace: String.prototype.replace,
     slice: String.prototype.slice,
     split: String.prototype.split,
     startsWith: String.prototype.startsWith,
+    sub: String.prototype.sub,
     toLowerCase: String.prototype.toLowerCase,
     toUpperCase: String.prototype.toUpperCase,
     trim: String.prototype.trim,
@@ -437,6 +442,50 @@ describe('String', function () {
             ['center', 'rb_center'],
             ['ljust', 'rb_ljust'],
             ['rjust', 'rb_rjust'],
+            ['gsub', 'rb_gsub'],
+            ['partition', 'rb_partition'],
+            ['rpartition', 'rb_rpartition'],
+            ['count', 'rb_count'],
+            ['delete', 'rb_delete'],
+            ['trS', 'rb_tr_s'],
+            ['casecmp', 'rb_casecmp'],
+            ['isCasecmp', 'rb_casecmp__q'],
+            ['ord', 'rb_ord'],
+            ['chr', 'rb_chr'],
+            ['codepoints', 'rb_codepoints'],
+            ['eachCodepoint', 'rb_each_codepoint'],
+            ['graphemeClusters', 'rb_grapheme_clusters'],
+            ['eachGraphemeCluster', 'rb_each_grapheme_cluster'],
+            ['eachChar', 'rb_each_char'],
+            ['eachLine', 'rb_each_line'],
+            ['toI', 'rb_to_i'],
+            ['toF', 'rb_to_f'],
+            ['hex', 'rb_hex'],
+            ['oct', 'rb_oct'],
+            ['insert', 'rb_insert'],
+            ['prepend', 'rb_prepend'],
+            ['succ', 'rb_succ'],
+            ['next', 'rb_next'],
+            ['upto', 'rb_upto'],
+            ['toS', 'rb_to_s'],
+            ['sum', 'rb_sum'],
+            ['scrub', 'rb_scrub'],
+            ['clear', 'rb_clear'],
+        ];
+
+        const colliding_string_mirrors = [
+            'rb_sub',
+            'rb_split',
+            'rb_slice',
+            'rb_include__q',
+            'rb_start_with__q',
+            'rb_end_with__q',
+            'rb_index',
+            'rb_rindex',
+            'rb_match',
+            'rb_match__q',
+            'rb_length',
+            'rb_size',
         ];
 
         it('registers every String.prototype rb_* mirror with exact function identity and non-enumerable descriptor', function () {
@@ -449,6 +498,14 @@ describe('String', function () {
                     expect(desc.configurable).toBe(true);
                     expect(desc.enumerable).toBe(false);
                 }
+            }
+            for (const rb_name of colliding_string_mirrors) {
+                const desc = Object.getOwnPropertyDescriptor(String.prototype, rb_name);
+                expect(desc).toBeDefined();
+                expect(typeof desc.value).toBe('function');
+                expect(desc.writable).toBe(true);
+                expect(desc.configurable).toBe(true);
+                expect(desc.enumerable).toBe(false);
             }
         });
 
@@ -486,6 +543,31 @@ describe('String', function () {
             expect('hi'.rb_center(6, '-')).toBe('--hi--');
             expect('hi'.rb_ljust(4, '.')).toBe('hi..');
             expect('hi'.rb_rjust(4, '.')).toBe('..hi');
+            expect('hello'.rb_gsub('l', 'L')).toBe('heLLo');
+            expect('hello'.rb_partition('l')).toEqual(['he', 'l', 'lo']);
+            expect('hello'.rb_rpartition('l')).toEqual(['hel', 'l', 'o']);
+            expect('hello'.rb_count('l')).toBe(2);
+            expect('hello'.rb_delete('l')).toBe('heo');
+            expect('hello'.rb_tr_s('el', '*')).toBe('h*o');
+            expect('ABC'.rb_casecmp('abc')).toBe(0);
+            expect('ABC'.rb_casecmp__q('abc')).toBe(true);
+            expect('a'.rb_ord()).toBe(97);
+            expect('abc'.rb_chr()).toBe('a');
+            expect('ab'.rb_codepoints()).toEqual([97, 98]);
+            expect('ab'.rb_grapheme_clusters()).toEqual(['a', 'b']);
+            expect('42'.rb_to_i()).toBe(42);
+            expect('4.5'.rb_to_f()).toBe(4.5);
+            expect('ff'.rb_hex()).toBe(255);
+            expect('10'.rb_oct()).toBe(8);
+            expect('ab'.rb_insert(1, 'X')).toBe('aXb');
+            expect('world'.rb_prepend('hello ')).toBe('hello world');
+            expect('a'.rb_succ()).toBe('b');
+            expect('a'.rb_next()).toBe('b');
+            expect('a'.rb_upto('c')).toEqual(['a', 'b', 'c']);
+            expect('hi'.rb_to_s()).toBe('hi');
+            expect('a'.rb_sum()).toBe(97);
+            expect('abc'.rb_scrub()).toBe('abc');
+            expect('abc'.rb_clear()).toBe('');
         });
 
         it('leaves native String.prototype methods 100% untouched and guards pre-existing direct properties', function () {
@@ -498,6 +580,540 @@ describe('String', function () {
             RubyNice.definePatchMethod(mock_proto, 'reverse', 'reverse', String.prototype.reverse);
             expect(mock_proto.reverse).toBe(pre_existing);
             expect(mock_proto.rb_reverse).toBe(String.prototype.reverse);
+        });
+    });
+
+    describe('gsub() and rb_sub()', function () {
+        it('replaces matches using strings, regexes, Ruby backreferences, hash maps, and callbacks', function () {
+            expect("hello".gsub(/[aeiou]/, '*')).toEqual('h*ll*');
+            expect("hello".gsub(/([aeiou])/, '<\\1>')).toEqual('h<e>ll<o>');
+            expect("hello".gsub(/(?<v>[aeiou])/, '<\\k<v>>')).toEqual('h<e>ll<o>');
+            expect("hello".gsub(/[eo]/, { e: 'E', o: 'O' })).toEqual('hEllO');
+            expect("hello".gsub('l', 'L')).toEqual('heLLo');
+            expect("hello".gsub('.', 'X')).toEqual('hello');
+            expect("a\\b".gsub('a', '\\&\\&')).toEqual('aa\\b');
+            expect("hello".gsub(/l/, '$&')).toEqual('he$&$&o');
+            expect("hello".gsub(/l/, "\\`\\'\\+\\0\\\\")).toEqual('hehelol\\helol\\o');
+            expect("hello".gsub(/(a)?(l)/, '\\+')).toEqual('hello');
+            expect("hello".gsub(/(x)?l/, '\\1')).toEqual('heo');
+            expect("hello".gsub(/(?<missing>x)?l/, '\\k<missing>\\k<none')).toEqual('he\\k<none\\k<noneo');
+            expect("hello".gsub(/l/, '\\q')).toEqual('he\\q\\qo');
+            expect("hello".gsub(/[eo]/, { e: 'E' })).toEqual('hEll');
+            expect("hello".gsub('l', (m) => m.toUpperCase())).toEqual('heLLo');
+            expect("".gsub('', 'x')).toEqual('x');
+            expect("ab".gsub('', '-')).toEqual('-a-b-');
+            expect("ab".gsub(/a*/, 'x')).toEqual('xxbx');
+            expect("a🚀b".gsub('', '|')).toEqual('|a|🚀|b|');
+
+            expect("hello".rb_sub(/[aeiou]/, '*')).toEqual('h*llo');
+            expect("hello".rb_sub(/([aeiou])/, '<\\1>')).toEqual('h<e>llo');
+            expect("hello".rb_sub(/[eo]/, { e: 'E', o: 'O' })).toEqual('hEllo');
+            expect("hello".rb_sub('l', (m) => m.toUpperCase())).toEqual('heLlo');
+            expect("hello".rb_sub(/l/g, 'L')).toEqual('heLlo');
+            expect("hello".rb_sub('z', 'Z')).toEqual('hello');
+            expect("hello".gsub(/l/, '\\')).toEqual('he\\\\o');
+        });
+
+        it('throws ArgumentError / TypeError on invalid arguments', function () {
+            expect(() => "hello".gsub()).toThrow(new Error('ArgumentError (wrong number of arguments (given 0, expected 2))'));
+            expect(() => "hello".gsub('l')).toThrow(new Error('ArgumentError (wrong number of arguments (given 1, expected 2))'));
+            expect(() => "hello".gsub(123, 'x')).toThrow(new Error('TypeError (wrong argument type number (expected Regexp or String))'));
+            expect(() => "hello".gsub('l', 123)).toThrow(new Error('TypeError (no implicit conversion of number into String)'));
+            expect(() => "hello".rb_sub('l')).toThrow(new Error('ArgumentError (wrong number of arguments (given 1, expected 2))'));
+        });
+    });
+
+    describe('partition() and rpartition()', function () {
+        it('partitions string on first or last match', function () {
+            expect("hello".partition('l')).toEqual(['he', 'l', 'lo']);
+            expect("hello".partition('x')).toEqual(['hello', '', '']);
+            expect("hello".partition(/.l/)).toEqual(['h', 'el', 'lo']);
+            expect("hello".partition('')).toEqual(['', '', 'hello']);
+            expect("".partition('')).toEqual(['', '', '']);
+
+            expect("hello".rpartition('l')).toEqual(['hel', 'l', 'o']);
+            expect("hello".rpartition('x')).toEqual(['', '', 'hello']);
+            expect("hello".rpartition(/.l/)).toEqual(['he', 'll', 'o']);
+            expect("hello".rpartition(/l+/)).toEqual(['hel', 'l', 'o']);
+            expect("hello".rpartition('')).toEqual(['hello', '', '']);
+            expect("".rpartition('')).toEqual(['', '', '']);
+            expect("hello".rpartition(/x?/)).toEqual(['hello', '', '']);
+            expect("a🚀b".rpartition(/🚀/)).toEqual(['a', '🚀', 'b']);
+        });
+
+        it('throws ArgumentError / TypeError on invalid arguments', function () {
+            expect(() => "hello".partition()).toThrow(new Error('ArgumentError (wrong number of arguments (given 0, expected 1))'));
+            expect(() => "hello".partition(123)).toThrow(new Error('TypeError (wrong argument type number (expected Regexp or String))'));
+            expect(() => "hello".rpartition()).toThrow(new Error('ArgumentError (wrong number of arguments (given 0, expected 1))'));
+            expect(() => "hello".rpartition(123)).toThrow(new Error('TypeError (wrong argument type number (expected Regexp or String))'));
+        });
+    });
+
+    describe('count(), delete(), and trS()', function () {
+        it('count() counts characters matching selector intersection', function () {
+            const a = "hello world";
+            expect(a.count('lo')).toEqual(5);
+            expect(a.count('lo', 'o')).toEqual(2);
+            expect(a.count('hello', '^l')).toEqual(4);
+            expect(a.count('ej-m')).toEqual(4);
+            expect(a.count('a', '^a')).toEqual(0);
+            expect("a🚀b🚀".count('🚀')).toEqual(2);
+        });
+
+        it('delete() removes characters matching selector intersection', function () {
+            expect("hello".delete('l', 'lo')).toEqual('heo');
+            expect("hello".delete('lo')).toEqual('he');
+            expect("hello".delete('aeiou', '^e')).toEqual('hell');
+            expect("hello".delete('ej-m')).toEqual('ho');
+            expect("a🚀b".delete('🚀')).toEqual('ab');
+        });
+
+        it('trS() transliterates and squeezes consecutive replaced characters', function () {
+            expect("".trS('a', 'b')).toEqual('');
+            expect("hello".trS('l', 'r')).toEqual('hero');
+            expect("hello".trS('el', '*')).toEqual('h*o');
+            expect("hello".trS('el', 'hx')).toEqual('hhxo');
+            expect("hello yellow".trS('el', 'x')).toEqual('hxo yxow');
+            expect("hello".trS('el', '')).toEqual('ho');
+            expect("aaabbb".trS('a-b', 'x')).toEqual('x');
+            expect("aaabbb".trS('a-b', 'xy')).toEqual('xy');
+            expect("aabb".trS('a', 'b')).toEqual('bbb');
+            expect("bbaa".trS('a', 'b')).toEqual('bbb');
+            expect("hello".trS('^el', '*')).toEqual('*ell*');
+        });
+
+        it('throws ArgumentError / TypeError on invalid arguments', function () {
+            expect(() => "hello".count()).toThrow(new Error('ArgumentError (wrong number of arguments (given 0, expected 1+))'));
+            expect(() => "hello".count(123)).toThrow(new Error('TypeError (no implicit conversion of number into String)'));
+            expect(() => "hello".delete()).toThrow(new Error('ArgumentError (wrong number of arguments (given 0, expected 1+))'));
+            expect(() => "hello".delete(123)).toThrow(new Error('TypeError (no implicit conversion of number into String)'));
+            expect(() => "hello".trS('a')).toThrow(new Error('ArgumentError (wrong number of arguments (given 1, expected 2))'));
+            expect(() => "hello".trS(123, 'b')).toThrow(new Error('TypeError (no implicit conversion of number into String)'));
+            expect(() => "hello".trS('a', 123)).toThrow(new Error('TypeError (no implicit conversion of number into String)'));
+        });
+    });
+
+    describe('casecmp() and isCasecmp()', function () {
+        it('compares strings case-insensitively and returns null for non-strings', function () {
+            expect("aBcDeF".casecmp('abcdef')).toEqual(0);
+            expect("aBcDeF".casecmp('abcdefg')).toEqual(-1);
+            expect("aBcDeF".casecmp('abcde')).toEqual(1);
+            expect("Ä".casecmp('ä')).toEqual(-1);
+            expect("abc".casecmp(123)).toEqual(null);
+            expect("abc".casecmp(null)).toEqual(null);
+
+            expect("aBcDeF".isCasecmp('abcdef')).toEqual(true);
+            expect("aBcDeF".isCasecmp('abcdefg')).toEqual(false);
+            expect("Ä".isCasecmp('ä')).toEqual(true);
+            expect("abc".isCasecmp(123)).toEqual(null);
+            expect("abc".isCasecmp(null)).toEqual(null);
+        });
+
+        it('throws ArgumentError when wrong argument count is given', function () {
+            expect(() => "abc".casecmp()).toThrow(new Error('ArgumentError (wrong number of arguments (given 0, expected 1))'));
+            expect(() => "abc".isCasecmp()).toThrow(new Error('ArgumentError (wrong number of arguments (given 0, expected 1))'));
+        });
+    });
+
+    describe('ord(), chr(), codepoints(), eachCodepoint(), graphemeClusters(), eachGraphemeCluster(), eachChar(), eachLine()', function () {
+        it('ord() and chr() handle ASCII, emoji, and empty strings', function () {
+            expect("a".ord()).toEqual(97);
+            expect("🚀b".ord()).toEqual(128640);
+            expect(() => "".ord()).toThrow(new Error('ArgumentError (empty string)'));
+
+            expect("abc".chr()).toEqual('a');
+            expect("🚀b".chr()).toEqual('🚀');
+            expect("".chr()).toEqual('');
+        });
+
+        it('codepoints() and eachCodepoint() collect and iterate Unicode code points', function () {
+            expect("a🚀b".codepoints()).toEqual([97, 128640, 98]);
+            const collected = [];
+            expect("a🚀b".codepoints((cp) => { collected.push(cp); })).toEqual('a🚀b');
+            expect(collected).toEqual([97, 128640, 98]);
+
+            const stopped = [];
+            expect("a🚀b".eachCodepoint((cp) => {
+                stopped.push(cp);
+                if (cp === 128640) return false;
+            })).toEqual('a🚀b');
+            expect(stopped).toEqual([97, 128640]);
+
+            expect(() => "a".codepoints(123)).toThrow(new Error('TypeError (wrong argument type number (expected Function))'));
+            expect(() => "a".eachCodepoint()).toThrow(new Error('ArgumentError (no block given)'));
+        });
+
+        it('graphemeClusters() and eachGraphemeCluster() handle multi-codepoint graphemes and break on false', function () {
+            expect("a🇺🇸b\r\nc".graphemeClusters()).toEqual(['a', '🇺🇸', 'b', '\r\n', 'c']);
+            const clusters = [];
+            expect("a🇺🇸b".graphemeClusters((g) => {
+                clusters.push(g);
+                if (g === '🇺🇸') return false;
+            })).toEqual('a🇺🇸b');
+            expect(clusters).toEqual(['a', '🇺🇸']);
+
+            const each_g = [];
+            expect("a🇺🇸b".eachGraphemeCluster((g) => {
+                each_g.push(g);
+                if (g === '🇺🇸') return false;
+            })).toEqual('a🇺🇸b');
+            expect(each_g).toEqual(['a', '🇺🇸']);
+
+            expect(() => "a".graphemeClusters(123)).toThrow(new Error('TypeError (wrong argument type number (expected Function))'));
+            expect(() => "a".eachGraphemeCluster()).toThrow(new Error('ArgumentError (no block given)'));
+        });
+
+        it('eachChar() and eachLine() iterate and break on false', function () {
+            const chars = [];
+            expect("a🚀b".eachChar((ch) => {
+                chars.push(ch);
+                if (ch === '🚀') return false;
+            })).toEqual('a🚀b');
+            expect(chars).toEqual(['a', '🚀']);
+            expect(() => "a".eachChar()).toThrow(new Error('ArgumentError (no block given)'));
+
+            const lines = [];
+            expect("a\r\nb\r\nc\r\n".eachLine({ chomp: true }, (line) => {
+                lines.push(line);
+                if (line === 'b') return false;
+            })).toEqual('a\r\nb\r\nc\r\n');
+            expect(lines).toEqual(['a', 'b']);
+
+            const plain_lines = [];
+            expect("a\nb\n".eachLine((l) => { plain_lines.push(l); })).toEqual('a\nb\n');
+            expect(plain_lines).toEqual(['a\n', 'b\n']);
+            expect(() => "a\nb".eachLine()).toThrow(new Error('ArgumentError (no block given)'));
+        });
+    });
+
+    describe('toI(), toF(), hex(), and oct()', function () {
+        it('toI() parses integers with Ruby radix and underscore semantics', function () {
+            expect("12345".toI()).toEqual(12345);
+            expect("99 red balloons".toI()).toEqual(99);
+            expect("0a".toI()).toEqual(0);
+            expect("0a".toI(16)).toEqual(10);
+            expect("hello".toI()).toEqual(0);
+            expect("1100101".toI(2)).toEqual(101);
+            expect("1100101".toI(8)).toEqual(294977);
+            expect("1100101".toI(10)).toEqual(1100101);
+            expect("1100101".toI(16)).toEqual(17826049);
+            expect("0x10".toI(0)).toEqual(16);
+            expect("0b101".toI(0)).toEqual(5);
+            expect("0o17".toI(0)).toEqual(15);
+            expect("0d17".toI(0)).toEqual(17);
+            expect("017".toI(0)).toEqual(15);
+            expect("  -42_000abc".toI()).toEqual(-42000);
+            expect("0x10".toI(16)).toEqual(16);
+            expect("0b101".toI(2)).toEqual(5);
+            expect("0o17".toI(8)).toEqual(15);
+            expect("0d17".toI(10)).toEqual(17);
+            expect("+12".toI()).toEqual(12);
+            expect("".toI()).toEqual(0);
+            expect("  ".toI()).toEqual(0);
+            expect("-0".toI()).toEqual(0);
+            expect("1__2".toI()).toEqual(1);
+            expect("_12".toI()).toEqual(0);
+            expect("0x_10".toI(0)).toEqual(0);
+            expect("+0x10".toI(0)).toEqual(16);
+            expect("-0x10".toI(0)).toEqual(-16);
+            expect("0x".toI(0)).toEqual(0);
+            expect("\0 42".toI()).toEqual(0);
+            expect(() => "10".toI(1)).toThrow(new Error('ArgumentError (invalid radix 1)'));
+            expect(() => "10".toI(37)).toThrow(new Error('ArgumentError (invalid radix 37)'));
+            expect(() => "10".toI(-1)).toThrow(new Error('ArgumentError (invalid radix -1)'));
+            expect(() => "10".toI('10')).toThrow(new Error('TypeError (no implicit conversion of string into Integer)'));
+            expect(() => "10".toI(Infinity)).toThrow(new Error('RangeError (float Infinity out of range of integer)'));
+        });
+
+        it('toF() parses floating-point prefixes matching Ruby', function () {
+            expect("123.45e1".toF()).toEqual(1234.5);
+            expect("45.67 degrees".toF()).toEqual(45.67);
+            expect(".5".toF()).toEqual(0.5);
+            expect("-.5".toF()).toEqual(-0.5);
+            expect("thx1138".toF()).toEqual(0);
+            expect("  -1_2.3_4e+2abc".toF()).toEqual(-1234);
+            expect("1e".toF()).toEqual(1);
+            expect("1e-".toF()).toEqual(1);
+            expect("1__2.3".toF()).toEqual(1);
+            expect("1._2".toF()).toEqual(1);
+            expect("1_.2".toF()).toEqual(1);
+            expect("1e_2".toF()).toEqual(1);
+            expect("Infinity".toF()).toEqual(0);
+            expect("NaN".toF()).toEqual(0);
+            expect("0.0".toF()).toEqual(0);
+            expect("-0.0".toF()).toEqual(-0);
+            expect("\0 42.5".toF()).toEqual(0);
+        });
+
+        it('hex() and oct() parse hex and octal strings with prefixes', function () {
+            expect("0x0a".hex()).toEqual(10);
+            expect("-1234".hex()).toEqual(-4660);
+            expect("0".hex()).toEqual(0);
+            expect("wombat".hex()).toEqual(0);
+            expect("  0x1_aZ".hex()).toEqual(26);
+            expect("+0Xff".hex()).toEqual(255);
+
+            expect("123".oct()).toEqual(83);
+            expect("-377".oct()).toEqual(-255);
+            expect("bad".oct()).toEqual(0);
+            expect("0377bad".oct()).toEqual(255);
+            expect("0x10".oct()).toEqual(16);
+            expect("0b101".oct()).toEqual(5);
+            expect("0d10".oct()).toEqual(10);
+            expect("0o10".oct()).toEqual(8);
+            expect("  -0b1_01z".oct()).toEqual(-5);
+        });
+    });
+
+    describe('insert(), prepend(), succ(), next(), upto(), toS(), sum(), scrub(), clear()', function () {
+        it('insert() and prepend() return new strings with Ruby indexing', function () {
+            expect("abcd".insert(0, 'X')).toEqual('Xabcd');
+            expect("abcd".insert(3, 'X')).toEqual('abcXd');
+            expect("abcd".insert(4, 'X')).toEqual('abcdX');
+            expect("abcd".insert(-1, 'X')).toEqual('abcdX');
+            expect("abcd".insert(-3, 'X')).toEqual('abXcd');
+            expect("abcd".insert(-5, 'X')).toEqual('Xabcd');
+            expect("a🚀b".insert(2, 'X')).toEqual('a🚀Xb');
+            expect(() => "abcd".insert(5, 'X')).toThrow(new Error('IndexError (index 5 out of string)'));
+            expect(() => "abcd".insert(-6, 'X')).toThrow(new Error('IndexError (index -6 out of string)'));
+            expect(() => "abcd".insert(0)).toThrow(new Error('ArgumentError (wrong number of arguments (given 1, expected 2))'));
+            expect(() => "abcd".insert('0', 'X')).toThrow(new Error('TypeError (no implicit conversion of string into Integer)'));
+            expect(() => "abcd".insert(Infinity, 'X')).toThrow(new Error('RangeError (float Infinity out of range of integer)'));
+            expect(() => "abcd".insert(0, 123)).toThrow(new Error('TypeError (no implicit conversion of number into String)'));
+
+            expect("world".prepend('hello ')).toEqual('hello world');
+            expect("world".prepend('a', 'b')).toEqual('abworld');
+            expect("world".prepend()).toEqual('world');
+            expect(() => "world".prepend(123)).toThrow(new Error('TypeError (no implicit conversion of number into String)'));
+        });
+
+        it('succ() and next() increment strings following Ruby carry rules', function () {
+            expect("".succ()).toEqual('');
+            expect("abcd".succ()).toEqual('abce');
+            expect("THX1138".succ()).toEqual('THX1139');
+            expect("<<koala>>".succ()).toEqual('<<koalb>>');
+            expect("1999zzz".succ()).toEqual('2000aaa');
+            expect("ZZZ9999".succ()).toEqual('AAAA0000');
+            expect("***".succ()).toEqual('**+');
+            expect("9".succ()).toEqual('10');
+            expect("09".succ()).toEqual('10');
+            expect("zZ".succ()).toEqual('aaA');
+            expect("Zz".succ()).toEqual('AAa');
+            expect("a-9".succ()).toEqual('a-10');
+            expect("9-z".succ()).toEqual('9-aa');
+            expect("a-z".succ()).toEqual('b-a');
+            expect("a-9z".succ()).toEqual('a-10a');
+            expect("1-9".succ()).toEqual('2-0');
+            expect("🚀".succ()).toEqual('🚁');
+            expect("abcd".next()).toEqual('abce');
+        });
+
+        it('upto() collects or iterates string ranges with return false break', function () {
+            expect("a".upto('d')).toEqual(['a', 'b', 'c', 'd']);
+            expect("a".upto('d', true)).toEqual(['a', 'b', 'c']);
+            expect("a8".upto('b2')).toEqual(['a8', 'a9', 'b0', 'b1', 'b2']);
+            expect("09".upto('11')).toEqual(['09', '10', '11']);
+            expect("9".upto('11')).toEqual(['9', '10', '11']);
+            expect("a".upto('a')).toEqual(['a']);
+            expect("a".upto('a', true)).toEqual([]);
+            expect("b".upto('a')).toEqual([]);
+            expect("".upto('')).toEqual([]);
+            expect("".upto('a')).toEqual(['']);
+            let empty_called = false;
+            expect("".upto('a', (v) => { empty_called = v === ''; })).toEqual('');
+            expect(empty_called).toEqual(true);
+            expect("z".upto('z')).toEqual(['z']);
+            expect("a".upto('a', true)).toEqual([]);
+            expect("a".upto('a1').length).toEqual(702);
+            expect("9".upto('11', true)).toEqual(['9', '10']);
+            expect("9".upto('8')).toEqual([]);
+
+            const seen = [];
+            expect("a".upto('e', (v) => {
+                seen.push(v);
+                if (v === 'c') return false;
+            })).toEqual('a');
+            expect(seen).toEqual(['a', 'b', 'c']);
+
+            const excl_seen = [];
+            expect("a".upto('c', true, (v) => { excl_seen.push(v); })).toEqual('a');
+            expect(excl_seen).toEqual(['a', 'b']);
+
+            expect(() => "a".upto()).toThrow(new Error('ArgumentError (wrong number of arguments (given 0, expected 1..2))'));
+            expect(() => "a".upto(123)).toThrow(new Error('TypeError (no implicit conversion of number into String)'));
+            expect(() => "a".upto('b', false, 123)).toThrow(new Error('TypeError (wrong argument type number (expected Function))'));
+        });
+
+        it('toS(), sum(), scrub(), and clear() match Ruby semantics', function () {
+            expect("hello".toS()).toEqual('hello');
+            expect("".clear()).toEqual('');
+            expect("abc".clear()).toEqual('');
+
+            expect("now is the time".sum()).toEqual(1408);
+            expect("now is the time".sum(8)).toEqual(128);
+            expect("".sum()).toEqual(0);
+            expect("abc".sum(0)).toEqual(294);
+            expect("a🚀".sum()).toEqual(778);
+            expect(() => "abc".sum('8')).toThrow(new Error('TypeError (no implicit conversion of string into Integer)'));
+            expect(() => "abc".sum(Infinity)).toThrow(new Error('RangeError (float Infinity out of range of integer)'));
+
+            expect("abc".scrub()).toEqual('abc');
+            expect("a🚀b".scrub()).toEqual('a🚀b');
+            expect("a\uD800b\uDC00c".scrub()).toEqual('a\uFFFDb\uFFFDc');
+            expect("a\uD800\uD800b".scrub('?')).toEqual('a??b');
+            expect("a\uD800b".scrub(null, (bad) => `[${bad.charCodeAt(0).toString(16)}]`)).toEqual('a[d800]b');
+            expect("a\uD800b".scrub('?', (bad) => `[${bad.charCodeAt(0).toString(16)}]`)).toEqual('a[d800]b');
+            expect("a\uDC00b".scrub((bad) => `[${bad.charCodeAt(0).toString(16)}]`)).toEqual('a[dc00]b');
+            expect(() => "abc".scrub(123)).toThrow(new Error('TypeError (no implicit conversion of number into String)'));
+        });
+    });
+
+    describe('colliding Ruby rb_* mirrors (split, slice, include?, start_with?, end_with?, index, rindex, match, match?, length, size)', function () {
+        it('rb_split() implements Ruby whitespace default and limit semantics', function () {
+            expect(" now's  the time".rb_split()).toEqual(["now's", 'the', 'time']);
+            expect(" now's  the time ".rb_split(' ')).toEqual(["now's", 'the', 'time']);
+            expect(" now's  the time ".rb_split(null)).toEqual(["now's", 'the', 'time']);
+            expect(" now's  the time ".rb_split(' ', 1)).toEqual([" now's  the time "]);
+            expect(" now's  the time ".rb_split(' ', 2)).toEqual(["now's", 'the time ']);
+            expect(" now's  the time ".rb_split(' ', -1)).toEqual(["now's", 'the', 'time', '']);
+            expect("\0 a \0".rb_split()).toEqual(['\u0000', 'a', '\u0000']);
+            expect("mellow yellow".rb_split('ello')).toEqual(['m', 'w y', 'w']);
+            expect("1,2,,3,4,,".rb_split(',')).toEqual(['1', '2', '', '3', '4']);
+            expect("1,2,,3,4,,".rb_split(',', 4)).toEqual(['1', '2', '', '3,4,,']);
+            expect("1,2,,3,4,,".rb_split(',', -4)).toEqual(['1', '2', '', '3', '4', '', '']);
+            expect("hello".rb_split('')).toEqual(['h', 'e', 'l', 'l', 'o']);
+            expect("hello".rb_split('', -1)).toEqual(['h', 'e', 'l', 'l', 'o', '']);
+            expect("hello".rb_split('', 3)).toEqual(['h', 'e', 'llo']);
+            expect("".rb_split()).toEqual([]);
+            expect("".rb_split(',', -1)).toEqual([]);
+            expect("a,b,c".rb_split(/,/)).toEqual(['a', 'b', 'c']);
+            expect("a,b,c".rb_split(/(,)/)).toEqual(['a', ',', 'b', ',', 'c']);
+            expect("a,b".rb_split(/(,)|(;)/)).toEqual(['a', ',', 'b']);
+            expect("ab".rb_split(/x*/)).toEqual(['a', 'b']);
+            expect("ab".rb_split(/x*/, -1)).toEqual(['a', 'b', '']);
+            expect("   ".rb_split()).toEqual([]);
+            expect("a🚀b".rb_split(/x*/)).toEqual(['a', '🚀', 'b']);
+            expect("a,b".rb_split(/,/, 1)).toEqual(['a,b']);
+            expect("a,b,c".rb_split(/,/, 2)).toEqual(['a', 'b,c']);
+            expect(() => "a,b".rb_split(123)).toThrow(new Error('TypeError (wrong argument type number (expected Regexp or String))'));
+            expect(() => "a,b".rb_split(',', '2')).toThrow(new Error('TypeError (no implicit conversion of string into Integer)'));
+            expect(() => "a,b".rb_split(',', Infinity)).toThrow(new Error('RangeError (float Infinity out of range of integer)'));
+        });
+
+        it('rb_slice() handles 1/2-arg indices, regex captures, substrings, and negative indices', function () {
+            const a = "hello there";
+            expect(a.rb_slice(1)).toEqual('e');
+            expect(a.rb_slice(-1)).toEqual('e');
+            expect(a.rb_slice(100)).toEqual(null);
+            expect(a.rb_slice(-100)).toEqual(null);
+            expect(a.rb_slice(2, 3)).toEqual('llo');
+            expect(a.rb_slice(-3, 2)).toEqual('er');
+            expect(a.rb_slice(11, 0)).toEqual('');
+            expect(a.rb_slice(12, 0)).toEqual(null);
+            expect(a.rb_slice(2, -1)).toEqual(null);
+            expect(a.rb_slice(/ell/)).toEqual('ell');
+            expect(a.rb_slice(/xyz/)).toEqual(null);
+            expect(a.rb_slice(/(.)(.)/, 1)).toEqual('h');
+            expect(a.rb_slice(/(.)(.)/, 2)).toEqual('e');
+            expect(a.rb_slice(/(.)(.)/, -1)).toEqual('e');
+            expect(a.rb_slice(/(.)(.)/, 9)).toEqual(null);
+            expect(a.rb_slice(/(x)?(h)/, 1)).toEqual(null);
+            expect(a.rb_slice(/(?<x>.)(.)/, 'x')).toEqual('h');
+            expect(a.rb_slice(/(?<x>z)?h/, 'x')).toEqual(null);
+            expect(a.rb_slice(/xyz/, 1)).toEqual(null);
+            expect(a.rb_slice('lo')).toEqual('lo');
+            expect(a.rb_slice('bye')).toEqual(null);
+            expect("a🚀b".rb_slice(1)).toEqual('🚀');
+            expect("a🚀b".rb_slice(1, 2)).toEqual('🚀b');
+            expect(() => a.rb_slice()).toThrow(new Error('ArgumentError (wrong number of arguments (given 0, expected 1..2))'));
+            expect(() => a.rb_slice(Infinity)).toThrow(new Error('RangeError (float Infinity out of range of integer)'));
+            expect(() => a.rb_slice({})).toThrow(new Error('TypeError (no implicit conversion of Object into Integer)'));
+            expect(() => a.rb_slice(0, Infinity)).toThrow(new Error('RangeError (float out of range of integer)'));
+            expect(() => a.rb_slice(/(.)/, Infinity)).toThrow(new Error('RangeError (float Infinity out of range of integer)'));
+            expect(() => a.rb_slice(/(.)/, {})).toThrow(new Error('TypeError (no implicit conversion of Object into Integer)'));
+            expect(() => a.rb_slice(0, 'x')).toThrow(new Error('TypeError (no implicit conversion of number into Integer)'));
+            expect(() => a.rb_slice(/(?<x>.)/, 'missing')).toThrow(new Error('IndexError (undefined group name reference: missing)'));
+        });
+
+        it('rb_include__q(), rb_start_with__q(), rb_end_with__q(), rb_index(), rb_rindex(), rb_match(), rb_match__q(), rb_length(), rb_size()', function () {
+            expect("hello".rb_include__q('lo')).toEqual(true);
+            expect("hello".rb_include__q('ol')).toEqual(false);
+            expect(() => "hello".rb_include__q()).toThrow(new Error('ArgumentError (wrong number of arguments (given 0, expected 1))'));
+            expect(() => "hello".rb_include__q(123)).toThrow(new Error('TypeError (no implicit conversion of number into String)'));
+
+            expect("hello".rb_start_with__q('heaven', 'hell')).toEqual(true);
+            expect("hello".rb_start_with__q('heaven', 'paradise')).toEqual(false);
+            expect("hello".rb_start_with__q(/h[ea]/)).toEqual(true);
+            expect("hello".rb_start_with__q(/xyz/)).toEqual(false);
+            expect("hello".rb_start_with__q()).toEqual(false);
+            expect(() => "hello".rb_start_with__q(123)).toThrow(new Error('TypeError (no implicit conversion of number into String)'));
+
+            expect("hello".rb_end_with__q('heaven', 'ello')).toEqual(true);
+            expect("hello".rb_end_with__q('heaven', 'paradise')).toEqual(false);
+            expect(() => "hello".rb_end_with__q(123)).toThrow(new Error('TypeError (no implicit conversion of number into String)'));
+
+            expect("hello".rb_index('e')).toEqual(1);
+            expect("hello".rb_index('lo')).toEqual(3);
+            expect("hello".rb_index('a')).toEqual(null);
+            expect("hello".rb_index(/[aeiou]/, -3)).toEqual(4);
+            expect("hello".rb_index(/xyz/)).toEqual(null);
+            expect("hello".rb_index('l', 3)).toEqual(3);
+            expect("hello".rb_index('l', -2)).toEqual(3);
+            expect("hello".rb_index('', 2)).toEqual(2);
+            expect("hello".rb_index('', 10)).toEqual(null);
+            expect("hello".rb_index('e', -10)).toEqual(null);
+            expect("a🚀b".rb_index('b')).toEqual(2);
+            expect(() => "hello".rb_index()).toThrow(new Error('ArgumentError (wrong number of arguments (given 0, expected 1..2))'));
+            expect(() => "hello".rb_index('e', '0')).toThrow(new Error('TypeError (no implicit conversion of string into Integer)'));
+            expect(() => "hello".rb_index('e', Infinity)).toThrow(new Error('RangeError (float Infinity out of range of integer)'));
+            expect(() => "hello".rb_index(123)).toThrow(new Error('TypeError (type mismatch: number given)'));
+
+            expect("hello".rb_rindex('e')).toEqual(1);
+            expect("hello".rb_rindex('l')).toEqual(3);
+            expect("hello".rb_rindex('a')).toEqual(null);
+            expect("hello".rb_rindex(/[aeiou]/, -2)).toEqual(1);
+            expect("hello".rb_rindex(/xyz/)).toEqual(null);
+            expect("hello".rb_rindex('l', 2)).toEqual(2);
+            expect("hello".rb_rindex('lo', 2)).toEqual(null);
+            expect("hello".rb_rindex('lo', 3)).toEqual(3);
+            expect("hello".rb_rindex('', 2)).toEqual(2);
+            expect("hello".rb_rindex('', 10)).toEqual(5);
+            expect("hello".rb_rindex('', -10)).toEqual(null);
+            expect("a🚀b".rb_rindex(/🚀/)).toEqual(1);
+            expect("a🚀b".rb_rindex('b')).toEqual(2);
+            expect(() => "hello".rb_rindex()).toThrow(new Error('ArgumentError (wrong number of arguments (given 0, expected 1..2))'));
+            expect(() => "hello".rb_rindex('e', '0')).toThrow(new Error('TypeError (no implicit conversion of string into Integer)'));
+            expect(() => "hello".rb_rindex('e', Infinity)).toThrow(new Error('RangeError (float Infinity out of range of integer)'));
+            expect(() => "hello".rb_rindex(123)).toThrow(new Error('TypeError (type mismatch: number given)'));
+
+            expect("hello".rb_match(/(.)\1/)).toEqual(['ll', 'l']);
+            expect("hello".rb_match(/(.)\1/, 0)).toEqual(['ll', 'l']);
+            expect("hello".rb_match('ll')).toEqual(['ll']);
+            expect("hello".rb_match('xx')).toEqual(null);
+            expect("hello".rb_match(/l/, 3)).toEqual(['l']);
+            expect("hello".rb_match(/l/, -2)).toEqual(['l']);
+            expect("hello".rb_match(/l/, 10)).toEqual(null);
+            expect("hello".rb_match(/l/, -10)).toEqual(null);
+            expect("hello".rb_match(/l/, (m) => m[0].toUpperCase())).toEqual('L');
+            expect("hello".rb_match(/l/, 2, (m) => m[0].toUpperCase())).toEqual('L');
+            expect(() => "hello".rb_match()).toThrow(new Error('ArgumentError (wrong number of arguments (given 0, expected 1..2))'));
+            expect(() => "hello".rb_match(123)).toThrow(new Error('TypeError (wrong argument type number (expected Regexp or String))'));
+            expect(() => "hello".rb_match(/l/, '0')).toThrow(new Error('TypeError (no implicit conversion of string into Integer)'));
+            expect(() => "hello".rb_match(/l/, Infinity)).toThrow(new Error('RangeError (float Infinity out of range of integer)'));
+
+            expect("hello".rb_match__q(/ll/)).toEqual(true);
+            expect("hello".rb_match__q(/ll/, 3)).toEqual(false);
+            expect("hello".rb_match__q('ll', -3)).toEqual(true);
+            expect("hello".rb_match__q('xx')).toEqual(false);
+            expect("hello".rb_match__q(/l/, -10)).toEqual(false);
+            expect(() => "hello".rb_match__q()).toThrow(new Error('ArgumentError (wrong number of arguments (given 0, expected 1..2))'));
+            expect(() => "hello".rb_match__q(/l/, '0')).toThrow(new Error('TypeError (no implicit conversion of string into Integer)'));
+            expect(() => "hello".rb_match__q(/l/, Infinity)).toThrow(new Error('RangeError (float Infinity out of range of integer)'));
+
+            expect("a🚀b".rb_length()).toEqual(3);
+            expect("a🚀b".rb_size()).toEqual(3);
+            expect("".rb_length()).toEqual(0);
+            expect("".rb_size()).toEqual(0);
         });
     });
 });

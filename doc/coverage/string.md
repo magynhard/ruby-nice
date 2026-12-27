@@ -1,73 +1,73 @@
 # String Coverage Matrix
 
-Generated from Ruby 4.0 method list. **Ported:** 21 (20 exact, 1 differs) | **Open:** 31 | **Native:** 13 | **Not portable:** 69 | **Portable coverage:** 40.4%
+Generated from Ruby 4.0 method list. **Ported:** 62 (51 exact, 11 differs) | **Open:** 0 | **Native:** 3 | **Not portable:** 69 | **Portable coverage:** 100%
 
 | Ruby | JS | Ruby mirror | Status | Note |
 | --- | --- | --- | --- | --- |
 | `String#capitalize` | `capitalize()` | `rb_capitalize()` | ⚠️ ported (differs) | See `src/ruby-nice/string.js` |
+| `String#casecmp` | `casecmp()` | `rb_casecmp()` | ✅ ported |  |
+| `String#casecmp?` | `isCasecmp()` | `rb_casecmp__q()` | ⚠️ ported (differs) | See `src/ruby-nice/string.js` |
 | `String#center` | `center()` | `rb_center()` | ✅ ported |  |
 | `String#chars` | `chars()` | `rb_chars()` | ✅ ported |  |
 | `String#chomp` | `chomp()` | `rb_chomp()` | ✅ ported |  |
 | `String#chop` | `chop()` | `rb_chop()` | ✅ ported |  |
+| `String#chr` | `chr()` | `rb_chr()` | ✅ ported |  |
+| `String#clear` | `clear()` | `rb_clear()` | ⚠️ ported (differs) | See `src/ruby-nice/string.js` |
+| `String#codepoints` | `codepoints()` | `rb_codepoints()` | ✅ ported |  |
+| `String#count` | `count()` | `rb_count()` | ✅ ported |  |
+| `String#delete` | `delete()` | `rb_delete()` | ✅ ported |  |
 | `String#delete_prefix` | `deletePrefix()` | `rb_delete_prefix()` | ✅ ported |  |
 | `String#delete_suffix` | `deleteSuffix()` | `rb_delete_suffix()` | ✅ ported |  |
 | `String#downcase` | `toDownCase()` | `rb_downcase()` | ✅ ported |  |
+| `String#each_char` | `eachChar()` | `rb_each_char()` | ⚠️ ported (differs) | See `src/ruby-nice/string.js` |
+| `String#each_codepoint` | `eachCodepoint()` | `rb_each_codepoint()` | ⚠️ ported (differs) | See `src/ruby-nice/string.js` |
+| `String#each_grapheme_cluster` | `eachGraphemeCluster()` | `rb_each_grapheme_cluster()` | ⚠️ ported (differs) | See `src/ruby-nice/string.js` |
+| `String#each_line` | `eachLine()` | `rb_each_line()` | ⚠️ ported (differs) | See `src/ruby-nice/string.js` |
 | `String#empty?` | `isEmpty()` | `rb_empty__q()` | ✅ ported |  |
+| `String#end_with?` | `rb_end_with__q()` | `rb_end_with__q()` | ✅ ported |  |
+| `String#grapheme_clusters` | `graphemeClusters()` | `rb_grapheme_clusters()` | ✅ ported |  |
+| `String#gsub` | `gsub()` | `rb_gsub()` | ✅ ported |  |
+| `String#hex` | `hex()` | `rb_hex()` | ✅ ported |  |
+| `String#include?` | `rb_include__q()` | `rb_include__q()` | ✅ ported |  |
+| `String#index` | `rb_index()` | `rb_index()` | ✅ ported |  |
+| `String#insert` | `insert()` | `rb_insert()` | ⚠️ ported (differs) | See `src/ruby-nice/string.js` |
+| `String#length` | `rb_length()` | `rb_length()` | ✅ ported |  |
 | `String#lines` | `lines()` | `rb_lines()` | ✅ ported |  |
 | `String#ljust` | `ljust()` | `rb_ljust()` | ✅ ported |  |
 | `String#lstrip` | `lstrip()` | `rb_lstrip()` | ✅ ported |  |
+| `String#match` | `rb_match()` | `rb_match()` | ⚠️ ported (differs) | See `src/ruby-nice/string.js` |
+| `String#match?` | `rb_match__q()` | `rb_match__q()` | ✅ ported |  |
+| `String#next` | `next()` | `rb_next()` | ✅ ported |  |
+| `String#oct` | `oct()` | `rb_oct()` | ✅ ported |  |
+| `String#ord` | `ord()` | `rb_ord()` | ✅ ported |  |
+| `String#partition` | `partition()` | `rb_partition()` | ✅ ported |  |
+| `String#prepend` | `prepend()` | `rb_prepend()` | ⚠️ ported (differs) | See `src/ruby-nice/string.js` |
 | `String#reverse` | `reverse()` | `rb_reverse()` | ✅ ported |  |
+| `String#rindex` | `rb_rindex()` | `rb_rindex()` | ✅ ported |  |
 | `String#rjust` | `rjust()` | `rb_rjust()` | ✅ ported |  |
+| `String#rpartition` | `rpartition()` | `rb_rpartition()` | ✅ ported |  |
 | `String#rstrip` | `rstrip()` | `rb_rstrip()` | ✅ ported |  |
 | `String#scan` | `scan()` | `rb_scan()` | ✅ ported |  |
+| `String#scrub` | `scrub()` | `rb_scrub()` | ⚠️ ported (differs) | See `src/ruby-nice/string.js` |
+| `String#size` | `rb_size()` | `rb_size()` | ✅ ported |  |
+| `String#slice` | `rb_slice()` | `rb_slice()` | ✅ ported |  |
+| `String#split` | `rb_split()` | `rb_split()` | ✅ ported |  |
 | `String#squeeze` | `squeeze()` | `rb_squeeze()` | ✅ ported |  |
+| `String#start_with?` | `rb_start_with__q()` | `rb_start_with__q()` | ✅ ported |  |
 | `String#strip` | `strip()` | `rb_strip()` | ✅ ported |  |
+| `String#sub` | `rb_sub()` | `rb_sub()` | ✅ ported |  |
+| `String#succ` | `succ()` | `rb_succ()` | ✅ ported |  |
+| `String#sum` | `sum()` | `rb_sum()` | ✅ ported |  |
 | `String#swapcase` | `swapcase()` | `rb_swapcase()` | ✅ ported |  |
+| `String#to_f` | `toF()` | `rb_to_f()` | ✅ ported |  |
+| `String#to_i` | `toI()` | `rb_to_i()` | ✅ ported |  |
+| `String#to_s` | `toS()` | `rb_to_s()` | ✅ ported |  |
 | `String#tr` | `tr()` | `rb_tr()` | ✅ ported |  |
+| `String#tr_s` | `trS()` | `rb_tr_s()` | ✅ ported |  |
 | `String#upcase` | `toUpCase()` | `rb_upcase()` | ✅ ported |  |
-| `String#casecmp` | `casecmp()` | – | ❌ open |  |
-| `String#casecmp?` | `isCasecmp()` | – | ❌ open |  |
-| `String#chr` | `chr()` | – | ❌ open |  |
-| `String#clear` | `clear()` | – | ❌ open |  |
-| `String#codepoints` | `codepoints()` | – | ❌ open |  |
-| `String#count` | `count()` | – | ❌ open |  |
-| `String#delete` | `delete()` | – | ❌ open |  |
-| `String#each_char` | `eachChar()` | – | ❌ open |  |
-| `String#each_codepoint` | `eachCodepoint()` | – | ❌ open |  |
-| `String#each_grapheme_cluster` | `eachGraphemeCluster()` | – | ❌ open |  |
-| `String#each_line` | `eachLine()` | – | ❌ open |  |
-| `String#grapheme_clusters` | `graphemeClusters()` | – | ❌ open |  |
-| `String#gsub` | `gsub()` | – | ❌ open |  |
-| `String#hex` | `hex()` | – | ❌ open |  |
-| `String#insert` | `insert()` | – | ❌ open |  |
-| `String#next` | `next()` | – | ❌ open |  |
-| `String#oct` | `oct()` | – | ❌ open |  |
-| `String#ord` | `ord()` | – | ❌ open |  |
-| `String#partition` | `partition()` | – | ❌ open |  |
-| `String#prepend` | `prepend()` | – | ❌ open |  |
-| `String#rpartition` | `rpartition()` | – | ❌ open |  |
-| `String#scrub` | `scrub()` | – | ❌ open |  |
-| `String#slice` | `slice()` | – | ❌ open |  |
-| `String#sub` | `sub()` | – | ❌ open |  |
-| `String#succ` | `succ()` | – | ❌ open |  |
-| `String#sum` | `sum()` | – | ❌ open |  |
-| `String#to_f` | `toF()` | – | ❌ open |  |
-| `String#to_i` | `toI()` | – | ❌ open |  |
-| `String#to_s` | `toS()` | – | ❌ open |  |
-| `String#tr_s` | `trS()` | – | ❌ open |  |
-| `String#upto` | `upto()` | – | ❌ open |  |
+| `String#upto` | `upto()` | `rb_upto()` | ✅ ported |  |
 | `String#concat` | – | – | 🟰 native | `concat()` |
-| `String#end_with?` | – | – | 🟰 native | `endsWith()` |
-| `String#include?` | – | – | 🟰 native | `includes()` |
-| `String#index` | – | – | 🟰 native | `indexOf()` |
-| `String#length` | – | – | 🟰 native | `.length` |
-| `String#match` | – | – | 🟰 native | `match()` |
-| `String#match?` | – | – | 🟰 native | `RegExp#test()` |
 | `String#replace` | – | – | 🟰 native | `replace()` |
-| `String#rindex` | – | – | 🟰 native | `lastIndexOf()` |
-| `String#size` | – | – | 🟰 native | `.length` |
-| `String#split` | – | – | 🟰 native | `split()` |
-| `String#start_with?` | – | – | 🟰 native | `startsWith()` |
 | `String#unicode_normalize` | – | – | 🟰 native | `normalize()` |
 | `String#-@` | – | – | 🚫 not portable | Ruby operator |
 | `String#[]` | – | – | 🚫 not portable | Ruby operator |
