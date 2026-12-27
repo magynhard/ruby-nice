@@ -1,20 +1,20 @@
 # Float Coverage Matrix
 
-Generated from Ruby 4.0 method list. **Ported:** 6 (5 exact, 1 differs) | **Open:** 5 | **Native:** 6 | **Not portable:** 30 | **Portable coverage:** 54.5%
+Generated from Ruby 4.0 method list. **Ported:** 11 (10 exact, 1 differs) | **Open:** 0 | **Native:** 6 | **Not portable:** 30 | **Portable coverage:** 100%
 
 | Ruby | JS | Ruby mirror | Status | Note |
 | --- | --- | --- | --- | --- |
 | `Float#ceil` | `ceil()` | `rb_ceil()` | ✅ ported |  |
+| `Float#divmod` | `divmod()` | `rb_divmod()` | ✅ ported |  |
 | `Float#floor` | `floor()` | `rb_floor()` | ✅ ported |  |
+| `Float#infinite?` | `isInfinite()` | `rb_infinite__q()` | ✅ ported |  |
+| `Float#modulo` | `modulo()` | `rb_modulo()` | ✅ ported |  |
 | `Float#negative?` | `isNegative()` | `rb_negative__q()` | ✅ ported |  |
 | `Float#positive?` | `isPositive()` | `rb_positive__q()` | ✅ ported |  |
 | `Float#round` | `round()` | `rb_round()` | ⚠️ ported (differs) | See `src/ruby-nice/number.js` |
+| `Float#to_f` | `toF()` | `rb_to_f()` | ✅ ported |  |
+| `Float#to_i` | `toI()` | `rb_to_i()` | ✅ ported |  |
 | `Float#zero?` | `isZero()` | `rb_zero__q()` | ✅ ported |  |
-| `Float#divmod` | `divmod()` | – | ❌ open |  |
-| `Float#infinite?` | `isInfinite()` | – | ❌ open |  |
-| `Float#modulo` | `modulo()` | – | ❌ open |  |
-| `Float#to_f` | `toF()` | – | ❌ open |  |
-| `Float#to_i` | `toI()` | – | ❌ open |  |
 | `Float#abs` | – | – | 🟰 native | `Math.abs()` |
 | `Float#finite?` | – | – | 🟰 native | `Number.isFinite()` |
 | `Float#magnitude` | – | – | 🟰 native | `Math.abs()` |

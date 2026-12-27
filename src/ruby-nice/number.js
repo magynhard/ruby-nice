@@ -5,6 +5,7 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
 //<!-- /MODULE -->//
 
 //<!-- DOC -->//
+/* v8 ignore start */
 /**
  * out of scope function only for jsdoc documentation generation purpose
  */
@@ -287,8 +288,366 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
          */
         floor(ndigits = 0) {
         }
+
+        /**
+         * Returns `1` if `this` is `+Infinity`, `-1` if `this` is `-Infinity`, or `null` otherwise (including finite numbers and `NaN`).
+         *
+         * **Ruby alias:** `rb_infinite__q()`
+         *
+         * @example
+         *      (Infinity).isInfinite()
+         *      // => 1
+         *
+         *      (-Infinity).isInfinite()
+         *      // => -1
+         *
+         *      (1.0).isInfinite()
+         *      // => null
+         *
+         *      (NaN).isInfinite()
+         *      // => null
+         *
+         * @returns {number|null}
+         * @see https://docs.ruby-lang.org/en/4.0/Float.html#method-i-infinite-3F
+         */
+        isInfinite() {
+        }
+
+        /**
+         * Returns an array `[quotient, modulus]` obtained by dividing `this` by `divisor` using floor division.
+         *
+         * Throws `ZeroDivisionError` when `divisor` is `0` or `-0`.
+         * Throws `FloatDomainError` when `this` is `±Infinity` or `NaN`, or when `divisor` is `NaN`.
+         * Normalizes `-0` in the result to `0`.
+         *
+         * **Ruby alias:** `rb_divmod()`
+         *
+         * @example
+         *      (13).divmod(4)
+         *      // => [3, 1]
+         *
+         *      (-13).divmod(4)
+         *      // => [-4, 3]
+         *
+         *      (13.5).divmod(4)
+         *      // => [3, 1.5]
+         *
+         * @param {number} divisor
+         * @returns {Array<number>}
+         * @see https://docs.ruby-lang.org/en/4.0/Float.html#method-i-divmod
+         * @see https://docs.ruby-lang.org/en/4.0/Integer.html#method-i-divmod
+         */
+        divmod(divisor) {
+        }
+
+        /**
+         * Returns the modulus after floor division (`this - divisor * Math.floor(this / divisor)`).
+         *
+         * Throws `ZeroDivisionError` when `divisor` is `0` or `-0`.
+         * Returns `NaN` when `this` is `±Infinity` or `NaN`, or when `divisor` is `NaN`.
+         * Normalizes `-0` to `0`.
+         *
+         * **Ruby alias:** `rb_modulo()`
+         *
+         * @example
+         *      (13).modulo(4)
+         *      // => 1
+         *
+         *      (-13).modulo(4)
+         *      // => 3
+         *
+         *      (11.5).modulo(3.5)
+         *      // => 1
+         *
+         * @param {number} divisor
+         * @returns {number}
+         * @see https://docs.ruby-lang.org/en/4.0/Float.html#method-i-modulo
+         * @see https://docs.ruby-lang.org/en/4.0/Integer.html#method-i-modulo
+         */
+        modulo(divisor) {
+        }
+
+        /**
+         * Returns `this` as a JavaScript `number` (float).
+         *
+         * **Ruby alias:** `rb_to_f()`
+         *
+         * @example
+         *      (5).toF()
+         *      // => 5
+         *
+         *      (1.5).toF()
+         *      // => 1.5
+         *
+         * @returns {number}
+         * @see https://docs.ruby-lang.org/en/4.0/Float.html#method-i-to_f
+         * @see https://docs.ruby-lang.org/en/4.0/Integer.html#method-i-to_f
+         */
+        toF() {
+        }
+
+        /**
+         * Returns `this` truncated toward zero as an integer.
+         *
+         * Throws `FloatDomainError` for `NaN`, `Infinity`, and `-Infinity`.
+         * Normalizes `-0` to `0`.
+         *
+         * **Ruby alias:** `rb_to_i()`
+         *
+         * @example
+         *      (1.9).toI()
+         *      // => 1
+         *
+         *      (-1.9).toI()
+         *      // => -1
+         *
+         * @returns {number}
+         * @see https://docs.ruby-lang.org/en/4.0/Float.html#method-i-to_i
+         * @see https://docs.ruby-lang.org/en/4.0/Integer.html#method-i-to_i
+         */
+        toI() {
+        }
+
+        /**
+         * Performs integer floor division (`Math.floor(this / divisor)`).
+         *
+         * Throws `NoMethodError` if called on a non-integer float, `NaN`, or `Infinity`.
+         * Throws `ZeroDivisionError` when `divisor` is `0` or `-0`, and `FloatDomainError` when `divisor` is `NaN`.
+         * Normalizes `-0` to `0`.
+         *
+         * **Ruby alias:** `rb_div()`
+         *
+         * @example
+         *      (13).div(4)
+         *      // => 3
+         *
+         *      (-13).div(4)
+         *      // => -4
+         *
+         * @param {number} divisor
+         * @returns {number}
+         * @see https://docs.ruby-lang.org/en/4.0/Integer.html#method-i-div
+         */
+        div(divisor) {
+        }
+
+        /**
+         * Performs integer ceiling division (`Math.ceil(this / divisor)`).
+         *
+         * Throws `NoMethodError` if called on a non-integer float, `NaN`, or `Infinity`.
+         * Throws `ZeroDivisionError` when `divisor` is `0` or `-0`, and `FloatDomainError` when `divisor` is `NaN`.
+         * Normalizes `-0` to `0`.
+         *
+         * **Ruby alias:** `rb_ceildiv()`
+         *
+         * @example
+         *      (13).ceildiv(4)
+         *      // => 4
+         *
+         *      (-13).ceildiv(4)
+         *      // => -3
+         *
+         * @param {number} divisor
+         * @returns {number}
+         * @see https://docs.ruby-lang.org/en/4.0/Integer.html#method-i-ceildiv
+         */
+        ceildiv(divisor) {
+        }
+
+        /**
+         * Returns the remainder after truncated division (`this % divisor`), keeping the sign of `this`.
+         *
+         * Throws `NoMethodError` if called on a non-integer float, `NaN`, or `Infinity`.
+         * Throws `ZeroDivisionError` when `divisor` is `0` or `-0`.
+         * Normalizes `-0` to `0`.
+         *
+         * **Ruby alias:** `rb_remainder()`
+         *
+         * @example
+         *      (13).remainder(-4)
+         *      // => 1
+         *
+         *      (-13).remainder(4)
+         *      // => -1
+         *
+         * @param {number} divisor
+         * @returns {number}
+         * @see https://docs.ruby-lang.org/en/4.0/Integer.html#method-i-remainder
+         */
+        remainder(divisor) {
+        }
+
+        /**
+         * Returns the greatest common divisor of `this` and `other` (always `>= 0`).
+         *
+         * Throws `NoMethodError` if called on a non-integer float, `NaN`, or `Infinity`.
+         * Throws `TypeError` if `other` is not an integer.
+         *
+         * **Ruby alias:** `rb_gcd()`
+         *
+         * @example
+         *      (12).gcd(18)
+         *      // => 6
+         *
+         *      (-12).gcd(18)
+         *      // => 6
+         *
+         *      (0).gcd(0)
+         *      // => 0
+         *
+         * @param {number} other
+         * @returns {number}
+         * @see https://docs.ruby-lang.org/en/4.0/Integer.html#method-i-gcd
+         */
+        gcd(other) {
+        }
+
+        /**
+         * Returns the least common multiple of `this` and `other` (always `>= 0`).
+         *
+         * Throws `NoMethodError` if called on a non-integer float, `NaN`, or `Infinity`.
+         * Throws `TypeError` if `other` is not an integer.
+         *
+         * **Ruby alias:** `rb_lcm()`
+         *
+         * @example
+         *      (12).lcm(18)
+         *      // => 36
+         *
+         *      (0).lcm(5)
+         *      // => 0
+         *
+         * @param {number} other
+         * @returns {number}
+         * @see https://docs.ruby-lang.org/en/4.0/Integer.html#method-i-lcm
+         */
+        lcm(other) {
+        }
+
+        /**
+         * Returns `[this.gcd(other), this.lcm(other)]`.
+         *
+         * Throws `NoMethodError` if called on a non-integer float, `NaN`, or `Infinity`.
+         * Throws `TypeError` if `other` is not an integer.
+         *
+         * **Ruby alias:** `rb_gcdlcm()`
+         *
+         * @example
+         *      (12).gcdlcm(18)
+         *      // => [6, 36]
+         *
+         * @param {number} other
+         * @returns {Array<number>}
+         * @see https://docs.ruby-lang.org/en/4.0/Integer.html#method-i-gcdlcm
+         */
+        gcdlcm(other) {
+        }
+
+        /**
+         * Returns a one-character string corresponding to the code point of `this`.
+         *
+         * Without `encoding`, accepts `0..255` and throws `RangeError` otherwise.
+         * With `'UTF-8'` / `'utf-8'` / `'utf8'`, accepts `0..0x10FFFF` (excluding UTF-16 surrogates `0xD800..0xDFFF`).
+         * Also supports `'ASCII-8BIT'` / `'BINARY'` (`0..255`) and `'US-ASCII'` / `'ASCII'` (`0..127`).
+         * Throws `NoMethodError` if called on a non-integer float, `NaN`, or `Infinity`.
+         *
+         * **Difference to Ruby:** JavaScript strings are UTF-16 rather than ASCII-8BIT raw byte strings for code points `128..255`, and `'utf8'` is accepted as an alias for `'UTF-8'`.
+         *
+         * **Ruby alias:** `rb_chr()`
+         *
+         * @example
+         *      (65).chr()
+         *      // => 'A'
+         *
+         *      (0x1F600).chr('UTF-8')
+         *      // => '😀'
+         *
+         * @param {string} [encoding]
+         * @returns {string}
+         * @see https://docs.ruby-lang.org/en/4.0/Integer.html#method-i-chr
+         */
+        chr(encoding) {
+        }
+
+        /**
+         * Returns the integer itself (its ordinal code point).
+         *
+         * Throws `NoMethodError` if called on a non-integer float, `NaN`, or `Infinity`.
+         *
+         * **Ruby alias:** `rb_ord()`
+         *
+         * @example
+         *      (65).ord()
+         *      // => 65
+         *
+         * @returns {number}
+         * @see https://docs.ruby-lang.org/en/4.0/Integer.html#method-i-ord
+         */
+        ord() {
+        }
+
+        /**
+         * Returns the successor of the integer (`this + 1`).
+         *
+         * Throws `NoMethodError` if called on a non-integer float, `NaN`, or `Infinity`.
+         *
+         * **Ruby alias:** `rb_next()`
+         *
+         * @example
+         *      (1).next()
+         *      // => 2
+         *
+         *      (-1).next()
+         *      // => 0
+         *
+         * @returns {number}
+         * @see https://docs.ruby-lang.org/en/4.0/Integer.html#method-i-next
+         */
+        next() {
+        }
+
+        /**
+         * Returns the successor of the integer (`this + 1`).
+         *
+         * Throws `NoMethodError` if called on a non-integer float, `NaN`, or `Infinity`.
+         *
+         * **Ruby alias:** `rb_succ()`
+         *
+         * @example
+         *      (1).succ()
+         *      // => 2
+         *
+         *      (-1).succ()
+         *      // => 0
+         *
+         * @returns {number}
+         * @see https://docs.ruby-lang.org/en/4.0/Integer.html#method-i-succ
+         */
+        succ() {
+        }
+
+        /**
+         * Returns the predecessor of the integer (`this - 1`).
+         *
+         * Throws `NoMethodError` if called on a non-integer float, `NaN`, or `Infinity`.
+         *
+         * **Ruby alias:** `rb_pred()`
+         *
+         * @example
+         *      (1).pred()
+         *      // => 0
+         *
+         *      (0).pred()
+         *      // => -1
+         *
+         * @returns {number}
+         * @see https://docs.ruby-lang.org/en/4.0/Integer.html#method-i-pred
+         */
+        pred() {
+        }
     }
 });
+/* v8 ignore stop */
 //<!-- /DOC -->//
 
 /**
@@ -434,9 +793,6 @@ RubyNice.definePatchMethod(Number.prototype, 'digits', 'digits', function digits
     }
 
     function _parseNdigits(ndigits) {
-        if (typeof ndigits === 'undefined') {
-            return 0;
-        }
         if (typeof ndigits !== 'number') {
             throw new Error(`TypeError (no implicit conversion of ${typeof ndigits} into Integer)`);
         }
@@ -452,18 +808,16 @@ RubyNice.definePatchMethod(Number.prototype, 'digits', 'digits', function digits
             if (n <= 0) {
                 if (Number.isNaN(num)) {
                     throw new Error('FloatDomainError (NaN)');
-                }
-                if (num === Infinity) {
+                } else if (num === Infinity) {
                     throw new Error('FloatDomainError (Infinity)');
+                } else {
+                    throw new Error('FloatDomainError (-Infinity)');
                 }
-                throw new Error('FloatDomainError (-Infinity)');
             }
             return num;
-        }
-        if (num === 0) {
+        } else if (num === 0) {
             return 0;
-        }
-        if (n === 0) {
+        } else if (n === 0) {
             let result;
             if (mode === 'round') {
                 result = Math.sign(num) * Math.round(Math.abs(num));
@@ -533,6 +887,218 @@ RubyNice.definePatchMethod(Number.prototype, 'digits', 'digits', function digits
 
     RubyNice.definePatchMethod(Number.prototype, 'floor', 'floor', function floor(ndigits = 0) {
         return _applyWithPrecision(Number(this), _parseNdigits(ndigits), 'floor');
+    });
+
+    function _normalizeZero(val) {
+        return val === 0 ? 0 : val;
+    }
+
+    function _assertInteger(num, method_name) {
+        if (!Number.isInteger(num)) {
+            throw new Error(`NoMethodError (undefined method '${method_name}' for an instance of Float)`);
+        }
+    }
+
+    function _assertDivisor(num, divisor, reject_nan) {
+        if (typeof divisor === 'undefined') {
+            throw new Error('ArgumentError (wrong number of arguments (given 0, expected 1))');
+        } else if (typeof divisor !== 'number') {
+            const target_type = Number.isInteger(num) ? 'Integer' : 'Float';
+            throw new Error(`TypeError (no implicit conversion of ${typeof divisor} into ${target_type})`);
+        } else if (divisor === 0) {
+            throw new Error('ZeroDivisionError (divided by 0)');
+        } else if (reject_nan && Number.isNaN(divisor)) {
+            throw new Error('FloatDomainError (NaN)');
+        }
+    }
+
+    function _assertOtherInteger(other) {
+        if (typeof other === 'undefined') {
+            throw new Error('ArgumentError (wrong number of arguments (given 0, expected 1))');
+        } else if (typeof other !== 'number' || !Number.isInteger(other)) {
+            throw new Error('TypeError (not an integer)');
+        }
+    }
+
+    function _assertFiniteReceiver(num) {
+        if (!Number.isFinite(num)) {
+            if (Number.isNaN(num)) {
+                throw new Error('FloatDomainError (NaN)');
+            } else if (num === Infinity) {
+                throw new Error('FloatDomainError (Infinity)');
+            } else {
+                throw new Error('FloatDomainError (-Infinity)');
+            }
+        }
+    }
+
+    function _gcd(a, b) {
+        let x = Math.abs(a);
+        let y = Math.abs(b);
+        while (y !== 0) {
+            const t = y;
+            y = x % y;
+            x = t;
+        }
+        return x === 0 ? 0 : x;
+    }
+
+    function _lcm(a, b) {
+        if (a === 0 || b === 0) {
+            return 0;
+        }
+        const g = _gcd(a, b);
+        return Math.abs((a / g) * b);
+    }
+
+    RubyNice.definePatchMethod(Number.prototype, 'isInfinite', 'infinite?', function isInfinite() {
+        const num = Number(this);
+        if (num === Infinity) {
+            return 1;
+        } else if (num === -Infinity) {
+            return -1;
+        }
+        return null;
+    });
+
+    RubyNice.definePatchMethod(Number.prototype, 'divmod', 'divmod', function divmod(divisor) {
+        const num = Number(this);
+        _assertDivisor(num, divisor, true);
+        _assertFiniteReceiver(num);
+        if (divisor === Infinity) {
+            return num === 0 ? [0, 0] : (num > 0 ? [0, num] : [-1, Infinity]);
+        } else if (divisor === -Infinity) {
+            return num === 0 ? [0, 0] : (num < 0 ? [0, num] : [-1, -Infinity]);
+        }
+        const q = _normalizeZero(Math.floor(num / divisor));
+        const r = _normalizeZero(num - q * divisor);
+        return [q, r];
+    });
+
+    RubyNice.definePatchMethod(Number.prototype, 'modulo', 'modulo', function modulo(divisor) {
+        const num = Number(this);
+        _assertDivisor(num, divisor, false);
+        if (!Number.isFinite(num) || Number.isNaN(divisor)) {
+            return NaN;
+        } else if (divisor === Infinity) {
+            return num === 0 ? 0 : (num > 0 ? num : Infinity);
+        } else if (divisor === -Infinity) {
+            return num === 0 ? 0 : (num < 0 ? num : -Infinity);
+        }
+        return _normalizeZero(((num % divisor) + divisor) % divisor);
+    });
+
+    RubyNice.definePatchMethod(Number.prototype, 'toF', 'to_f', function toF() {
+        return Number(this);
+    });
+
+    RubyNice.definePatchMethod(Number.prototype, 'toI', 'to_i', function toI() {
+        const num = Number(this);
+        _assertFiniteReceiver(num);
+        return _normalizeZero(Math.trunc(num));
+    });
+
+    RubyNice.definePatchMethod(Number.prototype, 'div', 'div', function div(divisor) {
+        const num = Number(this);
+        _assertInteger(num, 'div');
+        _assertDivisor(num, divisor, true);
+        return _normalizeZero(Math.floor(num / divisor));
+    });
+
+    RubyNice.definePatchMethod(Number.prototype, 'ceildiv', 'ceildiv', function ceildiv(divisor) {
+        const num = Number(this);
+        _assertInteger(num, 'ceildiv');
+        _assertDivisor(num, divisor, true);
+        return _normalizeZero(Math.ceil(num / divisor));
+    });
+
+    RubyNice.definePatchMethod(Number.prototype, 'remainder', 'remainder', function remainder(divisor) {
+        const num = Number(this);
+        _assertInteger(num, 'remainder');
+        _assertDivisor(num, divisor, false);
+        return _normalizeZero(num % divisor);
+    });
+
+    RubyNice.definePatchMethod(Number.prototype, 'gcd', 'gcd', function gcd(other) {
+        const num = Number(this);
+        _assertInteger(num, 'gcd');
+        _assertOtherInteger(other);
+        return _gcd(num, other);
+    });
+
+    RubyNice.definePatchMethod(Number.prototype, 'lcm', 'lcm', function lcm(other) {
+        const num = Number(this);
+        _assertInteger(num, 'lcm');
+        _assertOtherInteger(other);
+        return _lcm(num, other);
+    });
+
+    RubyNice.definePatchMethod(Number.prototype, 'gcdlcm', 'gcdlcm', function gcdlcm(other) {
+        const num = Number(this);
+        _assertInteger(num, 'gcdlcm');
+        _assertOtherInteger(other);
+        return [_gcd(num, other), _lcm(num, other)];
+    });
+
+    RubyNice.definePatchMethod(Number.prototype, 'chr', 'chr', function chr(encoding) {
+        const num = Number(this);
+        _assertInteger(num, 'chr');
+        if (typeof encoding === 'undefined') {
+            if (num < 0 || num > 255) {
+                throw new Error(`RangeError (${num} out of char range)`);
+            }
+            return String.fromCodePoint(num);
+        } else if (typeof encoding !== 'string') {
+            throw new Error(`TypeError (no implicit conversion of ${typeof encoding} into String)`);
+        }
+        const enc = encoding.toLowerCase();
+        if (enc === 'utf-8' || enc === 'utf8') {
+            if (num < 0 || num > 0x10ffff) {
+                throw new Error(`RangeError (${num} out of char range)`);
+            } else if (num >= 0xd800 && num <= 0xdfff) {
+                throw new Error(`RangeError (invalid codepoint 0x${num.toString(16).toUpperCase()} in UTF-8)`);
+            }
+            return String.fromCodePoint(num);
+        } else if (enc === 'ascii-8bit' || enc === 'binary') {
+            if (num < 0) {
+                throw new Error(`RangeError (${num} out of char range)`);
+            } else if (num > 255) {
+                throw new Error(`RangeError (invalid codepoint 0x${num.toString(16)} in ASCII-8BIT)`);
+            }
+            return String.fromCodePoint(num);
+        } else if (enc === 'us-ascii' || enc === 'ascii') {
+            if (num < 0) {
+                throw new Error(`RangeError (${num} out of char range)`);
+            } else if (num > 127) {
+                throw new Error(`RangeError (invalid codepoint 0x${num.toString(16)} in US-ASCII)`);
+            }
+            return String.fromCodePoint(num);
+        }
+        throw new Error(`ArgumentError (unknown encoding name - ${encoding})`);
+    });
+
+    RubyNice.definePatchMethod(Number.prototype, 'ord', 'ord', function ord() {
+        const num = Number(this);
+        _assertInteger(num, 'ord');
+        return num === 0 ? 0 : num;
+    });
+
+    RubyNice.definePatchMethod(Number.prototype, 'next', 'next', function next() {
+        const num = Number(this);
+        _assertInteger(num, 'next');
+        return num + 1;
+    });
+
+    RubyNice.definePatchMethod(Number.prototype, 'succ', 'succ', function succ() {
+        const num = Number(this);
+        _assertInteger(num, 'succ');
+        return num + 1;
+    });
+
+    RubyNice.definePatchMethod(Number.prototype, 'pred', 'pred', function pred() {
+        const num = Number(this);
+        _assertInteger(num, 'pred');
+        return num - 1;
     });
 }());
 

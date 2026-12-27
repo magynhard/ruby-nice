@@ -1,34 +1,34 @@
 # Integer Coverage Matrix
 
-Generated from Ruby 4.0 method list. **Ported:** 10 (7 exact, 3 differs) | **Open:** 15 | **Native:** 6 | **Not portable:** 34 | **Portable coverage:** 40%
+Generated from Ruby 4.0 method list. **Ported:** 25 (21 exact, 4 differs) | **Open:** 0 | **Native:** 6 | **Not portable:** 34 | **Portable coverage:** 100%
 
 | Ruby | JS | Ruby mirror | Status | Note |
 | --- | --- | --- | --- | --- |
 | `Integer#ceil` | `ceil()` | `rb_ceil()` | ✅ ported |  |
+| `Integer#ceildiv` | `ceildiv()` | `rb_ceildiv()` | ✅ ported |  |
+| `Integer#chr` | `chr()` | `rb_chr()` | ⚠️ ported (differs) | See `src/ruby-nice/number.js` |
 | `Integer#digits` | `digits()` | `rb_digits()` | ✅ ported |  |
+| `Integer#div` | `div()` | `rb_div()` | ✅ ported |  |
+| `Integer#divmod` | `divmod()` | `rb_divmod()` | ✅ ported |  |
 | `Integer#downto` | `downto()` | `rb_downto()` | ⚠️ ported (differs) | See `src/ruby-nice/number.js` |
 | `Integer#even?` | `isEven()` | `rb_even__q()` | ✅ ported |  |
 | `Integer#floor` | `floor()` | `rb_floor()` | ✅ ported |  |
+| `Integer#gcd` | `gcd()` | `rb_gcd()` | ✅ ported |  |
+| `Integer#gcdlcm` | `gcdlcm()` | `rb_gcdlcm()` | ✅ ported |  |
+| `Integer#lcm` | `lcm()` | `rb_lcm()` | ✅ ported |  |
+| `Integer#modulo` | `modulo()` | `rb_modulo()` | ✅ ported |  |
+| `Integer#next` | `next()` | `rb_next()` | ✅ ported |  |
 | `Integer#odd?` | `isOdd()` | `rb_odd__q()` | ✅ ported |  |
+| `Integer#ord` | `ord()` | `rb_ord()` | ✅ ported |  |
+| `Integer#pred` | `pred()` | `rb_pred()` | ✅ ported |  |
+| `Integer#remainder` | `remainder()` | `rb_remainder()` | ✅ ported |  |
 | `Integer#round` | `round()` | `rb_round()` | ⚠️ ported (differs) | See `src/ruby-nice/number.js` |
+| `Integer#succ` | `succ()` | `rb_succ()` | ✅ ported |  |
 | `Integer#times` | `timesWithIndex()` | `rb_times()` | ✅ ported |  |
+| `Integer#to_f` | `toF()` | `rb_to_f()` | ✅ ported |  |
+| `Integer#to_i` | `toI()` | `rb_to_i()` | ✅ ported |  |
 | `Integer#upto` | `upto()` | `rb_upto()` | ⚠️ ported (differs) | See `src/ruby-nice/number.js` |
 | `Integer#zero?` | `isZero()` | `rb_zero__q()` | ✅ ported |  |
-| `Integer#ceildiv` | `ceildiv()` | – | ❌ open |  |
-| `Integer#chr` | `chr()` | – | ❌ open |  |
-| `Integer#div` | `div()` | – | ❌ open |  |
-| `Integer#divmod` | `divmod()` | – | ❌ open |  |
-| `Integer#gcd` | `gcd()` | – | ❌ open |  |
-| `Integer#gcdlcm` | `gcdlcm()` | – | ❌ open |  |
-| `Integer#lcm` | `lcm()` | – | ❌ open |  |
-| `Integer#modulo` | `modulo()` | – | ❌ open |  |
-| `Integer#next` | `next()` | – | ❌ open |  |
-| `Integer#ord` | `ord()` | – | ❌ open |  |
-| `Integer#pred` | `pred()` | – | ❌ open |  |
-| `Integer#remainder` | `remainder()` | – | ❌ open |  |
-| `Integer#succ` | `succ()` | – | ❌ open |  |
-| `Integer#to_f` | `toF()` | – | ❌ open |  |
-| `Integer#to_i` | `toI()` | – | ❌ open |  |
 | `Integer#abs` | – | – | 🟰 native | `Math.abs()` |
 | `Integer#integer?` | – | – | 🟰 native | `Number.isInteger()` |
 | `Integer#magnitude` | – | – | 🟰 native | `Math.abs()` |
