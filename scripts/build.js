@@ -29,6 +29,7 @@ const release_header_template = `/**
 
 const core_source_files = [
     './src/ruby-nice/ruby-nice-class.js',
+    './src/ruby-nice/math.js',
     './src/ruby-nice/object.js',
     './src/ruby-nice/array.js',
     './src/ruby-nice/string.js',

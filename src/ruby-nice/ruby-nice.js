@@ -14,6 +14,7 @@ if (typeof module !== 'undefined' && module.exports) {
     exports.Env = require('./env');
     exports.File = require('./file');
     exports.FileUtils = require('./file-utils');
+    exports.Math = require('./math');
     exports.System = require('./system');
 }
 //<!-- /MODULE -->//

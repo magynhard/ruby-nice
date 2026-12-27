@@ -12,6 +12,7 @@ import cDir from '../ruby-nice/dir.js';
 import cEnv from '../ruby-nice/env.js';
 import cFile from '../ruby-nice/file.js';
 import cFileUtils from '../ruby-nice/file-utils.js';
+import cMath from '../ruby-nice/math.js';
 import cSystem from '../ruby-nice/system.js';
 
 export default cRubyNice;
@@ -21,4 +22,5 @@ export const Dir = cDir;
 export const Env = cEnv;
 export const File = cFile;
 export const FileUtils = cFileUtils;
+export const Math = cMath;
 export const System = cSystem;
