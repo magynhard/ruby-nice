@@ -1343,6 +1343,8 @@ describe('FileUtils (Milestone F)', function () {
                     () => FileUtils.compareFile('a', 'b'),
                     () => FileUtils.cmp('a', 'b'),
                     () => FileUtils.isIdentical('a', 'b'),
+                    () => FileUtils.compareStream(Buffer.alloc(0), Buffer.alloc(0)),
+                    () => FileUtils.copyStream(Buffer.alloc(0), { write() {} }),
                 ];
                 for (const fn of methods) {
                     expect(fn).toThrow('NotNode');
@@ -1350,6 +1352,122 @@ describe('FileUtils (Milestone F)', function () {
             } finally {
                 spy.mockRestore();
             }
+        });
+    });
+
+    describe('compareStream()', function () {
+        const makeChunkedReader = (buf, step) => {
+            let offset = 0;
+            return {
+                read() {
+                    if (offset >= buf.length) {
+                        return null;
+                    }
+                    const slice = buf.subarray(offset, Math.min(buf.length, offset + step));
+                    offset += slice.length;
+                    return slice;
+                },
+            };
+        };
+
+        it('compares Buffers, Uint8Arrays, file paths, file descriptors, and sync reader objects', function () {
+            const Fs = require('fs');
+            expect(FileUtils.compareStream(Buffer.from('abc'), Buffer.from('abc'))).toBe(true);
+            expect(FileUtils.compareStream(Buffer.from('abc'), Buffer.from('abd'))).toBe(false);
+            expect(FileUtils.compareStream(Buffer.alloc(0), Buffer.alloc(0))).toBe(true);
+            expect(FileUtils.compareStream(Buffer.from('abc'), Buffer.from('ab'))).toBe(false);
+            expect(FileUtils.compareStream(Buffer.from('ab'), Buffer.from('abc'))).toBe(false);
+
+            const u8 = new Uint8Array([97, 98, 99]);
+            expect(FileUtils.compareStream(u8, Buffer.from('abc'))).toBe(true);
+
+            const f1 = `${tmp.path}/s1.bin`;
+            const f2 = `${tmp.path}/s2.bin`;
+            const f3 = `${tmp.path}/s3.bin`;
+            Fs.writeFileSync(f1, Buffer.from('stream content'));
+            Fs.writeFileSync(f2, Buffer.from('stream content'));
+            Fs.writeFileSync(f3, Buffer.from('stream differs'));
+            expect(FileUtils.compareStream(f1, f2)).toBe(true);
+            expect(FileUtils.compareStream(f1, f3)).toBe(false);
+
+            const fd1 = Fs.openSync(f1, 'r');
+            const fd2 = Fs.openSync(f2, 'r');
+            try {
+                expect(FileUtils.compareStream(fd1, fd2)).toBe(true);
+            } finally {
+                Fs.closeSync(fd1);
+                Fs.closeSync(fd2);
+            }
+
+            // differing chunk sizes and string/Uint8Array return values
+            const big = Buffer.alloc(75000, 0x41);
+            big[70000] = 0x42;
+            const big_copy = Buffer.from(big);
+            const big_diff = Buffer.from(big);
+            big_diff[70000] = 0x43;
+            expect(FileUtils.compareStream(makeChunkedReader(big, 10000), makeChunkedReader(big_copy, 25000))).toBe(true);
+            expect(FileUtils.compareStream(makeChunkedReader(big, 10000), makeChunkedReader(big_diff, 25000))).toBe(false);
+
+            let sent_str = false;
+            const str_reader = { read: () => (sent_str ? null : ((sent_str = true), 'abc')) };
+            let sent_u8 = false;
+            const u8_reader = { read: () => (sent_u8 ? undefined : ((sent_u8 = true), new Uint8Array([97, 98, 99]))) };
+            expect(FileUtils.compareStream(str_reader, u8_reader)).toBe(true);
+        });
+
+        it('throws Ruby-style errors on invalid arguments or reader chunks', function () {
+            expect(() => FileUtils.compareStream(Buffer.from('a'))).toThrow(/^ArgumentError/);
+            expect(() => FileUtils.compareStream(null, Buffer.from('a'))).toThrow(/^TypeError/);
+            expect(() => FileUtils.compareStream(-1, Buffer.from('a'))).toThrow(/^TypeError/);
+            expect(() => FileUtils.compareStream(1.5, Buffer.from('a'))).toThrow(/^TypeError/);
+            expect(() => FileUtils.compareStream({ read: () => 42 }, Buffer.from('a'))).toThrow(/^TypeError/);
+        });
+    });
+
+    describe('copyStream()', function () {
+        it('copies synchronously from Buffer, Uint8Array, path, fd, and sync reader to path, fd, and sync writer', function () {
+            const Fs = require('fs');
+            const out_chunks = [];
+            const written_bytes = FileUtils.copyStream(Buffer.from('hello world'), {
+                write(chunk) {
+                    out_chunks.push(Buffer.from(chunk));
+                },
+            });
+            expect(written_bytes).toBe(11);
+            expect(Buffer.concat(out_chunks).toString('utf8')).toBe('hello world');
+
+            // empty stream
+            const empty_chunks = [];
+            expect(FileUtils.copyStream(Buffer.alloc(0), { write: (c) => empty_chunks.push(c) })).toBe(0);
+            expect(empty_chunks).toEqual([]);
+
+            // > 70 KiB multi-chunk file path -> file path
+            const src_path = `${tmp.path}/copy-src.bin`;
+            const dst_path = `${tmp.path}/copy-dst.bin`;
+            const payload = Buffer.alloc(75000, 0x5a);
+            payload[65536] = 0x21;
+            Fs.writeFileSync(src_path, payload);
+            expect(FileUtils.copyStream(src_path, dst_path)).toBe(75000);
+            expect(Buffer.compare(Fs.readFileSync(dst_path), payload)).toBe(0);
+
+            // fd -> fd
+            const dst_fd_path = `${tmp.path}/copy-fd.bin`;
+            const src_fd = Fs.openSync(src_path, 'r');
+            const dst_fd = Fs.openSync(dst_fd_path, 'w');
+            try {
+                expect(FileUtils.copyStream(src_fd, dst_fd)).toBe(75000);
+            } finally {
+                Fs.closeSync(src_fd);
+                Fs.closeSync(dst_fd);
+            }
+            expect(Buffer.compare(Fs.readFileSync(dst_fd_path), payload)).toBe(0);
+        });
+
+        it('throws Ruby-style errors on invalid arguments', function () {
+            expect(() => FileUtils.copyStream(Buffer.from('a'))).toThrow(/^ArgumentError/);
+            expect(() => FileUtils.copyStream(Buffer.from('a'), null)).toThrow(/^TypeError/);
+            expect(() => FileUtils.copyStream(Buffer.from('a'), -1)).toThrow(/^TypeError/);
+            expect(() => FileUtils.copyStream(null, { write() {} })).toThrow(/^TypeError/);
         });
     });
 });

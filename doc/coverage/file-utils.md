@@ -1,6 +1,6 @@
 # FileUtils Coverage Matrix
 
-Generated from Ruby 4.0 method list. **Ported:** 45 (39 exact, 6 differs) | **Open:** 2 | **Native:** 0 | **Not portable:** 6 | **Portable coverage:** 95.7%
+Generated from Ruby 4.0 method list. **Ported:** 47 (39 exact, 8 differs) | **Open:** 0 | **Native:** 0 | **Not portable:** 6 | **Portable coverage:** 100%
 
 | Ruby | JS | Ruby mirror | Status | Note |
 | --- | --- | --- | --- | --- |
@@ -12,9 +12,11 @@ Generated from Ruby 4.0 method list. **Ported:** 45 (39 exact, 6 differs) | **Op
 | `FileUtils.chown_R` | `chownR()` | – | ⚠️ ported (differs) | See `src/ruby-nice/file-utils.js` |
 | `FileUtils.cmp` | `cmp()` | – | ✅ ported |  |
 | `FileUtils.compare_file` | `compareFile()` | – | ✅ ported |  |
+| `FileUtils.compare_stream` | `compareStream()` | – | ⚠️ ported (differs) | See `src/ruby-nice/file-utils.js` |
 | `FileUtils.copy` | `copy()` | – | ✅ ported |  |
 | `FileUtils.copy_entry` | `copyEntry()` | – | ✅ ported |  |
 | `FileUtils.copy_file` | `copyFile()` | – | ✅ ported |  |
+| `FileUtils.copy_stream` | `copyStream()` | – | ⚠️ ported (differs) | See `src/ruby-nice/file-utils.js` |
 | `FileUtils.cp` | `cp()` | – | ✅ ported |  |
 | `FileUtils.cp_lr` | `cpLr()` | – | ✅ ported |  |
 | `FileUtils.cp_r` | `cpR()` | – | ✅ ported |  |
@@ -49,8 +51,6 @@ Generated from Ruby 4.0 method list. **Ported:** 45 (39 exact, 6 differs) | **Op
 | `FileUtils.symlink` | `symlink()` | – | ✅ ported |  |
 | `FileUtils.touch` | `touch()` | – | ✅ ported |  |
 | `FileUtils.uptodate?` | `isUptodate()` | – | ✅ ported |  |
-| `FileUtils.compare_stream` | `compareStream()` | – | ❌ open |  |
-| `FileUtils.copy_stream` | `copyStream()` | – | ❌ open |  |
 | `FileUtils.collect_method` | – | – | 🚫 not portable | Ruby FileUtils introspection |
 | `FileUtils.commands` | – | – | 🚫 not portable | Ruby FileUtils introspection |
 | `FileUtils.have_option?` | – | – | 🚫 not portable | Ruby FileUtils introspection |

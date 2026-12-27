@@ -52,6 +52,8 @@ For Node.js only, does not work inside a browser.
     * [.compareFile(a, b)](#FileUtils.compareFile) &rarr; <code>boolean</code>
     * [.cmp(a, b)](#FileUtils.cmp) &rarr; <code>boolean</code>
     * [.isIdentical(a, b)](#FileUtils.isIdentical) &rarr; <code>boolean</code>
+    * [.compareStream(a, b)](#FileUtils.compareStream) &rarr; <code>boolean</code>
+    * [.copyStream(src, dest)](#FileUtils.copyStream) &rarr; <code>number</code>
 
 <a name="FileUtils.pwd"></a>
 
@@ -973,4 +975,51 @@ Returns `true` if files `a` and `b` have identical byte-for-byte contents
 ```js
 FileUtils.isIdentical('a.txt', 'b.txt');
 // => true
+```
+<a name="FileUtils.compareStream"></a>
+
+### FileUtils.compareStream(a, b) &rarr; <code>boolean</code>
+Returns `true` if two synchronous streams have identical byte-for-byte contents, `false` otherwise.
+Accepts `Buffer`/`Uint8Array` instances, numeric file descriptors, file path strings, or
+objects implementing a synchronous `read(size)` method returning a `Buffer`/`Uint8Array`/`string`/`null`.
+
+**Difference to Ruby:** Node.js `Readable` streams are asynchronous; this method operates
+synchronously on buffers, numeric file descriptors, file paths, or sync `{ read(size) }` adapters.
+**See**: https://docs.ruby-lang.org/en/4.0/FileUtils.html#method-c-compare_stream  
+
+| Param | Type |
+| --- | --- |
+| a | <code>Buffer</code> \| <code>Uint8Array</code> \| <code>number</code> \| <code>string</code> \| <code>Object</code> | 
+| b | <code>Buffer</code> \| <code>Uint8Array</code> \| <code>number</code> \| <code>string</code> \| <code>Object</code> | 
+
+
+**Example**
+```js
+FileUtils.compareStream(Buffer.from('abc'), Buffer.from('abc'));
+// => true
+```
+<a name="FileUtils.copyStream"></a>
+
+### FileUtils.copyStream(src, dest) &rarr; <code>number</code>
+Copies all bytes synchronously from `src` to `dest` and returns the total number of bytes copied.
+`src` accepts a `Buffer`/`Uint8Array`, numeric file descriptor, file path string, or sync `{ read(size) }`
+object. `dest` accepts a numeric file descriptor, file path string, or sync `{ write(chunk) }` object.
+
+**Difference to Ruby:** Node.js streams are asynchronous; this method operates synchronously on
+buffers (readable), numeric file descriptors, file paths, or sync `{ read }` / `{ write }` adapters.
+
+**Returns**: <code>number</code> - total bytes copied  
+**See**: https://docs.ruby-lang.org/en/4.0/FileUtils.html#method-c-copy_stream  
+
+| Param | Type |
+| --- | --- |
+| src | <code>Buffer</code> \| <code>Uint8Array</code> \| <code>number</code> \| <code>string</code> \| <code>Object</code> | 
+| dest | <code>number</code> \| <code>string</code> \| <code>Object</code> | 
+
+
+**Example**
+```js
+const chunks = [];
+FileUtils.copyStream(Buffer.from('hello world'), { write: (c) => chunks.push(c) });
+// => 11
 ```

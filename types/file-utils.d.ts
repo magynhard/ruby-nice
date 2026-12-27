@@ -197,6 +197,14 @@ export declare class FileUtils {
     static compareFile(a: string, b: string): boolean;
     static cmp(a: string, b: string): boolean;
     static isIdentical(a: string, b: string): boolean;
+    static compareStream(
+        a: Uint8Array | number | string | { read(size: number): Uint8Array | string | null | undefined },
+        b: Uint8Array | number | string | { read(size: number): Uint8Array | string | null | undefined }
+    ): boolean;
+    static copyStream(
+        src: Uint8Array | number | string | { read(size: number): Uint8Array | string | null | undefined },
+        dest: number | string | { write(chunk: Uint8Array): any }
+    ): number;
 }
 
 export default FileUtils;

@@ -1682,6 +1682,219 @@ class FileUtils {
     }
 
     /**
+     * Returns `true` if two synchronous streams have identical byte-for-byte contents, `false` otherwise.
+     * Accepts `Buffer`/`Uint8Array` instances, numeric file descriptors, file path strings, or
+     * objects implementing a synchronous `read(size)` method returning a `Buffer`/`Uint8Array`/`string`/`null`.
+     *
+     * **Difference to Ruby:** Node.js `Readable` streams are asynchronous; this method operates
+     * synchronously on buffers, numeric file descriptors, file paths, or sync `{ read(size) }` adapters.
+     *
+     * @example
+     *
+     * FileUtils.compareStream(Buffer.from('abc'), Buffer.from('abc'));
+     * // => true
+     *
+     * @param {Buffer|Uint8Array|number|string|{read: function(number): (Buffer|Uint8Array|string|null|undefined)}} a
+     * @param {Buffer|Uint8Array|number|string|{read: function(number): (Buffer|Uint8Array|string|null|undefined)}} b
+     * @returns {boolean}
+     * @see https://docs.ruby-lang.org/en/4.0/FileUtils.html#method-c-compare_stream
+     */
+    static compareStream(a, b) {
+        const self = FileUtils;
+        RubyNice.ensureRunningInNodeJs();
+        self._assertArgs(arguments.length, 2);
+        const chunk_size = 65536;
+        let reader_a = null;
+        let reader_b = null;
+        try {
+            reader_a = self._openReadableStream(a);
+            reader_b = self._openReadableStream(b);
+            let rem_a = Buffer.alloc(0);
+            let rem_b = Buffer.alloc(0);
+            while (true) {
+                if (rem_a.length === 0) {
+                    rem_a = reader_a.read(chunk_size);
+                }
+                if (rem_b.length === 0) {
+                    rem_b = reader_b.read(chunk_size);
+                }
+                if (rem_a.length === 0 && rem_b.length === 0) {
+                    return true;
+                }
+                if (rem_a.length === 0 || rem_b.length === 0) {
+                    return false;
+                }
+                const min_len = Math.min(rem_a.length, rem_b.length);
+                if (Buffer.compare(rem_a.subarray(0, min_len), rem_b.subarray(0, min_len)) !== 0) {
+                    return false;
+                }
+                rem_a = rem_a.subarray(min_len);
+                rem_b = rem_b.subarray(min_len);
+            }
+        } finally {
+            if (reader_a !== null) {
+                reader_a.close();
+            }
+            if (reader_b !== null) {
+                reader_b.close();
+            }
+        }
+    }
+
+    /**
+     * Copies all bytes synchronously from `src` to `dest` and returns the total number of bytes copied.
+     * `src` accepts a `Buffer`/`Uint8Array`, numeric file descriptor, file path string, or sync `{ read(size) }`
+     * object. `dest` accepts a numeric file descriptor, file path string, or sync `{ write(chunk) }` object.
+     *
+     * **Difference to Ruby:** Node.js streams are asynchronous; this method operates synchronously on
+     * buffers (readable), numeric file descriptors, file paths, or sync `{ read }` / `{ write }` adapters.
+     *
+     * @example
+     *
+     * const chunks = [];
+     * FileUtils.copyStream(Buffer.from('hello world'), { write: (c) => chunks.push(c) });
+     * // => 11
+     *
+     * @param {Buffer|Uint8Array|number|string|{read: function(number): (Buffer|Uint8Array|string|null|undefined)}} src
+     * @param {number|string|{write: function(Buffer): any}} dest
+     * @returns {number} total bytes copied
+     * @see https://docs.ruby-lang.org/en/4.0/FileUtils.html#method-c-copy_stream
+     */
+    static copyStream(src, dest) {
+        const self = FileUtils;
+        RubyNice.ensureRunningInNodeJs();
+        self._assertArgs(arguments.length, 2);
+        const chunk_size = 65536;
+        let reader = null;
+        let writer = null;
+        let total_bytes = 0;
+        try {
+            reader = self._openReadableStream(src);
+            writer = self._openWritableStream(dest);
+            while (true) {
+                const chunk = reader.read(chunk_size);
+                if (chunk.length === 0) {
+                    return total_bytes;
+                }
+                writer.write(chunk);
+                total_bytes += chunk.length;
+            }
+        } finally {
+            if (reader !== null) {
+                reader.close();
+            }
+            if (writer !== null) {
+                writer.close();
+            }
+        }
+    }
+
+    /**
+     * @private
+     */
+    static _openReadableStream(source) {
+        if (Buffer.isBuffer(source) || ArrayBuffer.isView(source)) {
+            const buf = Buffer.isBuffer(source)
+                ? source
+                : Buffer.from(source.buffer, source.byteOffset, source.byteLength);
+            let offset = 0;
+            return {
+                read(size) {
+                    if (offset >= buf.length) {
+                        return Buffer.alloc(0);
+                    } else {
+                        const end = Math.min(buf.length, offset + size);
+                        const slice = buf.subarray(offset, end);
+                        offset = end;
+                        return slice;
+                    }
+                },
+                close() {},
+            };
+        } else if (typeof source === 'number' && Number.isInteger(source) && source >= 0) {
+            return {
+                read(size) {
+                    const buf = Buffer.allocUnsafe(size);
+                    const bytes = Fs.readSync(source, buf, 0, size, null);
+                    return bytes === 0 ? Buffer.alloc(0) : buf.subarray(0, bytes);
+                },
+                close() {},
+            };
+        } else if (typeof source === 'string') {
+            const fd = Fs.openSync(File.normalizePath(source), 'r');
+            return {
+                read(size) {
+                    const buf = Buffer.allocUnsafe(size);
+                    const bytes = Fs.readSync(fd, buf, 0, size, null);
+                    return bytes === 0 ? Buffer.alloc(0) : buf.subarray(0, bytes);
+                },
+                close() {
+                    Fs.closeSync(fd);
+                },
+            };
+        } else if (source !== null && typeof source === 'object' && typeof source.read === 'function') {
+            return {
+                read(size) {
+                    const chunk = source.read(size);
+                    if (chunk === null || chunk === undefined) {
+                        return Buffer.alloc(0);
+                    } else if (Buffer.isBuffer(chunk)) {
+                        return chunk;
+                    } else if (ArrayBuffer.isView(chunk)) {
+                        return Buffer.from(chunk.buffer, chunk.byteOffset, chunk.byteLength);
+                    } else if (typeof chunk === 'string') {
+                        return Buffer.from(chunk, 'utf8');
+                    } else {
+                        throw new Error(`TypeError (no implicit conversion of ${Typifier.getType(chunk)} into String)`);
+                    }
+                },
+                close() {},
+            };
+        } else {
+            throw new Error(`TypeError (no implicit conversion of ${Typifier.getType(source)} into IO)`);
+        }
+    }
+
+    /**
+     * @private
+     */
+    static _openWritableStream(target) {
+        if (typeof target === 'number' && Number.isInteger(target) && target >= 0) {
+            return {
+                write(chunk) {
+                    let offset = 0;
+                    while (offset < chunk.length) {
+                        offset += Fs.writeSync(target, chunk, offset, chunk.length - offset);
+                    }
+                },
+                close() {},
+            };
+        } else if (typeof target === 'string') {
+            const fd = Fs.openSync(File.normalizePath(target), 'w');
+            return {
+                write(chunk) {
+                    let offset = 0;
+                    while (offset < chunk.length) {
+                        offset += Fs.writeSync(fd, chunk, offset, chunk.length - offset);
+                    }
+                },
+                close() {
+                    Fs.closeSync(fd);
+                },
+            };
+        } else if (target !== null && typeof target === 'object' && typeof target.write === 'function') {
+            return {
+                write(chunk) {
+                    target.write(chunk);
+                },
+                close() {},
+            };
+        } else {
+            throw new Error(`TypeError (no implicit conversion of ${Typifier.getType(target)} into IO)`);
+        }
+    }
+
+    /**
      * @private
      */
     static _assertArgs(given, min, max) {
