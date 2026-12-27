@@ -659,6 +659,35 @@ describe('Object', function () {
             ['transformKeysObject', 'rb_transform_keys'],
             ['transformValuesObject', 'rb_transform_values'],
             ['fetchObject', 'rb_fetch'],
+            ['hasAnyObject', 'rb_any__q'],
+            ['assocObject', 'rb_assoc'],
+            ['rassocObject', 'rb_rassoc'],
+            ['clearObject', 'rb_clear'],
+            ['compactBangObject', 'rb_compact__b'],
+            ['deleteIfObject', 'rb_delete_if'],
+            ['keepIfObject', 'rb_keep_if'],
+            ['filterBangObject', 'rb_filter__b'],
+            ['filterBangObject', 'rb_select__b'],
+            ['rejectBangObject', 'rb_reject__b'],
+            ['eachObject', 'rb_each'],
+            ['eachPairObject', 'rb_each_pair'],
+            ['eachKeyObject', 'rb_each_key'],
+            ['eachValueObject', 'rb_each_value'],
+            ['fetchValuesObject', 'rb_fetch_values'],
+            ['flattenObject', 'rb_flatten'],
+            ['hasValueObject', 'rb_has_value__q'],
+            ['hasValueObject', 'rb_value__q'],
+            ['keyObject', 'rb_key'],
+            ['sizeObject', 'rb_size'],
+            ['sizeObject', 'rb_length'],
+            ['replaceObject', 'rb_replace'],
+            ['shiftObject', 'rb_shift'],
+            ['storeObject', 'rb_store'],
+            ['toHObject', 'rb_to_h'],
+            ['toSObject', 'rb_to_s'],
+            ['transformKeysBangObject', 'rb_transform_keys__b'],
+            ['transformValuesBangObject', 'rb_transform_values__b'],
+            ['valuesAtObject', 'rb_values_at'],
         ];
 
         it('registers every rb_* mirror with exact function identity and { writable: true, configurable: true, enumerable: false }', function () {
@@ -712,6 +741,299 @@ describe('Object', function () {
             RubyNice.definePatchMethod(mock_proto, 'digObject', 'dig', Object.prototype.digObject);
             expect(mock_proto.digObject).toBe(pre_existing);
             expect(mock_proto.rb_dig).toBe(Object.prototype.digObject);
+        });
+
+        it('keeps Array and String specialized rb_* methods intact alongside Object.prototype Hash mirrors', function () {
+            require('../src/ruby-nice/array.js');
+            require('../src/ruby-nice/string.js');
+            for (const name of [
+                'rb_any__q', 'rb_assoc', 'rb_clear', 'rb_compact__b', 'rb_delete_if', 'rb_each',
+                'rb_fetch_values', 'rb_filter__b', 'rb_flatten', 'rb_keep_if', 'rb_length',
+                'rb_rassoc', 'rb_reject__b', 'rb_replace', 'rb_select__b', 'rb_shift', 'rb_size',
+                'rb_to_h', 'rb_to_s', 'rb_values_at',
+            ]) {
+                expect(Array.prototype[name]).not.toBe(Object.prototype[name]);
+            }
+            for (const name of ['rb_clear', 'rb_length', 'rb_size', 'rb_to_s']) {
+                expect(String.prototype[name]).not.toBe(Object.prototype[name]);
+            }
+        });
+    });
+
+    describe('Hash Ruby 4.0 parity methods', function () {
+        it('hasAnyObject() and rb_any__q() match Ruby 4.0', function () {
+            expect({}.hasAnyObject()).toBe(false);
+            expect({ a: 1 }.hasAnyObject()).toBe(true);
+            expect({ a: false }.hasAnyObject()).toBe(true);
+            expect({ a: null }.hasAnyObject()).toBe(true);
+            expect({}.hasAnyObject(Array)).toBe(false);
+            expect({ a: 1 }.hasAnyObject(Array)).toBe(true);
+            expect({ a: 1, b: 2 }.hasAnyObject((k, v) => v === 2)).toBe(true);
+            expect({ a: 1, b: 2 }.hasAnyObject((k, v) => v > 5)).toBe(false);
+            expect({ a: 1, b: 2 }.hasAnyObject(['b', 2])).toBe(true);
+            expect({ a: 1 }.hasAnyObject(['a', 2])).toBe(false);
+            expect({ a: 1 }.hasAnyObject(['a', 1, 2])).toBe(false);
+            expect({ a: 1 }.hasAnyObject('nope')).toBe(false);
+            expect({ a: 1 }.rb_any__q(['a', 1])).toBe(true);
+            expect(() => [1].hasAnyObject()).toThrow(/^NoMethodError/);
+            expect(() => ({ a: 1 }).hasAnyObject(1, 2)).toThrow(/^ArgumentError/);
+        });
+
+        it('assocObject() and rassocObject() match Ruby 4.0 including deep equality', function () {
+            expect({ a: 1, b: 2 }.assocObject('b')).toEqual(['b', 2]);
+            expect({ a: 1, b: 2 }.assocObject('z')).toBe(null);
+            expect({ a: 1, b: 2 }.rb_assoc('a')).toEqual(['a', 1]);
+            const sym = Symbol('s');
+            expect({ [sym]: 9 }.assocObject(sym)).toEqual([sym, 9]);
+            expect({ a: 1, b: 2, c: 2 }.rassocObject(2)).toEqual(['b', 2]);
+            expect({ a: 1, b: 2 }.rassocObject(9)).toBe(null);
+            expect({ a: [1, { x: 2 }] }.rassocObject([1, { x: 2 }])).toEqual(['a', [1, { x: 2 }]]);
+            expect({ a: NaN }.rassocObject(NaN)).toEqual(['a', NaN]);
+            const d = new Date('2025-01-01T00:00:00Z');
+            expect({ a: d }.rassocObject(new Date('2025-01-01T00:00:00Z'))).toEqual(['a', d]);
+            expect({ a: 1 }.rb_rassoc(1)).toEqual(['a', 1]);
+            expect(() => [1].assocObject('a')).toThrow(/^NoMethodError/);
+            expect(() => ({ a: 1 }).assocObject()).toThrow(/^ArgumentError/);
+            expect(() => ({ a: 1 }).rassocObject()).toThrow(/^ArgumentError/);
+        });
+
+        it('clearObject() and compactBangObject() mutate in place', function () {
+            const obj = { a: 1, b: 2 };
+            expect(obj.clearObject()).toBe(obj);
+            expect(obj).toEqual({});
+            const obj2 = { x: 1 };
+            expect(obj2.rb_clear()).toBe(obj2);
+            expect(obj2).toEqual({});
+
+            const c1 = { a: 1, b: null, c: false, d: undefined };
+            expect(c1.compactBangObject()).toBe(c1);
+            expect(c1).toEqual({ a: 1, c: false });
+            expect(c1.compactBangObject()).toBe(null);
+            const c2 = { a: null, b: 2 };
+            expect(c2.rb_compact__b()).toBe(c2);
+            expect(c2).toEqual({ b: 2 });
+            expect(() => 'x'.clearObject()).toThrow(/^NoMethodError/);
+            expect(() => [1].compactBangObject()).toThrow(/^NoMethodError/);
+        });
+
+        it('deleteIfObject(), keepIfObject(), filterBangObject(), and rejectBangObject() match Ruby 4.0', function () {
+            const seen = [];
+            const d1 = { a: 1, b: 2 };
+            expect(d1.deleteIfObject((k) => { seen.push(k); return false; })).toBe(d1);
+            expect(seen).toEqual(['a', 'b']);
+            expect(d1).toEqual({ a: 1, b: 2 });
+            expect(d1.rb_delete_if((_k, v) => v === 2)).toBe(d1);
+            expect(d1).toEqual({ a: 1 });
+
+            const k1 = { a: 1, b: 2, c: 3 };
+            expect(k1.keepIfObject((_k, v) => v >= 2)).toBe(k1);
+            expect(k1).toEqual({ b: 2, c: 3 });
+            expect(k1.rb_keep_if((_k, v) => v >= 2)).toBe(k1);
+
+            const f1 = { a: 1, b: 2 };
+            expect(f1.filterBangObject((_k, v) => v > 1)).toBe(f1);
+            expect(f1).toEqual({ b: 2 });
+            expect(f1.filterBangObject((_k, v) => v > 1)).toBe(null);
+            const f2 = { a: 1, b: 2 };
+            expect(f2.rb_filter__b((_k, v) => v === 1)).toBe(f2);
+            expect(f2).toEqual({ a: 1 });
+            expect(f2.rb_select__b(() => true)).toBe(null);
+
+            const r1 = { a: 1, b: 2 };
+            expect(r1.rejectBangObject((_k, v) => v > 1)).toBe(r1);
+            expect(r1).toEqual({ a: 1 });
+            expect(r1.rejectBangObject((_k, v) => v > 1)).toBe(null);
+            const r2 = { a: 1, b: 2 };
+            expect(r2.rb_reject__b((_k, v) => v === 1)).toBe(r2);
+            expect(r2).toEqual({ b: 2 });
+
+            expect(() => ({ a: 1 }).deleteIfObject()).toThrow(/^ArgumentError/);
+            expect(() => ({ a: 1 }).keepIfObject('bad')).toThrow(/^TypeError/);
+            expect(() => ({ a: 1 }).filterBangObject()).toThrow(/^ArgumentError/);
+            expect(() => ({ a: 1 }).rejectBangObject(123)).toThrow(/^TypeError/);
+        });
+
+        it('eachObject(), eachPairObject(), eachKeyObject(), and eachValueObject() support break on false', function () {
+            const obj = { a: 1, b: 2, c: 3 };
+            const pairs = [];
+            expect(obj.eachObject((k, v, i) => { pairs.push([k, v, i]); if (i === 1) return false; })).toBe(obj);
+            expect(pairs).toEqual([['a', 1, 0], ['b', 2, 1]]);
+
+            const pairs2 = [];
+            expect(obj.eachPairObject((k, v, i) => { pairs2.push([k, v, i]); if (k === 'b') return false; })).toBe(obj);
+            expect(pairs2).toEqual([['a', 1, 0], ['b', 2, 1]]);
+            const pairs_rb = [];
+            expect(obj.rb_each((k, v) => pairs_rb.push([k, v]))).toBe(obj);
+            expect(pairs_rb).toEqual([['a', 1], ['b', 2], ['c', 3]]);
+            const pairs_rb2 = [];
+            expect(obj.rb_each_pair((k, v) => pairs_rb2.push([k, v]))).toBe(obj);
+            expect(pairs_rb2).toEqual([['a', 1], ['b', 2], ['c', 3]]);
+
+            const keys = [];
+            expect(obj.eachKeyObject((k, i) => { keys.push([k, i]); if (i === 1) return false; })).toBe(obj);
+            expect(keys).toEqual([['a', 0], ['b', 1]]);
+            const keys_rb = [];
+            expect(obj.rb_each_key((k) => keys_rb.push(k))).toBe(obj);
+            expect(keys_rb).toEqual(['a', 'b', 'c']);
+
+            const vals = [];
+            expect(obj.eachValueObject((v, i) => { vals.push([v, i]); if (i === 1) return false; })).toBe(obj);
+            expect(vals).toEqual([[1, 0], [2, 1]]);
+            const vals_rb = [];
+            expect(obj.rb_each_value((v) => vals_rb.push(v))).toBe(obj);
+            expect(vals_rb).toEqual([1, 2, 3]);
+
+            expect(() => ({ a: 1 }).eachObject()).toThrow(/^ArgumentError/);
+            expect(() => ({ a: 1 }).eachKeyObject(1)).toThrow(/^TypeError/);
+            expect(() => ({ a: 1 }).eachValueObject()).toThrow(/^ArgumentError/);
+        });
+
+        it('fetchValuesObject() and valuesAtObject() match Ruby 4.0', function () {
+            expect({}.fetchValuesObject()).toEqual([]);
+            expect({ a: 1, b: 2 }.fetchValuesObject('b', 'a')).toEqual([2, 1]);
+            expect({ a: 1, b: 2 }.fetchValuesObject('b', 'z', (k) => `missing:${k}`)).toEqual([2, 'missing:z']);
+            expect({ a: 1, b: 2 }.rb_fetch_values('a', 'b')).toEqual([1, 2]);
+            expect(() => ({ a: 1 }).fetchValuesObject('missing')).toThrow(/^KeyError \(key not found: "missing"\)/);
+            expect(() => [1].fetchValuesObject('a')).toThrow(/^NoMethodError/);
+
+            expect({ a: 1, b: 2 }.valuesAtObject('b', 'missing', 'a')).toEqual([2, null, 1]);
+            expect({ a: 1, b: 2 }.valuesAtObject()).toEqual([]);
+            expect({ a: 1, b: 2 }.rb_values_at('a', 'z')).toEqual([1, null]);
+            expect(() => [1].valuesAtObject('a')).toThrow(/^NoMethodError/);
+        });
+
+        it('flattenObject() matches Ruby 4.0 without flattening nested objects', function () {
+            const h = { a: 1, b: [2, [3, 4]] };
+            expect(h.flattenObject()).toEqual(['a', 1, 'b', [2, [3, 4]]]);
+            expect(h.flattenObject(0)).toEqual([['a', 1], ['b', [2, [3, 4]]]]);
+            expect(h.flattenObject(1)).toEqual(['a', 1, 'b', [2, [3, 4]]]);
+            expect(h.flattenObject(2)).toEqual(['a', 1, 'b', 2, [3, 4]]);
+            expect(h.flattenObject(-1)).toEqual(['a', 1, 'b', 2, 3, 4]);
+            expect(h.rb_flatten(2)).toEqual(['a', 1, 'b', 2, [3, 4]]);
+            expect({ a: { b: 1 }, c: [2, [3]] }.flattenObject(2)).toEqual(['a', { b: 1 }, 'c', 2, [3]]);
+            expect(() => h.flattenObject('x')).toThrow(/^TypeError/);
+            expect(() => h.flattenObject(null)).toThrow(/^TypeError/);
+            expect(() => h.flattenObject(Infinity)).toThrow(/^RangeError/);
+            expect(() => h.flattenObject(1, 2)).toThrow(/^ArgumentError/);
+        });
+
+        it('hasValueObject(), keyObject(), and sizeObject() match Ruby 4.0', function () {
+            const h = { a: 1, b: 2, c: 2, d: [10, 20] };
+            expect(h.hasValueObject(2)).toBe(true);
+            expect(h.hasValueObject(9)).toBe(false);
+            expect(h.hasValueObject([10, 20])).toBe(true);
+            expect(h.rb_has_value__q(1)).toBe(true);
+            expect(h.rb_value__q(2)).toBe(true);
+            expect(h.rb_value__q(9)).toBe(false);
+            expect(() => h.hasValueObject()).toThrow(/^ArgumentError/);
+
+            expect(h.keyObject(2)).toBe('b');
+            expect(h.keyObject(9)).toBe(null);
+            expect(h.keyObject([10, 20])).toBe('d');
+            expect(h.rb_key(1)).toBe('a');
+            expect(() => h.keyObject()).toThrow(/^ArgumentError/);
+
+            expect({}.sizeObject()).toBe(0);
+            expect(h.sizeObject()).toBe(4);
+            expect(h.rb_size()).toBe(4);
+            expect(h.rb_length()).toBe(4);
+            expect(() => [1, 2].sizeObject()).toThrow(/^NoMethodError/);
+        });
+
+        it('replaceObject(), shiftObject(), and storeObject() mutate safely', function () {
+            const h = { a: 1, b: 2 };
+            expect(h.replaceObject(h)).toBe(h);
+            expect(h).toEqual({ a: 1, b: 2 });
+            expect(h.replaceObject({ x: 9, y: 8 })).toBe(h);
+            expect(h).toEqual({ x: 9, y: 8 });
+            expect(h.rb_replace({ z: 7 })).toBe(h);
+            expect(h).toEqual({ z: 7 });
+            expect(() => h.replaceObject(123)).toThrow(/^TypeError/);
+            expect(() => h.replaceObject()).toThrow(/^ArgumentError/);
+
+            const s = { a: 1, b: 2 };
+            expect(s.shiftObject()).toEqual(['a', 1]);
+            expect(s).toEqual({ b: 2 });
+            expect(s.rb_shift()).toEqual(['b', 2]);
+            expect(s.shiftObject()).toBe(null);
+
+            const st = {};
+            expect(st.storeObject('b', 42)).toBe(42);
+            expect(st.rb_store('__proto__', 7)).toBe(7);
+            expect(Object.hasOwn(st, '__proto__')).toBe(true);
+            expect(st.b).toBe(42);
+            expect(() => st.storeObject('a')).toThrow(/^ArgumentError/);
+        });
+
+        it('toHObject() and toSObject() match Ruby 4.0 and guard cycles', function () {
+            const h = { a: 1, b: 2 };
+            expect(h.toHObject()).toBe(h);
+            expect(h.rb_to_h()).toBe(h);
+            expect(h.toHObject((k, v) => [k.toUpperCase(), v * 2])).toEqual({ A: 2, B: 4 });
+            expect(h.rb_to_h((k, v) => [`_${k}`, v])).toEqual({ _a: 1, _b: 2 });
+            expect(() => h.toHObject('bad')).toThrow(/^TypeError/);
+            expect(() => h.toHObject(() => 1)).toThrow(/^TypeError \(wrong element type/);
+            expect(() => h.toHObject(() => [1])).toThrow(/^ArgumentError \(element has wrong array length \(expected 2, was 1\)\)/);
+            expect(() => h.toHObject(() => {}, () => {})).toThrow(/^ArgumentError/);
+
+            expect({}.toSObject()).toBe('{}');
+            expect({ a: 1, b: 'hi', c: null, d: undefined, e: true, f: [1, 'x'], g: { h: 2 } }.toSObject())
+                .toBe('{"a" => 1, "b" => "hi", "c" => null, "d" => undefined, "e" => true, "f" => [1, "x"], "g" => {"h" => 2}}');
+            expect({ a: 1 }.rb_to_s()).toBe('{"a" => 1}');
+            const sym = Symbol('s');
+            expect({ a: sym }.toSObject()).toBe('{"a" => Symbol(s)}');
+            const cyc_obj = {};
+            cyc_obj.self = cyc_obj;
+            expect(cyc_obj.toSObject()).toBe('{"self" => {...}}');
+            const cyc_arr = [];
+            cyc_arr.push(cyc_arr);
+            expect({ a: cyc_arr }.toSObject()).toBe('{"a" => [[...]]}');
+
+            // circular equality guard in _rubyEqual
+            const a_eq = {};
+            a_eq.self = a_eq;
+            const b_eq = {};
+            b_eq.self = b_eq;
+            expect({ x: a_eq }.hasValueObject(b_eq)).toBe(true);
+            const arr_eq_1 = [];
+            arr_eq_1.push(arr_eq_1);
+            const arr_eq_2 = [];
+            arr_eq_2.push(arr_eq_2);
+            expect({ x: arr_eq_1 }.hasValueObject(arr_eq_2)).toBe(true);
+            expect({ x: { a: 1 } }.hasValueObject({ a: 1, b: 2 })).toBe(false);
+            expect({ x: [1] }.hasValueObject([1, 2])).toBe(false);
+            expect({ x: { a: 1 } }.hasValueObject({ b: 1 })).toBe(false);
+        });
+
+        it('transformKeysBangObject() and transformValuesBangObject() mutate in place', function () {
+            const empty = {};
+            expect(empty.transformKeysBangObject((k) => k.toUpperCase())).toBe(empty);
+            expect(empty).toEqual({});
+
+            const t1 = { a: 1, b: 2 };
+            expect(t1.transformKeysBangObject(() => 'a')).toBe(t1);
+            expect(t1).toEqual({ a: 2 });
+
+            const t2 = { a: 1, b: 2, c: 3 };
+            expect(t2.transformKeysBangObject({ a: 'x' }, (k) => `${k}!`)).toBe(t2);
+            expect(t2).toEqual({ x: 1, 'b!': 2, 'c!': 3 });
+
+            const t3 = { a: 1, b: 2 };
+            expect(t3.rb_transform_keys__b({ a: 'z' })).toBe(t3);
+            expect(t3).toEqual({ z: 1, b: 2 });
+
+            expect(() => ({ a: 1 }).transformKeysBangObject()).toThrow(/^ArgumentError/);
+            expect(() => ({ a: 1 }).transformKeysBangObject(123)).toThrow(/^TypeError/);
+            expect(() => ({ a: 1 }).transformKeysBangObject((k) => k, () => 'x')).toThrow(/^ArgumentError/);
+            expect(() => ({ a: 1 }).transformKeysBangObject({}, 'bad')).toThrow(/^TypeError/);
+
+            const v1 = { a: 1, b: 2 };
+            expect(v1.transformValuesBangObject((v) => v * 10)).toBe(v1);
+            expect(v1).toEqual({ a: 10, b: 20 });
+            expect(v1.rb_transform_values__b((v) => v + 1)).toBe(v1);
+            expect(v1).toEqual({ a: 11, b: 21 });
+            expect(() => v1.transformValuesBangObject()).toThrow(/^ArgumentError/);
+            expect(() => v1.transformValuesBangObject('bad')).toThrow(/^TypeError/);
         });
     });
 });

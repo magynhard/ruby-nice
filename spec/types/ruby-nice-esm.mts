@@ -54,6 +54,8 @@ const fu_cd_num: number = FileUtilsSub.cd('.');
 const fu_cd_res: string = FileUtils.cd('.', (d) => d);
 const fu_up: boolean = FileUtils.isUptodate('a', ['b']);
 const fu_cmp: boolean = FileUtils.cmp('a', 'b');
+const fu_cmp_stream: boolean = FileUtils.compareStream(new Uint8Array([97]), new Uint8Array([97]));
+const fu_copy_stream: number = FileUtils.copyStream(new Uint8Array([97]), { write: () => undefined });
 const fu_touch: string[] | null = FileUtils.touch(['a.txt'], { nocreate: true });
 const fu_lns: number | null = FileUtils.lnS('a', 'b');
 const fu_lns_arr: string[] | null = FileUtils.lnS(['a', 'b'], 'dir');
@@ -113,6 +115,34 @@ const tk_obj = { a: 1, b: 2 }.transformKeysObject((k) => k.toUpperCase());
 const tv_obj: { a: string; b: string } = { a: 1, b: 2 }.transformValuesObject((v) => String(v));
 const fetched_fn: () => number = obj_with_fn.fetchObject('fn');
 const fetched_fb: number | string = obj_with_fn.fetchObject('missing', 'fallback');
+const obj_has_any: boolean = { a: 1 }.hasAnyObject((_k, v) => v > 0);
+const obj_assoc: [string | symbol, any] | null = { a: 1 }.assocObject('a');
+const obj_rassoc: [string, any] | null = { a: 1 }.rassocObject(1);
+const obj_clear = { a: 1 }.clearObject();
+const obj_compact_b = { a: 1, b: null as number | null }.compactBangObject();
+const obj_del_if = { a: 1, b: 2 }.deleteIfObject((_k, v) => v > 1);
+const obj_keep_if = { a: 1, b: 2 }.keepIfObject((_k, v) => v > 1);
+const obj_filter_b = { a: 1, b: 2 }.filterBangObject((_k, v) => v > 1);
+const obj_reject_b = { a: 1, b: 2 }.rejectBangObject((_k, v) => v > 1);
+const obj_each = { a: 1 }.eachObject((_k, v) => v > 0);
+const obj_each_pair = { a: 1 }.eachPairObject((_k, v) => v > 0);
+const obj_each_key = { a: 1 }.eachKeyObject((k) => k.length > 0);
+const obj_each_val = { a: 1 }.eachValueObject((v) => v > 0);
+const obj_fetch_vals: any[] = { a: 1 }.fetchValuesObject('a', 'b', () => 0);
+const obj_flat: any[] = { a: [1, [2]] }.flattenObject(2);
+const obj_has_val: boolean = { a: 1 }.hasValueObject(1);
+const obj_val_q: boolean = { a: 1 }.rb_value__q(1);
+const obj_key: string | null = { a: 1 }.keyObject(1);
+const obj_size: number = { a: 1 }.sizeObject();
+const obj_len: number = { a: 1 }.rb_length();
+const obj_rep = { a: 1 }.replaceObject({ b: 2 });
+const obj_shift: [string, any] | null = { a: 1 }.shiftObject();
+const obj_store: number = ({} as Record<string, number>).storeObject('a', 42);
+const obj_to_h: Record<string, any> = { a: 1 }.toHObject((k, v) => [k.toUpperCase(), v]);
+const obj_to_s: string = { a: 1 }.toSObject();
+const obj_tk_b = { a: 1 }.transformKeysBangObject((k) => k.toUpperCase());
+const obj_tv_b = { a: 1 }.transformValuesBangObject((v) => v * 2);
+const obj_vals_at: any[] = { a: 1, b: 2 }.valuesAtObject('a', 'z');
 
 // World 1 Array + inherited Object overrides
 const nums: number[] = [1, 2, 3, 4];
@@ -138,6 +168,14 @@ const arr_rb_fetch: number = nums.rb_fetch(0);
 const arr_minmax: [number | null, number | null] = nums.minmax();
 const arr_maxby: number | null = nums.maxBy((n) => n);
 const arr_maxby_n: number[] = nums.maxBy(2, (n) => n);
+const arr_max: number | null = nums.getMax();
+const arr_max_n: number[] = nums.getMax(2);
+const arr_max_cmp: number | null = nums.getMax((a, b) => a - b);
+const arr_max_n_cmp: number[] = nums.rb_max(2, (a, b) => a - b);
+const arr_min: number | null = nums.getMin();
+const arr_min_n: number[] = nums.getMin(2);
+const arr_min_cmp: number | null = nums.getMin((a, b) => a - b);
+const arr_min_n_cmp: number[] = nums.rb_min(2, (a, b) => a - b);
 const arr_fm: number[] = nums.filterMap((n) => (n > 2 ? n * 10 : null));
 const arr_bsearch: number | null = nums.bsearch((n) => n >= 3);
 const arr_bsearch_idx: number | null = nums.bsearchIndex((n) => 3 - n);
@@ -253,6 +291,8 @@ void [
     fu_cd_res,
     fu_up,
     fu_cmp,
+    fu_cmp_stream,
+    fu_copy_stream,
     fu_touch,
     fu_lns,
     fu_lns_arr,
@@ -282,6 +322,34 @@ void [
     tv_obj,
     fetched_fn,
     fetched_fb,
+    obj_has_any,
+    obj_assoc,
+    obj_rassoc,
+    obj_clear,
+    obj_compact_b,
+    obj_del_if,
+    obj_keep_if,
+    obj_filter_b,
+    obj_reject_b,
+    obj_each,
+    obj_each_pair,
+    obj_each_key,
+    obj_each_val,
+    obj_fetch_vals,
+    obj_flat,
+    obj_has_val,
+    obj_val_q,
+    obj_key,
+    obj_size,
+    obj_len,
+    obj_rep,
+    obj_shift,
+    obj_store,
+    obj_to_h,
+    obj_to_s,
+    obj_tk_b,
+    obj_tv_b,
+    obj_vals_at,
     arr_first,
     arr_rb_first,
     arr_last,
@@ -304,6 +372,14 @@ void [
     arr_minmax,
     arr_maxby,
     arr_maxby_n,
+    arr_max,
+    arr_max_n,
+    arr_max_cmp,
+    arr_max_n_cmp,
+    arr_min,
+    arr_min_n,
+    arr_min_cmp,
+    arr_min_n_cmp,
     arr_fm,
     arr_bsearch,
     arr_bsearch_idx,
