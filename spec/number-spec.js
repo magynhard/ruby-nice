@@ -1,3 +1,12 @@
+const native_number_methods = {
+    toExponential: Number.prototype.toExponential,
+    toFixed: Number.prototype.toFixed,
+    toLocaleString: Number.prototype.toLocaleString,
+    toPrecision: Number.prototype.toPrecision,
+    toString: Number.prototype.toString,
+    valueOf: Number.prototype.valueOf,
+};
+
 describe('Number', function () {
     beforeEach(function () {
         // require inside, to make not available in other tests but only here in this file
@@ -472,6 +481,69 @@ describe('Number', function () {
             expect(() => (5).floor('1')).toThrow(new Error('TypeError (no implicit conversion of string into Integer)'));
             expect(() => (5).floor(-Infinity)).toThrow(new Error('RangeError (float -Inf out of range of integer)'));
             expect(() => (5).floor(NaN)).toThrow(new Error('RangeError (float NaN out of range of integer)'));
+        });
+    });
+
+    describe('rb_* mirrors, descriptors, and No-Override guard', function () {
+        const number_mirrors = [
+            ['timesWithIndex', 'rb_times'],
+            ['isEven', 'rb_even__q'],
+            ['isOdd', 'rb_odd__q'],
+            ['isZero', 'rb_zero__q'],
+            ['isPositive', 'rb_positive__q'],
+            ['isNegative', 'rb_negative__q'],
+            ['upto', 'rb_upto'],
+            ['downto', 'rb_downto'],
+            ['digits', 'rb_digits'],
+            ['round', 'rb_round'],
+            ['ceil', 'rb_ceil'],
+            ['floor', 'rb_floor'],
+        ];
+
+        it('registers every Number.prototype rb_* mirror with exact function identity and non-enumerable descriptor', function () {
+            for (const [js_name, rb_name] of number_mirrors) {
+                expect(Number.prototype[rb_name]).toBe(Number.prototype[js_name]);
+                for (const prop of [js_name, rb_name]) {
+                    const desc = Object.getOwnPropertyDescriptor(Number.prototype, prop);
+                    expect(desc).toBeDefined();
+                    expect(desc.writable).toBe(true);
+                    expect(desc.configurable).toBe(true);
+                    expect(desc.enumerable).toBe(false);
+                }
+            }
+        });
+
+        it('behaves identically through all Number rb_* mirrors', function () {
+            const times_out = [];
+            (3).rb_times((i) => times_out.push(i));
+            expect(times_out).toEqual([0, 1, 2]);
+            expect((4).rb_even__q()).toBe(true);
+            expect((3).rb_odd__q()).toBe(true);
+            expect((0).rb_zero__q()).toBe(true);
+            expect((1).rb_positive__q()).toBe(true);
+            expect((-1).rb_negative__q()).toBe(true);
+            const up = [];
+            (2).rb_upto(4, (i) => up.push(i));
+            expect(up).toEqual([2, 3, 4]);
+            const down = [];
+            (4).rb_downto(2, (i) => down.push(i));
+            expect(down).toEqual([4, 3, 2]);
+            expect((123).rb_digits()).toEqual([3, 2, 1]);
+            expect((-2.5).rb_round()).toBe(-3);
+            expect((1.234).rb_ceil(2)).toBe(1.24);
+            expect((1.239).rb_floor(2)).toBe(1.23);
+        });
+
+        it('leaves native Number.prototype methods 100% untouched and guards pre-existing direct properties', function () {
+            for (const [name, original] of Object.entries(native_number_methods)) {
+                expect(Number.prototype[name]).toBe(original);
+            }
+            const RubyNice = require('../src/ruby-nice/ruby-nice-class.js');
+            const pre_existing = function () { return 'native-round'; };
+            const mock_proto = { round: pre_existing };
+            RubyNice.definePatchMethod(mock_proto, 'round', 'round', Number.prototype.round);
+            expect(mock_proto.round).toBe(pre_existing);
+            expect(mock_proto.rb_round).toBe(Number.prototype.round);
         });
     });
 });

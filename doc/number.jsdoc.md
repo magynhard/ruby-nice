@@ -24,6 +24,8 @@ Loops n times
 
 Breaks if returning false
 
+**Ruby alias:** `rb_times()`
+
 **Returns**: [<code>Number</code>](#Number) - returns itself  
 **See**: https://docs.ruby-lang.org/en/4.0/Integer.html#method-i-times  
 
@@ -45,6 +47,8 @@ Breaks if returning false
 Returns `true` if the integer is even, `false` otherwise.
 
 Throws `NoMethodError` if called on a non-integer float, `NaN`, or `Infinity`.
+
+**Ruby alias:** `rb_even__q()`
 **See**: https://docs.ruby-lang.org/en/4.0/Integer.html#method-i-even-3F  
 
 **Example**
@@ -61,6 +65,8 @@ Throws `NoMethodError` if called on a non-integer float, `NaN`, or `Infinity`.
 Returns `true` if the integer is odd, `false` otherwise.
 
 Throws `NoMethodError` if called on a non-integer float, `NaN`, or `Infinity`.
+
+**Ruby alias:** `rb_odd__q()`
 **See**: https://docs.ruby-lang.org/en/4.0/Integer.html#method-i-odd-3F  
 
 **Example**
@@ -75,6 +81,8 @@ Throws `NoMethodError` if called on a non-integer float, `NaN`, or `Infinity`.
 
 ### number.isZero() &rarr; <code>boolean</code>
 Returns `true` if the number is zero (`0` or `-0`), `false` otherwise.
+
+**Ruby alias:** `rb_zero__q()`
 **See**
 
 - https://docs.ruby-lang.org/en/4.0/Integer.html#method-i-zero-3F
@@ -96,6 +104,8 @@ Returns `true` if the number is zero (`0` or `-0`), `false` otherwise.
 
 ### number.isPositive() &rarr; <code>boolean</code>
 Returns `true` if the number is strictly greater than `0`, `false` otherwise.
+
+**Ruby alias:** `rb_positive__q()`
 **See**: https://docs.ruby-lang.org/en/4.0/Float.html#method-i-positive-3F  
 
 **Example**
@@ -110,6 +120,8 @@ Returns `true` if the number is strictly greater than `0`, `false` otherwise.
 
 ### number.isNegative() &rarr; <code>boolean</code>
 Returns `true` if the number is strictly less than `0`, `false` otherwise.
+
+**Ruby alias:** `rb_negative__q()`
 **See**: https://docs.ruby-lang.org/en/4.0/Float.html#method-i-negative-3F  
 
 **Example**
@@ -129,6 +141,8 @@ Breaks if `loop_function` returns `false`.
 Throws `NoMethodError` if called on a non-integer float, `NaN`, or `Infinity`.
 
 **Difference to Ruby:** Requires `loop_function` (no Enumerator return) and always returns the starting integer even when breaking via `return false`.
+
+**Ruby alias:** `rb_upto()`
 
 **Returns**: <code>number</code> - returns starting integer  
 **See**: https://docs.ruby-lang.org/en/4.0/Integer.html#method-i-upto  
@@ -156,6 +170,8 @@ Throws `NoMethodError` if called on a non-integer float, `NaN`, or `Infinity`.
 
 **Difference to Ruby:** Requires `loop_function` (no Enumerator return) and always returns the starting integer even when breaking via `return false`.
 
+**Ruby alias:** `rb_downto()`
+
 **Returns**: <code>number</code> - returns starting integer  
 **See**: https://docs.ruby-lang.org/en/4.0/Integer.html#method-i-downto  
 
@@ -180,6 +196,8 @@ ordered from least-significant digit to most-significant digit.
 
 Throws `NoMethodError` for non-integers, `Math::DomainError` for negative integers,
 and `ArgumentError` if `base < 2`.
+
+**Ruby alias:** `rb_digits()`
 **See**: https://docs.ruby-lang.org/en/4.0/Integer.html#method-i-digits  
 
 | Param | Type | Default |
@@ -205,6 +223,8 @@ Throws `FloatDomainError` for `NaN`, `Infinity`, and `-Infinity` when `ndigits <
 Normalizes `-0` to `0`.
 
 **Difference to Ruby:** `half` keyword option is not supported (always rounds half away from zero); `-0` is normalized to `0`.
+
+**Ruby alias:** `rb_round()`
 **See**
 
 - https://docs.ruby-lang.org/en/4.0/Float.html#method-i-round
@@ -238,6 +258,8 @@ Returns the smallest number greater than or equal to `this` with a precision of 
 Throws `FloatDomainError` for `NaN`, `Infinity`, and `-Infinity` when `ndigits <= 0`
 (returns the special float unchanged when `ndigits > 0`).
 Normalizes `-0` to `0`.
+
+**Ruby alias:** `rb_ceil()`
 **See**
 
 - https://docs.ruby-lang.org/en/4.0/Float.html#method-i-ceil
@@ -268,6 +290,8 @@ Returns the largest number less than or equal to `this` with a precision of `ndi
 Throws `FloatDomainError` for `NaN`, `Infinity`, and `-Infinity` when `ndigits <= 0`
 (returns the special float unchanged when `ndigits > 0`).
 Normalizes `-0` to `0`.
+
+**Ruby alias:** `rb_floor()`
 **See**
 
 - https://docs.ruby-lang.org/en/4.0/Float.html#method-i-floor
