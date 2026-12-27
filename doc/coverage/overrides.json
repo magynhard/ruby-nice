@@ -351,5 +351,10 @@
       "values": "getValues",
       "empty?": "isEmpty"
     }
+  },
+  "Math": {
+    "native": {},
+    "not_portable": {},
+    "planned_names": {}
   }
 }

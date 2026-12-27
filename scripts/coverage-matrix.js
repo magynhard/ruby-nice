@@ -21,11 +21,16 @@ const CLASSES = [
     { name: 'Enumerable', file: 'enumerable.md', separator: '#' },
     { name: 'Integer', file: 'integer.md', separator: '#' },
     { name: 'Float', file: 'float.md', separator: '#' },
+    { name: 'Math', file: 'math.md', separator: '.' },
     { name: 'File', file: 'file.md', separator: '.' },
     { name: 'Dir', file: 'dir.md', separator: '.' },
     { name: 'FileUtils', file: 'file-utils.md', separator: '.' },
     { name: 'ENV', file: 'env.md', separator: '.' },
 ];
+
+const WORLD_1_CLASSES = new Set([
+    'String', 'Array', 'Hash', 'Enumerable', 'Integer', 'Float', 'Math',
+]);
 
 const IO_METHODS_FOR_FILE = new Set([
     'read', 'write', 'binread', 'binwrite', 'readlines', 'foreach', 'copy_stream',
@@ -66,6 +71,7 @@ function refreshRubyMethods() {
         '    "Enumerable" => Enumerable.public_instance_methods(false).map(&:to_s).sort,',
         '    "Integer" => Integer.public_instance_methods(false).map(&:to_s).sort,',
         '    "Float" => Float.public_instance_methods(false).map(&:to_s).sort,',
+        '    "Math" => Math.singleton_methods(false).map(&:to_s).sort,',
         '    "File" => (File.singleton_methods(false) | (IO.singleton_methods(false) & io_file_methods)).map(&:to_s).sort,',
         '    "Dir" => Dir.singleton_methods(false).map(&:to_s).sort,',
         '    "FileUtils" => FileUtils.singleton_methods(false).map(&:to_s).sort,',
@@ -129,6 +135,16 @@ function snakeToCamel(name) {
     return name.replace(/_([a-zA-Z0-9])/g, (_, ch) => ch.toUpperCase());
 }
 
+function toRubyMethodName(ruby_name) {
+    if (ruby_name.endsWith('?')) {
+        return `rb_${ruby_name.slice(0, -1)}__q`;
+    }
+    if (ruby_name.endsWith('!')) {
+        return `rb_${ruby_name.slice(0, -1)}__b`;
+    }
+    return `rb_${ruby_name}`;
+}
+
 function suggestJsName(ruby_class, ruby_method, planned_names) {
     if (planned_names && planned_names[ruby_method]) {
         return `${planned_names[ruby_method]}()`;
@@ -163,6 +179,8 @@ function buildClassMatrix(class_info, methods, ported, overrides) {
     const native = class_overrides.native || {};
     const not_portable = class_overrides.not_portable || {};
     const planned_names = class_overrides.planned_names || {};
+    const is_world_1 = WORLD_1_CLASSES.has(class_info.name);
+    const is_math = class_info.name === 'Math';
 
     const rows = [];
     const counts = { total: methods.length, ported: 0, ported_differs: 0, open: 0, native: 0, not_portable: 0 };
@@ -173,25 +191,48 @@ function buildClassMatrix(class_info, methods, ported, overrides) {
         const ported_info = ported.get(key);
 
         if (ported_info) {
+            let js_cell;
+            let ruby_mirror_cell = '–';
+            let note_prefix = '';
+
+            if (is_math) {
+                const is_native_math = Object.prototype.hasOwnProperty.call(globalThis.Math, method);
+                js_cell = is_native_math
+                    ? `\`RubyNice.Math.${ported_info.js_name}()\``
+                    : `\`RubyNice.Math.${ported_info.js_name}()\` / \`Math.${ported_info.js_name}()\``;
+                ruby_mirror_cell = `\`Math.${toRubyMethodName(method)}()\``;
+                note_prefix = is_native_math
+                    ? `Native \`Math.${method}()\` untouched`
+                    : 'Patched on `globalThis.Math`';
+            } else {
+                js_cell = `\`${ported_info.js_name}()\``;
+                if (is_world_1) {
+                    ruby_mirror_cell = `\`${toRubyMethodName(method)}()\``;
+                }
+            }
+
             if (ported_info.differs) {
                 counts.ported_differs += 1;
+                const differs_note = `See \`src/ruby-nice/${ported_info.file}\``;
                 rows.push({
                     ruby: ruby_label,
                     method,
-                    js: `\`${ported_info.js_name}()\``,
+                    js: js_cell,
+                    ruby_mirror: ruby_mirror_cell,
                     status_key: 'ported_differs',
                     status: '⚠️ ported (differs)',
-                    note: `See \`src/ruby-nice/${ported_info.file}\``,
+                    note: note_prefix ? `${note_prefix}. ${differs_note}` : differs_note,
                 });
             } else {
                 counts.ported += 1;
                 rows.push({
                     ruby: ruby_label,
                     method,
-                    js: `\`${ported_info.js_name}()\``,
+                    js: js_cell,
+                    ruby_mirror: ruby_mirror_cell,
                     status_key: 'ported',
                     status: '✅ ported',
-                    note: '',
+                    note: note_prefix,
                 });
             }
         } else if (Object.prototype.hasOwnProperty.call(native, method)) {
@@ -200,6 +241,7 @@ function buildClassMatrix(class_info, methods, ported, overrides) {
                 ruby: ruby_label,
                 method,
                 js: '–',
+                ruby_mirror: '–',
                 status_key: 'native',
                 status: '🟰 native',
                 note: `\`${native[method]}\``,
@@ -210,6 +252,7 @@ function buildClassMatrix(class_info, methods, ported, overrides) {
                 ruby: ruby_label,
                 method,
                 js: '–',
+                ruby_mirror: '–',
                 status_key: 'not_portable',
                 status: '🚫 not portable',
                 note: not_portable[method],
@@ -220,6 +263,7 @@ function buildClassMatrix(class_info, methods, ported, overrides) {
                 ruby: ruby_label,
                 method,
                 js: '–',
+                ruby_mirror: '–',
                 status_key: 'not_portable',
                 status: '🚫 not portable',
                 note: 'Ruby operator',
@@ -230,16 +274,19 @@ function buildClassMatrix(class_info, methods, ported, overrides) {
                 ruby: ruby_label,
                 method,
                 js: '–',
+                ruby_mirror: '–',
                 status_key: 'not_portable',
                 status: '🚫 not portable',
                 note: 'JS strings are immutable',
             });
         } else {
             counts.open += 1;
+            const suggested = suggestJsName(class_info.name, method, planned_names);
             rows.push({
                 ruby: ruby_label,
                 method,
-                js: `\`${suggestJsName(class_info.name, method, planned_names)}\``,
+                js: is_math ? `\`RubyNice.Math.${suggested}\`` : `\`${suggested}\``,
+                ruby_mirror: '–',
                 status_key: 'open',
                 status: '❌ open',
                 note: '',
@@ -264,9 +311,9 @@ function buildClassMatrix(class_info, methods, ported, overrides) {
         '',
         `Generated from Ruby 4.0 method list. **Ported:** ${total_ported} (${counts.ported} exact, ${counts.ported_differs} differs) | **Open:** ${counts.open} | **Native:** ${counts.native} | **Not portable:** ${counts.not_portable} | **Portable coverage:** ${pct}%`,
         '',
-        '| Ruby | JS | Status | Note |',
-        '| --- | --- | --- | --- |',
-        ...rows.map((row) => `| ${escapeCell(row.ruby)} | ${escapeCell(row.js)} | ${row.status} | ${escapeCell(row.note)} |`),
+        '| Ruby | JS | Ruby mirror | Status | Note |',
+        '| --- | --- | --- | --- | --- |',
+        ...rows.map((row) => `| ${escapeCell(row.ruby)} | ${escapeCell(row.js)} | ${escapeCell(row.ruby_mirror)} | ${row.status} | ${escapeCell(row.note)} |`),
         '',
     ];
 
