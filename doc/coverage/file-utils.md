@@ -1,56 +1,56 @@
 # FileUtils Coverage Matrix
 
-Generated from Ruby 4.0 method list. **Ported:** 8 (8 exact, 0 differs) | **Open:** 39 | **Native:** 0 | **Not portable:** 6 | **Portable coverage:** 17%
+Generated from Ruby 4.0 method list. **Ported:** 45 (39 exact, 6 differs) | **Open:** 2 | **Native:** 0 | **Not portable:** 6 | **Portable coverage:** 95.7%
 
 | Ruby | JS | Ruby mirror | Status | Note |
 | --- | --- | --- | --- | --- |
+| `FileUtils.cd` | `cd()` | – | ⚠️ ported (differs) | See `src/ruby-nice/file-utils.js` |
+| `FileUtils.chdir` | `chdir()` | – | ⚠️ ported (differs) | See `src/ruby-nice/file-utils.js` |
+| `FileUtils.chmod` | `chmod()` | – | ✅ ported |  |
+| `FileUtils.chmod_R` | `chmodR()` | – | ✅ ported |  |
+| `FileUtils.chown` | `chown()` | – | ⚠️ ported (differs) | See `src/ruby-nice/file-utils.js` |
+| `FileUtils.chown_R` | `chownR()` | – | ⚠️ ported (differs) | See `src/ruby-nice/file-utils.js` |
+| `FileUtils.cmp` | `cmp()` | – | ✅ ported |  |
+| `FileUtils.compare_file` | `compareFile()` | – | ✅ ported |  |
 | `FileUtils.copy` | `copy()` | – | ✅ ported |  |
+| `FileUtils.copy_entry` | `copyEntry()` | – | ✅ ported |  |
+| `FileUtils.copy_file` | `copyFile()` | – | ✅ ported |  |
 | `FileUtils.cp` | `cp()` | – | ✅ ported |  |
+| `FileUtils.cp_lr` | `cpLr()` | – | ✅ ported |  |
 | `FileUtils.cp_r` | `cpR()` | – | ✅ ported |  |
+| `FileUtils.getwd` | `getwd()` | – | ✅ ported |  |
+| `FileUtils.identical?` | `isIdentical()` | – | ✅ ported |  |
+| `FileUtils.install` | `install()` | – | ⚠️ ported (differs) | See `src/ruby-nice/file-utils.js` |
+| `FileUtils.link` | `link()` | – | ✅ ported |  |
+| `FileUtils.link_entry` | `linkEntry()` | – | ✅ ported |  |
+| `FileUtils.ln` | `ln()` | – | ✅ ported |  |
+| `FileUtils.ln_s` | `lnS()` | – | ✅ ported |  |
+| `FileUtils.ln_sf` | `lnSf()` | – | ✅ ported |  |
+| `FileUtils.ln_sr` | `lnSr()` | – | ✅ ported |  |
+| `FileUtils.makedirs` | `makedirs()` | – | ✅ ported |  |
+| `FileUtils.mkdir` | `mkdir()` | – | ✅ ported |  |
 | `FileUtils.mkdir_p` | `mkdirP()` | – | ✅ ported |  |
+| `FileUtils.mkpath` | `mkpath()` | – | ✅ ported |  |
 | `FileUtils.move` | `move()` | – | ✅ ported |  |
 | `FileUtils.mv` | `mv()` | – | ✅ ported |  |
+| `FileUtils.pwd` | `pwd()` | – | ✅ ported |  |
+| `FileUtils.remove` | `remove()` | – | ✅ ported |  |
+| `FileUtils.remove_dir` | `removeDir()` | – | ✅ ported |  |
+| `FileUtils.remove_entry` | `removeEntry()` | – | ✅ ported |  |
+| `FileUtils.remove_entry_secure` | `removeEntrySecure()` | – | ✅ ported |  |
+| `FileUtils.remove_file` | `removeFile()` | – | ✅ ported |  |
+| `FileUtils.rm` | `rm()` | – | ✅ ported |  |
+| `FileUtils.rm_f` | `rmF()` | – | ✅ ported |  |
 | `FileUtils.rm_r` | `rmR()` | – | ✅ ported |  |
 | `FileUtils.rm_rf` | `rmRf()` | – | ✅ ported |  |
-| `FileUtils.cd` | `cd()` | – | ❌ open |  |
-| `FileUtils.chdir` | `chdir()` | – | ❌ open |  |
-| `FileUtils.chmod` | `chmod()` | – | ❌ open |  |
-| `FileUtils.chmod_R` | `chmodR()` | – | ❌ open |  |
-| `FileUtils.chown` | `chown()` | – | ❌ open |  |
-| `FileUtils.chown_R` | `chownR()` | – | ❌ open |  |
-| `FileUtils.cmp` | `cmp()` | – | ❌ open |  |
-| `FileUtils.compare_file` | `compareFile()` | – | ❌ open |  |
+| `FileUtils.rmdir` | `rmdir()` | – | ✅ ported |  |
+| `FileUtils.rmtree` | `rmtree()` | – | ✅ ported |  |
+| `FileUtils.safe_unlink` | `safeUnlink()` | – | ⚠️ ported (differs) | See `src/ruby-nice/file-utils.js` |
+| `FileUtils.symlink` | `symlink()` | – | ✅ ported |  |
+| `FileUtils.touch` | `touch()` | – | ✅ ported |  |
+| `FileUtils.uptodate?` | `isUptodate()` | – | ✅ ported |  |
 | `FileUtils.compare_stream` | `compareStream()` | – | ❌ open |  |
-| `FileUtils.copy_entry` | `copyEntry()` | – | ❌ open |  |
-| `FileUtils.copy_file` | `copyFile()` | – | ❌ open |  |
 | `FileUtils.copy_stream` | `copyStream()` | – | ❌ open |  |
-| `FileUtils.cp_lr` | `cpLr()` | – | ❌ open |  |
-| `FileUtils.getwd` | `getwd()` | – | ❌ open |  |
-| `FileUtils.identical?` | `isIdentical()` | – | ❌ open |  |
-| `FileUtils.install` | `install()` | – | ❌ open |  |
-| `FileUtils.link` | `link()` | – | ❌ open |  |
-| `FileUtils.link_entry` | `linkEntry()` | – | ❌ open |  |
-| `FileUtils.ln` | `ln()` | – | ❌ open |  |
-| `FileUtils.ln_s` | `lnS()` | – | ❌ open |  |
-| `FileUtils.ln_sf` | `lnSf()` | – | ❌ open |  |
-| `FileUtils.ln_sr` | `lnSr()` | – | ❌ open |  |
-| `FileUtils.makedirs` | `makedirs()` | – | ❌ open |  |
-| `FileUtils.mkdir` | `mkdir()` | – | ❌ open |  |
-| `FileUtils.mkpath` | `mkpath()` | – | ❌ open |  |
-| `FileUtils.pwd` | `pwd()` | – | ❌ open |  |
-| `FileUtils.remove` | `remove()` | – | ❌ open |  |
-| `FileUtils.remove_dir` | `removeDir()` | – | ❌ open |  |
-| `FileUtils.remove_entry` | `removeEntry()` | – | ❌ open |  |
-| `FileUtils.remove_entry_secure` | `removeEntrySecure()` | – | ❌ open |  |
-| `FileUtils.remove_file` | `removeFile()` | – | ❌ open |  |
-| `FileUtils.rm` | `rm()` | – | ❌ open |  |
-| `FileUtils.rm_f` | `rmF()` | – | ❌ open |  |
-| `FileUtils.rmdir` | `rmdir()` | – | ❌ open |  |
-| `FileUtils.rmtree` | `rmtree()` | – | ❌ open |  |
-| `FileUtils.safe_unlink` | `safeUnlink()` | – | ❌ open |  |
-| `FileUtils.symlink` | `symlink()` | – | ❌ open |  |
-| `FileUtils.touch` | `touch()` | – | ❌ open |  |
-| `FileUtils.uptodate?` | `isUptodate()` | – | ❌ open |  |
 | `FileUtils.collect_method` | – | – | 🚫 not portable | Ruby FileUtils introspection |
 | `FileUtils.commands` | – | – | 🚫 not portable | Ruby FileUtils introspection |
 | `FileUtils.have_option?` | – | – | 🚫 not portable | Ruby FileUtils introspection |
