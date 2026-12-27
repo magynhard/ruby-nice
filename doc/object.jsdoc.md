@@ -49,7 +49,7 @@ Breaks if returning false
 
 ### object.mapObject(loop_function) &rarr; <code>Array.&lt;any&gt;</code>
 Maps over all first level elements of an object.
-The object gets deep cloned, to ensure references of sub objects are not preserved.
+Nested objects, functions, and symbols are passed by shallow reference.
 
 **Ruby alias:** `rb_map()`
 
@@ -71,8 +71,8 @@ The object gets deep cloned, to ensure references of sub objects are not preserv
 <a name="Object+filterObject"></a>
 
 ### object.filterObject(loop_function) &rarr; [<code>Object</code>](#Object)
-Filter over all first level elements of an object
-The object gets deep cloned, to ensure references of sub objects are not preserved.
+Filter over all first level elements of an object.
+Nested objects, functions, and symbols are preserved by shallow reference in the new object.
 
 **Ruby aliases:** `rb_filter()`, `rb_select()`
 

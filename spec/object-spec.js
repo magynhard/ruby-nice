@@ -87,14 +87,22 @@ describe('Object', function () {
             });
             expect(mapped_result).toEqual(['0:a:one','1:b:two','2:c:three','3:d:four','4:e:five']);
         });
-        it('does not have object references on map result', function () {
-            const sample = {a: 'one', object: { b: 1 }, c: 'three', d: 'four', e: 'five'};
-            const mapped_result = sample.mapObject((key, value, index) => {
-                const a = {};
-                return a[key] = value;
-            });
+        it('preserves shallow object, function, and symbol references without structuredClone', function () {
+            const fn = () => 42;
+            const sym = Symbol('s');
+            const nested = { b: 1 };
+            const sample = {a: 'one', object: nested, fn, sym};
+            const mapped_result = sample.mapObject((key, value) => value);
+            expect(mapped_result[1]).toBe(nested);
+            expect(mapped_result[2]).toBe(fn);
+            expect(mapped_result[3]).toBe(sym);
             mapped_result[1].b = 2;
-            expect(sample.object.b).toEqual(1);
+            expect(sample.object.b).toEqual(2);
+        });
+        it('Ruby: {a: 1, b: 2}.map { false } == [false, false] and handles __proto__ keys safely', function () {
+            expect({a: 1, b: 2}.mapObject(() => false)).toEqual([false, false]);
+            const with_proto = JSON.parse('{"__proto__": 1, "a": 2}');
+            expect(with_proto.mapObject((key, value, index) => [key, value, index])).toEqual([['__proto__', 1, 0], ['a', 2, 1]]);
         });
         it('throws NoMethodError on non-plain-object receivers', function () {
             class User {}
@@ -139,13 +147,33 @@ describe('Object', function () {
             });
             expect(filtered_result_2).toEqual({a: 'one', b: 'two', d: 'four'});
         });
-        it('does not have object references on filter result', function () {
-            const sample = {a: 'one', object: { b: 1 }, c: 'three', d: 'four', e: 'five'};
-            const filtered_result = sample.filterObject((key, value, index) => {
-                return key === 'object';
-            });
+        it('Ruby: {obj: nested}.select preserves shallow object, function, and symbol references (top-level result !== this)', function () {
+            const fn = () => 42;
+            const sym = Symbol('s');
+            const nested = { b: 1 };
+            const sample = {a: 'one', object: nested, fn, sym, drop: 'no'};
+            const filtered_result = sample.filterObject((key) => key !== 'drop');
+            expect(filtered_result).not.toBe(sample);
+            expect(filtered_result.object).toBe(nested);
+            expect(filtered_result.fn).toBe(fn);
+            expect(filtered_result.sym).toBe(sym);
             filtered_result.object.b = 2;
-            expect(sample.object.b).toEqual(1);
+            expect(sample.object.b).toEqual(2);
+        });
+        it('handles __proto__ keys safely without mutating Object prototype and treats false as predicate result', function () {
+            const sample = JSON.parse('{"__proto__": 1, "a": 2}');
+            const result = sample.filterObject((key) => key === '__proto__');
+            expect(Object.getPrototypeOf(result)).toBe(Object.prototype);
+            expect(Object.hasOwn(result, '__proto__')).toBe(true);
+            expect(result['__proto__']).toBe(1);
+            expect(Object.keys(result)).toEqual(['__proto__']);
+            const seen = [];
+            const empty = {a: 1, b: 2}.filterObject((key, value, index) => {
+                seen.push([key, value, index]);
+                return false;
+            });
+            expect(seen).toEqual([['a', 1, 0], ['b', 2, 1]]);
+            expect(empty).toEqual({});
         });
         it('throws NoMethodError on non-plain-object receivers', function () {
             class User {}

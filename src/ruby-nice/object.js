@@ -6,6 +6,7 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
 //<!-- /MODULE -->//
 
 //<!-- DOC -->//
+/* v8 ignore start */
 /**
  * out of scope function only for jsdoc documentation generation purpose
  */
@@ -36,7 +37,7 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
 
         /**
          * Maps over all first level elements of an object.
-         * The object gets deep cloned, to ensure references of sub objects are not preserved.
+         * Nested objects, functions, and symbols are passed by shallow reference.
          *
          * **Ruby alias:** `rb_map()`
          *
@@ -54,8 +55,8 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
         }
 
         /**
-         * Filter over all first level elements of an object
-         * The object gets deep cloned, to ensure references of sub objects are not preserved.
+         * Filter over all first level elements of an object.
+         * Nested objects, functions, and symbols are preserved by shallow reference in the new object.
          *
          * **Ruby aliases:** `rb_filter()`, `rb_select()`
          *
@@ -281,6 +282,7 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
         }
     }
 });
+/* v8 ignore stop */
 //<!-- /DOC -->//
 
 RubyNice.definePatchMethod(Object.prototype, 'eachWithIndex', 'each_with_index', function eachWithIndex(loop_function) {
@@ -325,13 +327,11 @@ RubyNice.definePatchMethod(Object.prototype, 'mapObject', 'map', function mapObj
         if (typeof loop_function !== 'function') {
             throw new Error(`TypeError (expected a function, got ${typeof loop_function})`);
         }
-        let result_array = [];
-        let index = 0;
-        const this_clone = structuredClone(this);
-        for (const [key, value] of Object.entries(this_clone)) {
-            const result = loop_function(key, value, index);
-            result_array.push(result);
-            ++index;
+        const result_array = [];
+        const own_keys = Object.keys(this);
+        for (let key_index = 0; key_index < own_keys.length; ++key_index) {
+            const key = own_keys[key_index];
+            result_array.push(loop_function(key, this[key], key_index));
         }
         return result_array;
     });
@@ -346,15 +346,19 @@ RubyNice.definePatchMethod(Object.prototype, 'filterObject', ['filter', 'select'
         if (typeof loop_function !== 'function') {
             throw new Error(`TypeError (expected a function, got ${typeof loop_function})`);
         }
-        let result_object = {};
-        let index = 0;
-        const this_clone = structuredClone(this);
-        for (const [key, value] of Object.entries(this_clone)) {
-            const result = loop_function(key, value, index);
-            if(result) {
-                result_object[key] = value;
+        const result_object = {};
+        const own_keys = Object.keys(this);
+        for (let key_index = 0; key_index < own_keys.length; ++key_index) {
+            const key = own_keys[key_index];
+            const value = this[key];
+            if (loop_function(key, value, key_index)) {
+                Object.defineProperty(result_object, key, {
+                    value,
+                    writable: true,
+                    enumerable: true,
+                    configurable: true,
+                });
             }
-            ++index;
         }
         return result_object;
     });
