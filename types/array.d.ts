@@ -24,11 +24,27 @@ declare global {
         flattenBang(level?: number): this | null;
         rb_flatten__b(level?: number): this | null;
 
-        getMax(): number | null;
-        rb_max(): number | null;
+        getMax(): T | null;
+        getMax(n: null): T | null;
+        getMax(comparator: (a: T, b: T) => number): T | null;
+        getMax(n: null, comparator: (a: T, b: T) => number): T | null;
+        getMax(n: number, comparator?: (a: T, b: T) => number): T[];
+        rb_max(): T | null;
+        rb_max(n: null): T | null;
+        rb_max(comparator: (a: T, b: T) => number): T | null;
+        rb_max(n: null, comparator: (a: T, b: T) => number): T | null;
+        rb_max(n: number, comparator?: (a: T, b: T) => number): T[];
 
-        getMin(): number | null;
-        rb_min(): number | null;
+        getMin(): T | null;
+        getMin(n: null): T | null;
+        getMin(comparator: (a: T, b: T) => number): T | null;
+        getMin(n: null, comparator: (a: T, b: T) => number): T | null;
+        getMin(n: number, comparator?: (a: T, b: T) => number): T[];
+        rb_min(): T | null;
+        rb_min(n: null): T | null;
+        rb_min(comparator: (a: T, b: T) => number): T | null;
+        rb_min(n: null, comparator: (a: T, b: T) => number): T | null;
+        rb_min(n: number, comparator?: (a: T, b: T) => number): T[];
 
         maxBy(key_function: (elem: T) => any): T | null;
         maxBy(n: number, key_function: (elem: T) => any): T[];

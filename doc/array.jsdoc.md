@@ -9,8 +9,8 @@ RubyNice version to add methods directly to the class by monkey patching
     * [.flattenBang([level])](#Array+flattenBang) &rarr; <code>Array.&lt;any&gt;</code> \| <code>null</code>
     * [.getFirst()](#Array+getFirst) &rarr; <code>any</code>
     * [.getLast()](#Array+getLast) &rarr; <code>any</code>
-    * [.getMax()](#Array+getMax) &rarr; <code>number</code> \| <code>null</code>
-    * [.getMin()](#Array+getMin) &rarr; <code>number</code> \| <code>null</code>
+    * [.getMax([n_or_cmp], [comparator])](#Array+getMax) &rarr; <code>any</code>
+    * [.getMin([n_or_cmp], [comparator])](#Array+getMin) &rarr; <code>any</code>
     * [.maxBy(n_or_fn, [key_function])](#Array+maxBy) &rarr; <code>any</code>
     * [.minBy(n_or_fn, [key_function])](#Array+minBy) &rarr; <code>any</code>
     * [.minmax([comparator])](#Array+minmax) &rarr; <code>Array.&lt;any&gt;</code>
@@ -219,31 +219,57 @@ Returns the last element of the array
 ```
 <a name="Array+getMax"></a>
 
-### array.getMax() &rarr; <code>number</code> \| <code>null</code>
-Returns the max element of the array. All values must be of type number.
+### array.getMax([n_or_cmp], [comparator]) &rarr; <code>any</code>
+Returns the max element of the array, or the top `n` elements in descending order.
+Accepts an optional count `n` and/or comparator callback `(a, b) => number`.
 
 **Ruby alias:** `rb_max()`
 
-**Returns**: <code>number</code> \| <code>null</code> - returns null if array is empty  
-**See**: https://docs.ruby-lang.org/en/4.0/Array.html#method-i-max  
+**Returns**: <code>any</code> - max element, array of top `n` elements, `null` if empty (without `n`), or `[]` (with `n`)  
+**See**
+
+- https://docs.ruby-lang.org/en/4.0/Array.html#method-i-max
+- https://docs.ruby-lang.org/en/4.0/Enumerable.html#method-i-max
+
+
+| Param | Type | Description |
+| --- | --- | --- |
+| [n_or_cmp] | <code>number</code> \| <code>null</code> \| <code>function</code> | optional element count or comparator |
+| [comparator] | <code>function</code> | optional comparator returning negative, zero, or positive |
+
 
 **Example**
 ```js
 [3,7,2].getMax() // => 7
+     [3,7,2].getMax(2) // => [7, 3]
+     ['a', 'ccc', 'bb'].getMax((a, b) => a.length - b.length) // => 'ccc'
 ```
 <a name="Array+getMin"></a>
 
-### array.getMin() &rarr; <code>number</code> \| <code>null</code>
-Returns the min element of the array. All values must be of type number.
+### array.getMin([n_or_cmp], [comparator]) &rarr; <code>any</code>
+Returns the min element of the array, or the bottom `n` elements in ascending order.
+Accepts an optional count `n` and/or comparator callback `(a, b) => number`.
 
 **Ruby alias:** `rb_min()`
 
-**Returns**: <code>number</code> \| <code>null</code> - returns null if array is empty  
-**See**: https://docs.ruby-lang.org/en/4.0/Array.html#method-i-min  
+**Returns**: <code>any</code> - min element, array of bottom `n` elements, `null` if empty (without `n`), or `[]` (with `n`)  
+**See**
+
+- https://docs.ruby-lang.org/en/4.0/Array.html#method-i-min
+- https://docs.ruby-lang.org/en/4.0/Enumerable.html#method-i-min
+
+
+| Param | Type | Description |
+| --- | --- | --- |
+| [n_or_cmp] | <code>number</code> \| <code>null</code> \| <code>function</code> | optional element count or comparator |
+| [comparator] | <code>function</code> | optional comparator returning negative, zero, or positive |
+
 
 **Example**
 ```js
 [3,7,2,9].getMin() // => 2
+     [3,7,2,9].getMin(2) // => [2, 3]
+     ['a', 'ccc', 'bb'].getMin((a, b) => a.length - b.length) // => 'a'
 ```
 <a name="Array+maxBy"></a>
 

@@ -1,6 +1,6 @@
 # Enumerable Coverage Matrix
 
-Generated from Ruby 4.0 method list. **Ported:** 47 (31 exact, 16 differs) | **Open:** 2 | **Native:** 10 | **Not portable:** 2 | **Portable coverage:** 95.9%
+Generated from Ruby 4.0 method list. **Ported:** 49 (33 exact, 16 differs) | **Open:** 0 | **Native:** 10 | **Not portable:** 2 | **Portable coverage:** 100%
 
 | Ruby | JS | Ruby mirror | Status | Note |
 | --- | --- | --- | --- | --- |
@@ -28,8 +28,10 @@ Generated from Ruby 4.0 method list. **Ported:** 47 (31 exact, 16 differs) | **O
 | `Enumerable#group_by` | `groupBy()` | `rb_group_by()` | ⚠️ ported (differs) | See `src/ruby-nice/array.js` |
 | `Enumerable#inject` | `rb_inject()` | `rb_inject()` | ✅ ported |  |
 | `Enumerable#map` | `mapObject()` | `rb_map()` | ✅ ported |  |
+| `Enumerable#max` | `getMax()` | `rb_max()` | ✅ ported |  |
 | `Enumerable#max_by` | `maxBy()` | `rb_max_by()` | ✅ ported |  |
 | `Enumerable#member?` | `rb_member__q()` | `rb_member__q()` | ⚠️ ported (differs) | See `src/ruby-nice/array.js` |
+| `Enumerable#min` | `getMin()` | `rb_min()` | ✅ ported |  |
 | `Enumerable#min_by` | `minBy()` | `rb_min_by()` | ✅ ported |  |
 | `Enumerable#minmax` | `minmax()` | `rb_minmax()` | ✅ ported |  |
 | `Enumerable#minmax_by` | `minmaxBy()` | `rb_minmax_by()` | ✅ ported |  |
@@ -51,8 +53,6 @@ Generated from Ruby 4.0 method list. **Ported:** 47 (31 exact, 16 differs) | **O
 | `Enumerable#to_h` | `toH()` | `rb_to_h()` | ⚠️ ported (differs) | See `src/ruby-nice/array.js` |
 | `Enumerable#uniq` | `uniq()` | `rb_uniq()` | ⚠️ ported (differs) | See `src/ruby-nice/array.js` |
 | `Enumerable#zip` | `zip()` | `rb_zip()` | ⚠️ ported (differs) | See `src/ruby-nice/array.js` |
-| `Enumerable#max` | `max()` | – | ❌ open |  |
-| `Enumerable#min` | `min()` | – | ❌ open |  |
 | `Enumerable#all?` | – | – | 🟰 native | `Array#every()` |
 | `Enumerable#any?` | – | – | 🟰 native | `Array#some()` |
 | `Enumerable#collect` | – | – | 🟰 native | `Array#map()` |

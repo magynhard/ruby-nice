@@ -136,11 +136,45 @@ describe('Array', function () {
         require('../src/ruby-nice/array.js');
     });
     describe('getMax()', function () {
-        it('returns the max element in array', function () {
+        it('returns the max element in array ([2,55,77,13,0].max => 77)', function () {
             expect([2,55,77,13,0].getMax()).toEqual(77);
+            expect([2,55,77,13,0].rb_max()).toEqual(77);
         });
-        it('returns null when empty array', function () {
+        it('returns null when empty array ([].max => null)', function () {
             expect([].getMax()).toEqual(null);
+            expect([].rb_max()).toEqual(null);
+        });
+        it('handles strings, single NaN, and null count like Ruby 4.0', function () {
+            expect(['b', 'c', 'a'].getMax()).toBe('c');
+            expect(Number.isNaN([NaN].getMax())).toBe(true);
+            expect([1, 2].getMax(null)).toBe(2);
+            expect([].getMax(null)).toBe(null);
+            expect([1, 2].getMax(null, (a, b) => b - a)).toBe(1);
+        });
+        it('returns top n elements for integer count ([3,1,2].max(2) => [3,2])', function () {
+            expect([3, 1, 2].getMax(2)).toEqual([3, 2]);
+            expect([3, 1, 2, 3].getMax(3)).toEqual([3, 3, 2]);
+            expect([1, 2, 3].getMax(1.9)).toEqual([3]);
+            expect([3, 1, 2].getMax(0)).toEqual([]);
+            expect([].getMax(2)).toEqual([]);
+            expect([].getMax(0)).toEqual([]);
+            expect([3, 1, 2].rb_max(2)).toEqual([3, 2]);
+        });
+        it('supports comparator callbacks with and without n', function () {
+            expect(['a', 'ccc', 'bb'].getMax((a, b) => a.length - b.length)).toBe('ccc');
+            expect(['a', 'ccc', 'bb'].getMax(2, (a, b) => a.length - b.length)).toEqual(['ccc', 'bb']);
+            expect(['aa', 'b', 'cc', 'd'].getMax(2, (a, b) => a.length - b.length)).toEqual(['aa', 'cc']);
+            expect(['a', 'ccc', 'bb'].rb_max(2, (a, b) => a.length - b.length)).toEqual(['ccc', 'bb']);
+            expect([].getMax((a, b) => a - b)).toBe(null);
+            expect([].getMax(2, (a, b) => a - b)).toEqual([]);
+        });
+        it('throws Ruby-style errors on invalid arguments', function () {
+            expect(() => [1, 2].getMax(-1)).toThrow(/^ArgumentError \(negative size \(-1\)\)/);
+            expect(() => [1, 2].getMax('x')).toThrow(/^TypeError/);
+            expect(() => [1, 2].getMax(1, 'not-a-fn')).toThrow(/^TypeError/);
+            expect(() => [1, 2].getMax(1, (a, b) => a - b, 'extra')).toThrow(/^ArgumentError \(wrong number of arguments \(given 3, expected 0\.\.2\)\)/);
+            expect(() => [1, 'a'].getMax()).toThrow(/^ArgumentError/);
+            expect(() => [1, 2].getMax(() => null)).toThrow(/^ArgumentError/);
         });
     });
 });
@@ -152,11 +186,45 @@ describe('Array', function () {
         require('../src/ruby-nice/array.js');
     });
     describe('getMin()', function () {
-        it('returns the max element in array', function () {
+        it('returns the min element in array ([2,55,1,13,3].min => 1)', function () {
             expect([2,55,1,13,3].getMin()).toEqual(1);
+            expect([2,55,1,13,3].rb_min()).toEqual(1);
         });
-        it('returns null when empty array', function () {
+        it('returns null when empty array ([].min => null)', function () {
             expect([].getMin()).toEqual(null);
+            expect([].rb_min()).toEqual(null);
+        });
+        it('handles strings, single NaN, and null count like Ruby 4.0', function () {
+            expect(['b', 'c', 'a'].getMin()).toBe('a');
+            expect(Number.isNaN([NaN].getMin())).toBe(true);
+            expect([1, 2].getMin(null)).toBe(1);
+            expect([].getMin(null)).toBe(null);
+            expect([1, 2].getMin(null, (a, b) => b - a)).toBe(2);
+        });
+        it('returns bottom n elements for integer count ([3,1,2].min(2) => [1,2])', function () {
+            expect([3, 1, 2].getMin(2)).toEqual([1, 2]);
+            expect([3, 1, 2, 1].getMin(3)).toEqual([1, 1, 2]);
+            expect([1, 2, 3].getMin(1.9)).toEqual([1]);
+            expect([3, 1, 2].getMin(0)).toEqual([]);
+            expect([].getMin(2)).toEqual([]);
+            expect([].getMin(0)).toEqual([]);
+            expect([3, 1, 2].rb_min(2)).toEqual([1, 2]);
+        });
+        it('supports comparator callbacks with and without n', function () {
+            expect(['a', 'ccc', 'bb'].getMin((a, b) => a.length - b.length)).toBe('a');
+            expect(['a', 'ccc', 'bb'].getMin(2, (a, b) => a.length - b.length)).toEqual(['a', 'bb']);
+            expect(['aa', 'b', 'cc', 'd'].getMin(2, (a, b) => a.length - b.length)).toEqual(['b', 'd']);
+            expect(['a', 'ccc', 'bb'].rb_min(2, (a, b) => a.length - b.length)).toEqual(['a', 'bb']);
+            expect([].getMin((a, b) => a - b)).toBe(null);
+            expect([].getMin(2, (a, b) => a - b)).toEqual([]);
+        });
+        it('throws Ruby-style errors on invalid arguments', function () {
+            expect(() => [1, 2].getMin(-1)).toThrow(/^ArgumentError \(negative size \(-1\)\)/);
+            expect(() => [1, 2].getMin('x')).toThrow(/^TypeError/);
+            expect(() => [1, 2].getMin(1, 'not-a-fn')).toThrow(/^TypeError/);
+            expect(() => [1, 2].getMin(1, (a, b) => a - b, 'extra')).toThrow(/^ArgumentError \(wrong number of arguments \(given 3, expected 0\.\.2\)\)/);
+            expect(() => [1, 'a'].getMin()).toThrow(/^ArgumentError/);
+            expect(() => [1, 2].getMin(() => null)).toThrow(/^ArgumentError/);
         });
     });
 });

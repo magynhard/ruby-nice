@@ -103,31 +103,43 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
         }
 
         /**
-         * Returns the max element of the array. All values must be of type number.
+         * Returns the max element of the array, or the top `n` elements in descending order.
+         * Accepts an optional count `n` and/or comparator callback `(a, b) => number`.
          *
          * **Ruby alias:** `rb_max()`
          *
          * @example
          *      [3,7,2].getMax() // => 7
+         *      [3,7,2].getMax(2) // => [7, 3]
+         *      ['a', 'ccc', 'bb'].getMax((a, b) => a.length - b.length) // => 'ccc'
          *
-         * @returns {number|null} returns null if array is empty
+         * @param {number|null|function(any, any): number} [n_or_cmp] optional element count or comparator
+         * @param {function(any, any): number} [comparator] optional comparator returning negative, zero, or positive
+         * @returns {any} max element, array of top `n` elements, `null` if empty (without `n`), or `[]` (with `n`)
          * @see https://docs.ruby-lang.org/en/4.0/Array.html#method-i-max
+         * @see https://docs.ruby-lang.org/en/4.0/Enumerable.html#method-i-max
          */
-        getMax() {
+        getMax(n_or_cmp, comparator) {
         }
 
         /**
-         * Returns the min element of the array. All values must be of type number.
+         * Returns the min element of the array, or the bottom `n` elements in ascending order.
+         * Accepts an optional count `n` and/or comparator callback `(a, b) => number`.
          *
          * **Ruby alias:** `rb_min()`
          *
          * @example
          *      [3,7,2,9].getMin() // => 2
+         *      [3,7,2,9].getMin(2) // => [2, 3]
+         *      ['a', 'ccc', 'bb'].getMin((a, b) => a.length - b.length) // => 'a'
          *
-         * @returns {number|null} returns null if array is empty
+         * @param {number|null|function(any, any): number} [n_or_cmp] optional element count or comparator
+         * @param {function(any, any): number} [comparator] optional comparator returning negative, zero, or positive
+         * @returns {any} min element, array of bottom `n` elements, `null` if empty (without `n`), or `[]` (with `n`)
          * @see https://docs.ruby-lang.org/en/4.0/Array.html#method-i-min
+         * @see https://docs.ruby-lang.org/en/4.0/Enumerable.html#method-i-min
          */
-        getMin() {
+        getMin(n_or_cmp, comparator) {
         }
 
         /**
@@ -2301,12 +2313,74 @@ var {
         }
     });
 
-    RubyNice.definePatchMethod(Array.prototype, 'getMax', 'max', function getMax() {
-        return this.length === 0 ? null : Math.max(...this);
+    function _selectExtreme(arr, direction, args) {
+        if (args.length > 2) {
+            throw new Error(`ArgumentError (wrong number of arguments (given ${args.length}, expected 0..2))`);
+        }
+        const n_or_cmp = args[0];
+        let has_count = false;
+        let count = 0;
+        let cmp = null;
+
+        if (args.length === 1) {
+            if (typeof n_or_cmp === 'function') {
+                cmp = n_or_cmp;
+            } else if (n_or_cmp !== null && n_or_cmp !== undefined) {
+                has_count = true;
+                count = _toInteger(n_or_cmp);
+            }
+        } else if (args.length === 2) {
+            const comparator = args[1];
+            if (typeof comparator !== 'function') {
+                throw new Error(`TypeError (expected a function, got ${typeof comparator})`);
+            }
+            cmp = comparator;
+            if (n_or_cmp !== null && n_or_cmp !== undefined) {
+                has_count = true;
+                count = _toInteger(n_or_cmp);
+            }
+        }
+
+        if (has_count && count < 0) {
+            throw new Error(`ArgumentError (negative size (${count}))`);
+        }
+
+        const compare = cmp
+            ? (a, b) => _validateComparatorResult(cmp(a, b))
+            : _compareRubyValues;
+
+        if (!has_count) {
+            if (arr.length === 0) {
+                return null;
+            } else {
+                let best = arr[0];
+                for (let i = 1; i < arr.length; ++i) {
+                    const candidate = arr[i];
+                    const res = compare(candidate, best);
+                    if (direction > 0 ? res > 0 : res < 0) {
+                        best = candidate;
+                    }
+                }
+                return best;
+            }
+        } else if (count === 0 || arr.length === 0) {
+            return [];
+        } else {
+            const indexed = arr.map((elem, idx) => ({ elem, idx }));
+            indexed.sort((a, b) => {
+                const res = direction > 0 ? compare(b.elem, a.elem) : compare(a.elem, b.elem);
+                return res !== 0 ? res : (a.idx - b.idx);
+            });
+            return indexed.slice(0, count).map((entry) => entry.elem);
+        }
+    }
+
+    RubyNice.definePatchMethod(Array.prototype, 'getMax', 'max', function getMax(n_or_cmp, comparator) {
+        return _selectExtreme(this, 1, arguments);
     });
 
-    RubyNice.definePatchMethod(Array.prototype, 'getMin', 'min', function getMin() {
-        return this.length === 0 ? null : Math.min(...this);
+    RubyNice.definePatchMethod(Array.prototype, 'getMin', 'min', function getMin(n_or_cmp, comparator) {
+        return _selectExtreme(this, -1, arguments);
     });
 
     RubyNice.definePatchMethod(Array.prototype, 'maxBy', 'max_by', function maxBy(n_or_fn, key_function) {
