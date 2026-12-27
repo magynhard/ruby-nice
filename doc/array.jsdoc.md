@@ -37,6 +37,8 @@ Iterates over all elements of the array
 
 Breaks if returning false
 
+**Ruby alias:** `rb_each_with_index()`
+
 **Returns**: <code>Array.&lt;any&gt;</code> - returns itself  
 **See**: https://docs.ruby-lang.org/en/4.0/Enumerable.html#method-i-each_with_index  
 
@@ -58,6 +60,8 @@ Breaks if returning false
 Returns a new array that is a one dimensional flattening of itself.
 
 Different to Javascript flat(), which only flattens one dimension.
+
+**Ruby alias:** `rb_flatten()`
 **See**: https://docs.ruby-lang.org/en/4.0/Array.html#method-i-flatten  
 
 **Example**
@@ -68,6 +72,8 @@ Different to Javascript flat(), which only flattens one dimension.
 
 ### array.getFirst() &rarr; <code>any</code>
 Returns the first element of the array
+
+**Ruby alias:** `rb_first()`
 **See**: https://docs.ruby-lang.org/en/4.0/Array.html#method-i-first  
 
 **Example**
@@ -78,6 +84,8 @@ Returns the first element of the array
 
 ### array.getLast() &rarr; <code>any</code>
 Returns the last element of the array
+
+**Ruby alias:** `rb_last()`
 **See**: https://docs.ruby-lang.org/en/4.0/Array.html#method-i-last  
 
 **Example**
@@ -88,6 +96,8 @@ Returns the last element of the array
 
 ### array.getMax() &rarr; <code>number</code> \| <code>null</code>
 Returns the max element of the array. All values must be of type number.
+
+**Ruby alias:** `rb_max()`
 
 **Returns**: <code>number</code> \| <code>null</code> - returns null if array is empty  
 **See**: https://docs.ruby-lang.org/en/4.0/Array.html#method-i-max  
@@ -101,6 +111,8 @@ Returns the max element of the array. All values must be of type number.
 ### array.getMin() &rarr; <code>number</code> \| <code>null</code>
 Returns the min element of the array. All values must be of type number.
 
+**Ruby alias:** `rb_min()`
+
 **Returns**: <code>number</code> \| <code>null</code> - returns null if array is empty  
 **See**: https://docs.ruby-lang.org/en/4.0/Array.html#method-i-min  
 
@@ -112,6 +124,8 @@ Returns the min element of the array. All values must be of type number.
 
 ### array.getSample() &rarr; <code>any</code>
 Returns a random element of the array
+
+**Ruby alias:** `rb_sample()`
 **See**: https://docs.ruby-lang.org/en/4.0/Array.html#method-i-sample  
 
 **Example**
@@ -124,6 +138,8 @@ Returns a random element of the array
 Returns a new array with all null and undefined elements removed.
 
 **Difference to Ruby:** Removes both `null` and `undefined` (JavaScript has both nullish values).
+
+**Ruby alias:** `rb_compact()`
 **See**
 
 - https://docs.ruby-lang.org/en/4.0/Array.html#method-i-compact
@@ -141,6 +157,8 @@ Removes all null and undefined elements from the array in place.
 Returns the array itself if any changes were made, or null otherwise.
 
 **Difference to Ruby:** Removes both `null` and `undefined` (JavaScript has both nullish values).
+
+**Ruby alias:** `rb_compact__b()`
 **See**: https://docs.ruby-lang.org/en/4.0/Array.html#method-i-compact-21  
 
 **Example**
@@ -155,6 +173,8 @@ Returns a new array by removing duplicate values.
 If a key_function is given, uses its return values for comparison.
 
 **Difference to Ruby:** Without a callback, uses JavaScript `SameValueZero` identity (`Set`) rather than deep structural `eql?` for object or array elements.
+
+**Ruby alias:** `rb_uniq()`
 **See**
 
 - https://docs.ruby-lang.org/en/4.0/Array.html#method-i-uniq
@@ -178,6 +198,8 @@ Removes duplicate elements from the array in place.
 Returns the array itself if any changes were made, or null otherwise.
 
 **Difference to Ruby:** Without a callback, uses JavaScript `SameValueZero` identity (`Set`) rather than deep structural `eql?` for object or array elements.
+
+**Ruby alias:** `rb_uniq__b()`
 **See**: https://docs.ruby-lang.org/en/4.0/Array.html#method-i-uniq-21  
 
 | Param | Type |
@@ -195,6 +217,8 @@ Returns the array itself if any changes were made, or null otherwise.
 ### array.sum([init_or_fn], [map_function]) &rarr; <code>any</code>
 Returns the sum of elements.
 Accepts an optional initial value and/or mapping callback.
+
+**Ruby alias:** `rb_sum()`
 **See**
 
 - https://docs.ruby-lang.org/en/4.0/Array.html#method-i-sum
@@ -217,6 +241,8 @@ Accepts an optional initial value and/or mapping callback.
 
 ### array.isEmpty() &rarr; <code>boolean</code>
 Returns true if the array contains no elements.
+
+**Ruby alias:** `rb_empty__q()`
 **See**: https://docs.ruby-lang.org/en/4.0/Array.html#method-i-empty-3F  
 
 **Example**
@@ -231,6 +257,8 @@ Iterates the given callback for each slice of n elements.
 Breaks if the callback returns false.
 
 **Difference to Ruby:** Returns an array of slices when `loop_function` is omitted instead of an Enumerator.
+
+**Ruby alias:** `rb_each_slice()`
 
 **Returns**: <code>Array.&lt;any&gt;</code> \| <code>Array.&lt;Array.&lt;any&gt;&gt;</code> - returns itself if callback given, or array of slices  
 **See**: https://docs.ruby-lang.org/en/4.0/Enumerable.html#method-i-each_slice  
@@ -254,6 +282,8 @@ Breaks if the callback returns false.
 
 **Difference to Ruby:** Returns an array of consecutive slices when `loop_function` is omitted instead of an Enumerator.
 
+**Ruby alias:** `rb_each_cons()`
+
 **Returns**: <code>Array.&lt;any&gt;</code> \| <code>Array.&lt;Array.&lt;any&gt;&gt;</code> - returns itself if callback given, or array of windows  
 **See**: https://docs.ruby-lang.org/en/4.0/Enumerable.html#method-i-each_cons  
 
@@ -275,6 +305,8 @@ Groups the collection by result of the callback.
 Returns a plain object where keys are the evaluated results and values are arrays of elements.
 
 **Difference to Ruby:** JavaScript object keys are coerced to strings (e.g., `true` becomes `'true'`).
+
+**Ruby alias:** `rb_group_by()`
 **See**: https://docs.ruby-lang.org/en/4.0/Enumerable.html#method-i-group_by  
 
 | Param | Type |
@@ -291,6 +323,8 @@ Returns a plain object where keys are the evaluated results and values are array
 ### array.partition(predicate_function) &rarr; <code>Array.&lt;Array.&lt;any&gt;&gt;</code>
 Returns two arrays, the first containing the elements for which the predicate evaluates to truthy,
 and the second containing the rest.
+
+**Ruby alias:** `rb_partition()`
 **See**: https://docs.ruby-lang.org/en/4.0/Enumerable.html#method-i-partition  
 
 | Param | Type |
@@ -309,6 +343,8 @@ Tallies the collection, counting occurrences of each element in a plain object.
 Optionally increments counts in the given counts_hash object.
 
 **Difference to Ruby:** JavaScript object keys are coerced to strings (e.g., `1` becomes `'1'`).
+
+**Ruby alias:** `rb_tally()`
 **See**: https://docs.ruby-lang.org/en/4.0/Enumerable.html#method-i-tally  
 
 | Param | Type |
@@ -328,6 +364,8 @@ Converts any arguments to arrays, then merges elements of self with correspondin
 If a trailing callback is given, invokes it for each row (breaking on false) and returns null.
 
 **Difference to Ruby:** Other arguments must be `Array` instances rather than arbitrary enumerables.
+
+**Ruby alias:** `rb_zip()`
 **See**
 
 - https://docs.ruby-lang.org/en/4.0/Array.html#method-i-zip
@@ -348,6 +386,8 @@ If a trailing callback is given, invokes it for each row (breaking on false) and
 
 ### array.take(n) &rarr; <code>Array.&lt;any&gt;</code>
 Returns the first n elements from the array.
+
+**Ruby alias:** `rb_take()`
 **See**
 
 - https://docs.ruby-lang.org/en/4.0/Array.html#method-i-take
@@ -367,6 +407,8 @@ Returns the first n elements from the array.
 
 ### array.drop(n) &rarr; <code>Array.&lt;any&gt;</code>
 Drops first n elements from the array and returns the rest of the elements in an array.
+
+**Ruby alias:** `rb_drop()`
 **See**
 
 - https://docs.ruby-lang.org/en/4.0/Array.html#method-i-drop
@@ -391,6 +433,8 @@ Elements returning null/undefined are dropped and split the current chunk.
 Elements returning Symbol.for('_alone') or '_alone' are placed in their own single-element chunk.
 
 **Difference to Ruby:** Returns an array of `[key, elements]` pairs instead of an Enumerator, and treats `'_alone'` as well as `Symbol.for('_alone')` as the single-element separator.
+
+**Ruby alias:** `rb_chunk()`
 **See**: https://docs.ruby-lang.org/en/4.0/Enumerable.html#method-i-chunk  
 
 | Param | Type |
@@ -406,6 +450,8 @@ Elements returning Symbol.for('_alone') or '_alone' are placed in their own sing
 
 ### array.reject(predicate_function) &rarr; <code>Array.&lt;any&gt;</code>
 Returns a new array containing the items in self for which the given predicate returns falsy.
+
+**Ruby alias:** `rb_reject()`
 **See**
 
 - https://docs.ruby-lang.org/en/4.0/Array.html#method-i-reject
@@ -425,6 +471,8 @@ Returns a new array containing the items in self for which the given predicate r
 
 ### array.shuffle() &rarr; <code>Array.&lt;any&gt;</code>
 Returns a new array with elements of self shuffled.
+
+**Ruby alias:** `rb_shuffle()`
 **See**: https://docs.ruby-lang.org/en/4.0/Array.html#method-i-shuffle  
 
 **Example**
@@ -435,6 +483,8 @@ Returns a new array with elements of self shuffled.
 
 ### array.rotate([count]) &rarr; <code>Array.&lt;any&gt;</code>
 Returns a new array by rotating self so that the element at count is the first element.
+
+**Ruby alias:** `rb_rotate()`
 **See**: https://docs.ruby-lang.org/en/4.0/Array.html#method-i-rotate  
 
 | Param | Type | Default |

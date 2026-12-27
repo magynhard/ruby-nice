@@ -1,3 +1,12 @@
+const native_object_methods = {
+    hasOwnProperty: Object.prototype.hasOwnProperty,
+    isPrototypeOf: Object.prototype.isPrototypeOf,
+    propertyIsEnumerable: Object.prototype.propertyIsEnumerable,
+    toLocaleString: Object.prototype.toLocaleString,
+    toString: Object.prototype.toString,
+    valueOf: Object.prototype.valueOf,
+};
+
 describe('Object', function () {
     beforeEach(function () {
         // require inside, to make not available in other tests but only here in this file
@@ -602,6 +611,79 @@ describe('Object', function () {
                 enumerables.push(o);
             }
             expect(Object.keys(obi)).toEqual(enumerables);
+        });
+    });
+
+    describe('rb_* mirrors, descriptors, and No-Override guard', function () {
+        const mirror_table = [
+            ['eachWithIndex', 'rb_each_with_index'],
+            ['mapObject', 'rb_map'],
+            ['filterObject', 'rb_filter'],
+            ['filterObject', 'rb_select'],
+            ['getFirst', 'rb_first'],
+            ['rejectObject', 'rb_reject'],
+            ['compactObject', 'rb_compact'],
+            ['isEmptyObject', 'rb_empty__q'],
+            ['sliceObject', 'rb_slice'],
+            ['exceptObject', 'rb_except'],
+            ['invertObject', 'rb_invert'],
+            ['digObject', 'rb_dig'],
+            ['transformKeysObject', 'rb_transform_keys'],
+            ['transformValuesObject', 'rb_transform_values'],
+            ['fetchObject', 'rb_fetch'],
+        ];
+
+        it('registers every rb_* mirror with exact function identity and { writable: true, configurable: true, enumerable: false }', function () {
+            for (const [js_name, rb_name] of mirror_table) {
+                expect(Object.prototype[rb_name]).toBe(Object.prototype[js_name]);
+                for (const prop of [js_name, rb_name]) {
+                    const desc = Object.getOwnPropertyDescriptor(Object.prototype, prop);
+                    expect(desc).toBeDefined();
+                    expect(desc.writable).toBe(true);
+                    expect(desc.configurable).toBe(true);
+                    expect(desc.enumerable).toBe(false);
+                }
+            }
+        });
+
+        it('does not register rb_last or rb_sample on Object.prototype for getLast/getSample', function () {
+            expect(Object.hasOwn(Object.prototype, 'rb_last')).toBe(false);
+            expect(Object.hasOwn(Object.prototype, 'rb_sample')).toBe(false);
+            expect(Object.hasOwn(Object.prototype, 'rb_get_last')).toBe(false);
+            expect(Object.hasOwn(Object.prototype, 'rb_get_sample')).toBe(false);
+        });
+
+        it('behaves identically through rb_* mirrors', function () {
+            const visited = [];
+            ({a: 1, b: 2}).rb_each_with_index((k, v, idx) => visited.push([k, v, idx]));
+            expect(visited).toEqual([['a', 1, 0], ['b', 2, 1]]);
+            expect({a: 1, b: 2}.rb_map((k, v) => `${k}=${v}`)).toEqual(['a=1', 'b=2']);
+            expect({a: 1, b: 2}.rb_filter((k, v) => v > 1)).toEqual({b: 2});
+            expect({a: 1, b: 2}.rb_select((k, v) => v > 1)).toEqual({b: 2});
+            expect({a: 1, b: 2}.rb_first()).toEqual({a: 1});
+            expect({a: 1, b: 2}.rb_reject((k, v) => v > 1)).toEqual({a: 1});
+            expect({a: 1, b: null, c: undefined}.rb_compact()).toEqual({a: 1});
+            expect({}.rb_empty__q()).toBe(true);
+            expect({a: 1}.rb_empty__q()).toBe(false);
+            expect({a: 1, b: 2, c: 3}.rb_slice('c', 'a')).toEqual({c: 3, a: 1});
+            expect({a: 1, b: 2, c: 3}.rb_except('b')).toEqual({a: 1, c: 3});
+            expect({a: 1, b: 2}.rb_invert()).toEqual({'1': 'a', '2': 'b'});
+            expect({a: {b: [10, 20]}}.rb_dig('a', 'b', -1)).toBe(20);
+            expect({a: 1}.rb_transform_keys((k) => k.toUpperCase())).toEqual({A: 1});
+            expect({a: 2}.rb_transform_values((v) => v * 3)).toEqual({a: 6});
+            expect({a: 1}.rb_fetch('b', 99)).toBe(99);
+        });
+
+        it('leaves native Object.prototype methods 100% untouched and guards pre-existing properties', function () {
+            for (const [name, original] of Object.entries(native_object_methods)) {
+                expect(Object.prototype[name]).toBe(original);
+            }
+            const RubyNice = require('../src/ruby-nice/ruby-nice-class.js');
+            const pre_existing = function () { return 'custom'; };
+            const mock_proto = { digObject: pre_existing };
+            RubyNice.definePatchMethod(mock_proto, 'digObject', 'dig', Object.prototype.digObject);
+            expect(mock_proto.digObject).toBe(pre_existing);
+            expect(mock_proto.rb_dig).toBe(Object.prototype.digObject);
         });
     });
 });

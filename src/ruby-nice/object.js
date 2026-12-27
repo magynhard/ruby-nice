@@ -1,6 +1,7 @@
 //<!-- MODULE -->//
 if (typeof require === 'function' && typeof module !== 'undefined' && module.exports) {
     var Typifier = require('typifier');
+    var RubyNice = require('./ruby-nice-class');
 }
 //<!-- /MODULE -->//
 
@@ -18,6 +19,8 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
          *
          * Breaks if returning false
          *
+         * **Ruby alias:** `rb_each_with_index()`
+         *
          * @example
          *      { a: 'one', b: 'two', c: 'three'}.eachWithIndex((key, value, index) => {
          *          if(condition) return false;
@@ -32,7 +35,10 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
         }
 
         /**
-         * Maps over all first level elements of an object
+         * Maps over all first level elements of an object.
+         * The object gets deep cloned, to ensure references of sub objects are not preserved.
+         *
+         * **Ruby alias:** `rb_map()`
          *
          * @example
          *      { a: 'one', b: 'two', c: 'three'}.mapObject((key, value, index) => {
@@ -51,6 +57,8 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
          * Filter over all first level elements of an object
          * The object gets deep cloned, to ensure references of sub objects are not preserved.
          *
+         * **Ruby aliases:** `rb_filter()`, `rb_select()`
+         *
          * @example
          *      { a: 'one', b: 'two', c: 'three'}.filterObject((key, value, index) => {
          *          return value.length === 3;
@@ -67,6 +75,8 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
 
         /**
          * Returns the first element of the object
+         *
+         * **Ruby alias:** `rb_first()`
          *
          * @example
          *      { a: 'one', b: 'two', c: 'three'}.getFirst()
@@ -104,6 +114,8 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
         /**
          * Returns a new object containing entries for which the callback returns falsy
          *
+         * **Ruby alias:** `rb_reject()`
+         *
          * @example
          *      { a: 1, b: 2, c: 3 }.rejectObject((key, value) => value > 1)
          *      // => { a: 1 }
@@ -120,6 +132,8 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
          *
          * **Difference to Ruby:** Removes both `null` and `undefined` values.
          *
+         * **Ruby alias:** `rb_compact()`
+         *
          * @example
          *      { a: 1, b: null, c: false, d: undefined }.compactObject()
          *      // => { a: 1, c: false }
@@ -132,6 +146,8 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
 
         /**
          * Returns true if the object has no own enumerable keys
+         *
+         * **Ruby alias:** `rb_empty__q()`
          *
          * @example
          *      {}.isEmptyObject() // => true
@@ -146,6 +162,8 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
         /**
          * Returns a new object containing only the given own keys present in the object
          *
+         * **Ruby alias:** `rb_slice()`
+         *
          * @example
          *      { a: 1, b: 2, c: 3 }.sliceObject('c', 'a', 'missing')
          *      // => { c: 3, a: 1 }
@@ -159,6 +177,8 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
 
         /**
          * Returns a new object excluding the given keys
+         *
+         * **Ruby alias:** `rb_except()`
          *
          * @example
          *      { a: 1, b: 2, c: 3 }.exceptObject('b', 'missing')
@@ -176,6 +196,8 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
          *
          * **Difference to Ruby:** JavaScript object keys are coerced to strings.
          *
+         * **Ruby alias:** `rb_invert()`
+         *
          * @example
          *      { a: 1, b: 2, c: 1 }.invertObject()
          *      // => { '1': 'c', '2': 'b' }
@@ -188,6 +210,8 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
 
         /**
          * Extracts the nested value specified by the sequence of keys
+         *
+         * **Ruby alias:** `rb_dig()`
          *
          * @example
          *      { a: { b: [10, 20, 30] } }.digObject('a', 'b', -1)
@@ -204,6 +228,8 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
          * Returns a new object with keys transformed by a mapping object, callback, or both
          *
          * **Difference to Ruby:** JavaScript object keys are coerced to strings.
+         *
+         * **Ruby alias:** `rb_transform_keys()`
          *
          * @example
          *      { a: 1, b: 2 }.transformKeysObject((key) => key.toUpperCase())
@@ -222,6 +248,8 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
         /**
          * Returns a new object with values transformed by the callback
          *
+         * **Ruby alias:** `rb_transform_values()`
+         *
          * @example
          *      { a: 1, b: 2 }.transformValuesObject((value) => value * 10)
          *      // => { a: 10, b: 20 }
@@ -235,6 +263,8 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
 
         /**
          * Returns the value for the given key, or a fallback value/callback result if missing, or throws KeyError
+         *
+         * **Ruby alias:** `rb_fetch()`
          *
          * @example
          *      { a: 1 }.fetchObject('a') // => 1
@@ -253,23 +283,7 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
 });
 //<!-- /DOC -->//
 
-Object.defineProperty(Object.prototype, 'eachWithIndex', {
-    /**
-     * Iterates over all elements of the object
-     *
-     * Breaks if returning false
-     *
-     * @example
-     *      { a: 'one', b: 'two', c: 'three'}.eachWithIndex((key, value, index) => {
-     *          if(condition) return false;
-     *          console.log(key, value);
-     *      })
-     *
-     * @param {eachObjectLoopCallback|eachArrayLoopCallback} loop_function
-     * @returns {Object<any>} returns itself
-     * @see https://docs.ruby-lang.org/en/4.0/Enumerable.html#method-i-each_with_index
-     */
-    value: function eachWithIndex(loop_function) {
+RubyNice.definePatchMethod(Object.prototype, 'eachWithIndex', 'each_with_index', function eachWithIndex(loop_function) {
         if (!Typifier.isArray(this) && !Typifier.isObject(this)) {
             throw new Error(`NoMethodError (undefined method 'eachWithIndex' for an instance of ${Typifier.getType(this)})`);
         }
@@ -299,28 +313,9 @@ Object.defineProperty(Object.prototype, 'eachWithIndex', {
             }
         }
         return this;
-    },
-    writable: true,
-    configurable: true,
-    enumerable: false
-});
+    });
 
-Object.defineProperty(Object.prototype, 'mapObject', {
-    /**
-     * Maps over all first level elements of an object.
-     * The object gets deep cloned, to ensure references of sub objects are not preserved.
-     *
-     * @example
-     *      { a: 'one', b: 'two', c: 'three'}.mapObject((key, value, index) => {
-     *          return value;
-     *      })
-     *      // => ['one','two','three']
-     *
-     * @param {eachObjectLoopCallback} loop_function
-     * @returns {Array<any>} new array of the callback results
-     * @see https://docs.ruby-lang.org/en/4.0/Enumerable.html#method-i-map
-     */
-    value: function mapObject(loop_function) {
+RubyNice.definePatchMethod(Object.prototype, 'mapObject', 'map', function mapObject(loop_function) {
         if (!Typifier.isObject(this)) {
             throw new Error(`NoMethodError (undefined method 'mapObject' for an instance of ${Typifier.getType(this)})`);
         }
@@ -339,29 +334,9 @@ Object.defineProperty(Object.prototype, 'mapObject', {
             ++index;
         }
         return result_array;
-    },
-    writable: true,
-    configurable: true,
-    enumerable: false
-});
+    });
 
-Object.defineProperty(Object.prototype, 'filterObject', {
-    /**
-     * Filter over all first level elements of an object
-     * The object gets deep cloned, to ensure references of sub objects are not preserved.
-     *
-     * @example
-     *      { a: 'one', b: 'two', c: 'three'}.filterObject((key, value, index) => {
-     *          return value.length === 3;
-     *      })
-     *      // => {a: 'one', b: 'two'}
-     *
-     * @param {eachObjectLoopCallback} loop_function
-     * @returns {Object} new object with the entries the callback returned truthy for
-     * @see https://docs.ruby-lang.org/en/4.0/Hash.html#method-i-select
-     * @see https://docs.ruby-lang.org/en/4.0/Hash.html#method-i-filter
-     */
-    value: function filterObject(loop_function) {
+RubyNice.definePatchMethod(Object.prototype, 'filterObject', ['filter', 'select'], function filterObject(loop_function) {
         if (!Typifier.isObject(this)) {
             throw new Error(`NoMethodError (undefined method 'filterObject' for an instance of ${Typifier.getType(this)})`);
         }
@@ -382,11 +357,7 @@ Object.defineProperty(Object.prototype, 'filterObject', {
             ++index;
         }
         return result_object;
-    },
-    writable: true,
-    configurable: true,
-    enumerable: false
-});
+    });
 
 /**
  * @callback eachObjectLoopCallback
@@ -395,18 +366,7 @@ Object.defineProperty(Object.prototype, 'filterObject', {
  * @param {number} index
  */
 
-Object.defineProperty(Object.prototype, 'getFirst', {
-    /**
-     * Returns the first element of the object
-     *
-     * @example
-     *      { a: 'one', b: 'two', c: 'three'}.getFirst()
-     *      // => { a: 'one' }
-     *
-     * @returns {Object}
-     * @see https://docs.ruby-lang.org/en/4.0/Enumerable.html#method-i-first
-     */
-    value: function getFirst() {
+RubyNice.definePatchMethod(Object.prototype, 'getFirst', 'first', function getFirst() {
         if (Typifier.is('Column', this)) return; // compatibility workaround for 'table-layout' package
         if (Typifier.isArray(this)) {
             return this[0];
@@ -418,23 +378,9 @@ Object.defineProperty(Object.prototype, 'getFirst', {
         } else {
             throw new Error(`NoMethodError (undefined method 'getFirst' for an instance of ${Typifier.getType(this)})`);
         }
-    },
-    writable: true,
-    configurable: true,
-    enumerable: false
-});
+    });
 
-Object.defineProperty(Object.prototype, 'getLast', {
-    /**
-     * Returns the last element of the object
-     *
-     * @example
-     *      { a: 'one', b: 'two', c: 'three'}.getLast()
-     *      // => { c: 'three' }
-     *
-     * @returns {Object}
-     */
-    value: function getLast() {
+RubyNice.definePatchMethod(Object.prototype, 'getLast', null, function getLast() {
         if (Typifier.is('Column', this)) return; // compatibility workaround for 'table-layout' package
         if (Typifier.isArray(this)) {
             return this[this.length - 1];
@@ -446,22 +392,9 @@ Object.defineProperty(Object.prototype, 'getLast', {
         } else {
             throw new Error(`NoMethodError (undefined method 'getLast' for an instance of ${Typifier.getType(this)})`);
         }
-    },
-    writable: true,
-    configurable: true,
-    enumerable: false
-});
+    });
 
-Object.defineProperty(Object.prototype, 'getSample', {
-    /**
-     * Returns a random element of the object
-     *
-     * @example
-     *      { a: 'one', b: 'two', c: 'three'}.getSample() // => { b: 'two' }
-     *
-     * @returns {Object}
-     */
-    value: function getSample() {
+RubyNice.definePatchMethod(Object.prototype, 'getSample', null, function getSample() {
         if (Typifier.is('Column', this)) return; // compatibility workaround for 'table-layout' package
         if (Typifier.isArray(this)) {
             const random_index = Math.floor(Math.random() * this.length);
@@ -475,25 +408,9 @@ Object.defineProperty(Object.prototype, 'getSample', {
         } else {
             throw new Error(`NoMethodError (undefined method 'getSample' for an instance of ${Typifier.getType(this)})`);
         }
-    },
-    writable: true,
-    configurable: true,
-    enumerable: false
-});
+    });
 
-Object.defineProperty(Object.prototype, 'rejectObject', {
-    /**
-     * Returns a new object containing entries for which the callback returns falsy
-     *
-     * @example
-     *      { a: 1, b: 2, c: 3 }.rejectObject((key, value) => value > 1)
-     *      // => { a: 1 }
-     *
-     * @param {eachObjectLoopCallback} loop_function
-     * @returns {Object} new object without the rejected entries
-     * @see https://docs.ruby-lang.org/en/4.0/Hash.html#method-i-reject
-     */
-    value: function rejectObject(loop_function) {
+RubyNice.definePatchMethod(Object.prototype, 'rejectObject', 'reject', function rejectObject(loop_function) {
         if (!Typifier.isObject(this)) {
             throw new Error(`NoMethodError (undefined method 'rejectObject' for an instance of ${Typifier.getType(this)})`);
         }
@@ -518,26 +435,9 @@ Object.defineProperty(Object.prototype, 'rejectObject', {
             }
         }
         return result_object;
-    },
-    writable: true,
-    configurable: true,
-    enumerable: false
-});
+    });
 
-Object.defineProperty(Object.prototype, 'compactObject', {
-    /**
-     * Returns a new object with all null and undefined values removed
-     *
-     * **Difference to Ruby:** Removes both `null` and `undefined` values.
-     *
-     * @example
-     *      { a: 1, b: null, c: false, d: undefined }.compactObject()
-     *      // => { a: 1, c: false }
-     *
-     * @returns {Object} new object without nullish values
-     * @see https://docs.ruby-lang.org/en/4.0/Hash.html#method-i-compact
-     */
-    value: function compactObject() {
+RubyNice.definePatchMethod(Object.prototype, 'compactObject', 'compact', function compactObject() {
         if (!Typifier.isObject(this)) {
             throw new Error(`NoMethodError (undefined method 'compactObject' for an instance of ${Typifier.getType(this)})`);
         }
@@ -556,47 +456,16 @@ Object.defineProperty(Object.prototype, 'compactObject', {
             }
         }
         return result_object;
-    },
-    writable: true,
-    configurable: true,
-    enumerable: false
-});
+    });
 
-Object.defineProperty(Object.prototype, 'isEmptyObject', {
-    /**
-     * Returns true if the object has no own enumerable keys
-     *
-     * @example
-     *      {}.isEmptyObject() // => true
-     *      { a: 1 }.isEmptyObject() // => false
-     *
-     * @returns {boolean}
-     * @see https://docs.ruby-lang.org/en/4.0/Hash.html#method-i-empty-3F
-     */
-    value: function isEmptyObject() {
+RubyNice.definePatchMethod(Object.prototype, 'isEmptyObject', 'empty?', function isEmptyObject() {
         if (!Typifier.isObject(this)) {
             throw new Error(`NoMethodError (undefined method 'isEmptyObject' for an instance of ${Typifier.getType(this)})`);
         }
         return Object.keys(this).length === 0;
-    },
-    writable: true,
-    configurable: true,
-    enumerable: false
-});
+    });
 
-Object.defineProperty(Object.prototype, 'sliceObject', {
-    /**
-     * Returns a new object containing only the given own keys present in the object
-     *
-     * @example
-     *      { a: 1, b: 2, c: 3 }.sliceObject('c', 'a', 'missing')
-     *      // => { c: 3, a: 1 }
-     *
-     * @param {...string} keys
-     * @returns {Object} new object with only the selected keys
-     * @see https://docs.ruby-lang.org/en/4.0/Hash.html#method-i-slice
-     */
-    value: function sliceObject(...keys) {
+RubyNice.definePatchMethod(Object.prototype, 'sliceObject', 'slice', function sliceObject(...keys) {
         if (!Typifier.isObject(this)) {
             throw new Error(`NoMethodError (undefined method 'sliceObject' for an instance of ${Typifier.getType(this)})`);
         }
@@ -614,25 +483,9 @@ Object.defineProperty(Object.prototype, 'sliceObject', {
             }
         }
         return result_object;
-    },
-    writable: true,
-    configurable: true,
-    enumerable: false
-});
+    });
 
-Object.defineProperty(Object.prototype, 'exceptObject', {
-    /**
-     * Returns a new object excluding the given keys
-     *
-     * @example
-     *      { a: 1, b: 2, c: 3 }.exceptObject('b', 'missing')
-     *      // => { a: 1, c: 3 }
-     *
-     * @param {...string} keys
-     * @returns {Object} new object without the excluded keys
-     * @see https://docs.ruby-lang.org/en/4.0/Hash.html#method-i-except
-     */
-    value: function exceptObject(...keys) {
+RubyNice.definePatchMethod(Object.prototype, 'exceptObject', 'except', function exceptObject(...keys) {
         if (!Typifier.isObject(this)) {
             throw new Error(`NoMethodError (undefined method 'exceptObject' for an instance of ${Typifier.getType(this)})`);
         }
@@ -655,26 +508,9 @@ Object.defineProperty(Object.prototype, 'exceptObject', {
             }
         }
         return result_object;
-    },
-    writable: true,
-    configurable: true,
-    enumerable: false
-});
+    });
 
-Object.defineProperty(Object.prototype, 'invertObject', {
-    /**
-     * Returns a new object with keys and values swapped
-     *
-     * **Difference to Ruby:** JavaScript object keys are coerced to strings.
-     *
-     * @example
-     *      { a: 1, b: 2, c: 1 }.invertObject()
-     *      // => { '1': 'c', '2': 'b' }
-     *
-     * @returns {Object} new object with values as keys and keys as values
-     * @see https://docs.ruby-lang.org/en/4.0/Hash.html#method-i-invert
-     */
-    value: function invertObject() {
+RubyNice.definePatchMethod(Object.prototype, 'invertObject', 'invert', function invertObject() {
         if (!Typifier.isObject(this)) {
             throw new Error(`NoMethodError (undefined method 'invertObject' for an instance of ${Typifier.getType(this)})`);
         }
@@ -691,25 +527,9 @@ Object.defineProperty(Object.prototype, 'invertObject', {
             });
         }
         return result_object;
-    },
-    writable: true,
-    configurable: true,
-    enumerable: false
-});
+    });
 
-Object.defineProperty(Object.prototype, 'digObject', {
-    /**
-     * Extracts the nested value specified by the sequence of keys
-     *
-     * @example
-     *      { a: { b: [10, 20, 30] } }.digObject('a', 'b', -1)
-     *      // => 30
-     *
-     * @param {...(string|number)} keys
-     * @returns {any} nested value or null if any intermediate key is missing or nullish
-     * @see https://docs.ruby-lang.org/en/4.0/Hash.html#method-i-dig
-     */
-    value: function digObject(...keys) {
+RubyNice.definePatchMethod(Object.prototype, 'digObject', 'dig', function digObject(...keys) {
         if (!Typifier.isObject(this)) {
             throw new Error(`NoMethodError (undefined method 'digObject' for an instance of ${Typifier.getType(this)})`);
         }
@@ -748,30 +568,9 @@ Object.defineProperty(Object.prototype, 'digObject', {
             }
         }
         return current_value === undefined ? null : current_value;
-    },
-    writable: true,
-    configurable: true,
-    enumerable: false
-});
+    });
 
-Object.defineProperty(Object.prototype, 'transformKeysObject', {
-    /**
-     * Returns a new object with keys transformed by a mapping object, callback, or both
-     *
-     * **Difference to Ruby:** JavaScript object keys are coerced to strings.
-     *
-     * @example
-     *      { a: 1, b: 2 }.transformKeysObject((key) => key.toUpperCase())
-     *      // => { A: 1, B: 2 }
-     *      { a: 1, b: 2, c: 3 }.transformKeysObject({ a: 'x' }, (key) => `${key}!`)
-     *      // => { x: 1, 'b!': 2, 'c!': 3 }
-     *
-     * @param {Object|eachObjectLoopCallback} map_or_fn
-     * @param {eachObjectLoopCallback} [fallback_fn]
-     * @returns {Object} new object with transformed keys
-     * @see https://docs.ruby-lang.org/en/4.0/Hash.html#method-i-transform_keys
-     */
-    value: function transformKeysObject(map_or_fn, fallback_fn) {
+RubyNice.definePatchMethod(Object.prototype, 'transformKeysObject', 'transform_keys', function transformKeysObject(map_or_fn, fallback_fn) {
         if (!Typifier.isObject(this)) {
             throw new Error(`NoMethodError (undefined method 'transformKeysObject' for an instance of ${Typifier.getType(this)})`);
         }
@@ -813,25 +612,9 @@ Object.defineProperty(Object.prototype, 'transformKeysObject', {
             });
         }
         return result_object;
-    },
-    writable: true,
-    configurable: true,
-    enumerable: false
-});
+    });
 
-Object.defineProperty(Object.prototype, 'transformValuesObject', {
-    /**
-     * Returns a new object with values transformed by the callback
-     *
-     * @example
-     *      { a: 1, b: 2 }.transformValuesObject((value) => value * 10)
-     *      // => { a: 10, b: 20 }
-     *
-     * @param {transformValuesObjectCallback} loop_function
-     * @returns {Object} new object with transformed values
-     * @see https://docs.ruby-lang.org/en/4.0/Hash.html#method-i-transform_values
-     */
-    value: function transformValuesObject(loop_function) {
+RubyNice.definePatchMethod(Object.prototype, 'transformValuesObject', 'transform_values', function transformValuesObject(loop_function) {
         if (!Typifier.isObject(this)) {
             throw new Error(`NoMethodError (undefined method 'transformValuesObject' for an instance of ${Typifier.getType(this)})`);
         }
@@ -854,11 +637,7 @@ Object.defineProperty(Object.prototype, 'transformValuesObject', {
             });
         }
         return result_object;
-    },
-    writable: true,
-    configurable: true,
-    enumerable: false
-});
+    });
 
 /**
  * @callback transformValuesObjectCallback
@@ -867,22 +646,7 @@ Object.defineProperty(Object.prototype, 'transformValuesObject', {
  * @param {number} index
  */
 
-Object.defineProperty(Object.prototype, 'fetchObject', {
-    /**
-     * Returns the value for the given key, or a fallback value/callback result if missing, or throws KeyError
-     *
-     * @example
-     *      { a: 1 }.fetchObject('a') // => 1
-     *      { a: 1 }.fetchObject('b', 42) // => 42
-     *      { a: 1 }.fetchObject('b', (key) => `missing:${key}`) // => 'missing:b'
-     *
-     * @param {string} key
-     * @param {any} [default_or_fn]
-     * @param {function} [fallback_fn]
-     * @returns {any}
-     * @see https://docs.ruby-lang.org/en/4.0/Hash.html#method-i-fetch
-     */
-    value: function fetchObject(key, default_or_fn, fallback_fn) {
+RubyNice.definePatchMethod(Object.prototype, 'fetchObject', 'fetch', function fetchObject(key, default_or_fn, fallback_fn) {
         if (!Typifier.isObject(this)) {
             throw new Error(`NoMethodError (undefined method 'fetchObject' for an instance of ${Typifier.getType(this)})`);
         }
@@ -903,11 +667,7 @@ Object.defineProperty(Object.prototype, 'fetchObject', {
             return typeof default_or_fn === 'function' ? default_or_fn(key) : default_or_fn;
         }
         throw new Error(`KeyError (key not found: "${String(key)}")`);
-    },
-    writable: true,
-    configurable: true,
-    enumerable: false
-});
+    });
 
 //<!-- MODULE -->//
 if (typeof module !== 'undefined' && module.exports) {

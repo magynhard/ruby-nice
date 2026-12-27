@@ -28,6 +28,8 @@ Iterates over all elements of the object
 
 Breaks if returning false
 
+**Ruby alias:** `rb_each_with_index()`
+
 **Returns**: <code>Object.&lt;any&gt;</code> - returns itself  
 **See**: https://docs.ruby-lang.org/en/4.0/Enumerable.html#method-i-each_with_index  
 
@@ -46,7 +48,10 @@ Breaks if returning false
 <a name="Object+mapObject"></a>
 
 ### object.mapObject(loop_function) &rarr; <code>Array.&lt;any&gt;</code>
-Maps over all first level elements of an object
+Maps over all first level elements of an object.
+The object gets deep cloned, to ensure references of sub objects are not preserved.
+
+**Ruby alias:** `rb_map()`
 
 **Returns**: <code>Array.&lt;any&gt;</code> - new array of the callback results  
 **See**: https://docs.ruby-lang.org/en/4.0/Enumerable.html#method-i-map  
@@ -68,6 +73,8 @@ Maps over all first level elements of an object
 ### object.filterObject(loop_function) &rarr; [<code>Object</code>](#Object)
 Filter over all first level elements of an object
 The object gets deep cloned, to ensure references of sub objects are not preserved.
+
+**Ruby aliases:** `rb_filter()`, `rb_select()`
 
 **Returns**: [<code>Object</code>](#Object) - new object with the entries the callback returned truthy for  
 **See**
@@ -92,6 +99,8 @@ The object gets deep cloned, to ensure references of sub objects are not preserv
 
 ### object.getFirst() &rarr; [<code>Object</code>](#Object)
 Returns the first element of the object
+
+**Ruby alias:** `rb_first()`
 **See**: https://docs.ruby-lang.org/en/4.0/Enumerable.html#method-i-first  
 
 **Example**
@@ -123,6 +132,8 @@ Returns a random element of the object
 ### object.rejectObject(loop_function) &rarr; [<code>Object</code>](#Object)
 Returns a new object containing entries for which the callback returns falsy
 
+**Ruby alias:** `rb_reject()`
+
 **Returns**: [<code>Object</code>](#Object) - new object without the rejected entries  
 **See**: https://docs.ruby-lang.org/en/4.0/Hash.html#method-i-reject  
 
@@ -143,6 +154,8 @@ Returns a new object with all null and undefined values removed
 
 **Difference to Ruby:** Removes both `null` and `undefined` values.
 
+**Ruby alias:** `rb_compact()`
+
 **Returns**: [<code>Object</code>](#Object) - new object without nullish values  
 **See**: https://docs.ruby-lang.org/en/4.0/Hash.html#method-i-compact  
 
@@ -155,6 +168,8 @@ Returns a new object with all null and undefined values removed
 
 ### object.isEmptyObject() &rarr; <code>boolean</code>
 Returns true if the object has no own enumerable keys
+
+**Ruby alias:** `rb_empty__q()`
 **See**: https://docs.ruby-lang.org/en/4.0/Hash.html#method-i-empty-3F  
 
 **Example**
@@ -166,6 +181,8 @@ Returns true if the object has no own enumerable keys
 
 ### object.sliceObject(...keys) &rarr; [<code>Object</code>](#Object)
 Returns a new object containing only the given own keys present in the object
+
+**Ruby alias:** `rb_slice()`
 
 **Returns**: [<code>Object</code>](#Object) - new object with only the selected keys  
 **See**: https://docs.ruby-lang.org/en/4.0/Hash.html#method-i-slice  
@@ -184,6 +201,8 @@ Returns a new object containing only the given own keys present in the object
 
 ### object.exceptObject(...keys) &rarr; [<code>Object</code>](#Object)
 Returns a new object excluding the given keys
+
+**Ruby alias:** `rb_except()`
 
 **Returns**: [<code>Object</code>](#Object) - new object without the excluded keys  
 **See**: https://docs.ruby-lang.org/en/4.0/Hash.html#method-i-except  
@@ -205,6 +224,8 @@ Returns a new object with keys and values swapped
 
 **Difference to Ruby:** JavaScript object keys are coerced to strings.
 
+**Ruby alias:** `rb_invert()`
+
 **Returns**: [<code>Object</code>](#Object) - new object with values as keys and keys as values  
 **See**: https://docs.ruby-lang.org/en/4.0/Hash.html#method-i-invert  
 
@@ -217,6 +238,8 @@ Returns a new object with keys and values swapped
 
 ### object.digObject(...keys) &rarr; <code>any</code>
 Extracts the nested value specified by the sequence of keys
+
+**Ruby alias:** `rb_dig()`
 
 **Returns**: <code>any</code> - nested value or null if any intermediate key is missing or nullish  
 **See**: https://docs.ruby-lang.org/en/4.0/Hash.html#method-i-dig  
@@ -237,6 +260,8 @@ Extracts the nested value specified by the sequence of keys
 Returns a new object with keys transformed by a mapping object, callback, or both
 
 **Difference to Ruby:** JavaScript object keys are coerced to strings.
+
+**Ruby alias:** `rb_transform_keys()`
 
 **Returns**: [<code>Object</code>](#Object) - new object with transformed keys  
 **See**: https://docs.ruby-lang.org/en/4.0/Hash.html#method-i-transform_keys  
@@ -259,6 +284,8 @@ Returns a new object with keys transformed by a mapping object, callback, or bot
 ### object.transformValuesObject(loop_function) &rarr; [<code>Object</code>](#Object)
 Returns a new object with values transformed by the callback
 
+**Ruby alias:** `rb_transform_values()`
+
 **Returns**: [<code>Object</code>](#Object) - new object with transformed values  
 **See**: https://docs.ruby-lang.org/en/4.0/Hash.html#method-i-transform_values  
 
@@ -276,6 +303,8 @@ Returns a new object with values transformed by the callback
 
 ### object.fetchObject(key, [default_or_fn], [fallback_fn]) &rarr; <code>any</code>
 Returns the value for the given key, or a fallback value/callback result if missing, or throws KeyError
+
+**Ruby alias:** `rb_fetch()`
 **See**: https://docs.ruby-lang.org/en/4.0/Hash.html#method-i-fetch  
 
 | Param | Type |

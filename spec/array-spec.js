@@ -1,4 +1,17 @@
 
+const native_array_methods = {
+    filter: Array.prototype.filter,
+    flat: Array.prototype.flat,
+    forEach: Array.prototype.forEach,
+    map: Array.prototype.map,
+    pop: Array.prototype.pop,
+    push: Array.prototype.push,
+    reduce: Array.prototype.reduce,
+    reverse: Array.prototype.reverse,
+    slice: Array.prototype.slice,
+    sort: Array.prototype.sort,
+};
+
 describe('Array', function () {
     beforeEach(function () {
         // require inside, to make not available in other tests but only here in this file
@@ -607,6 +620,113 @@ describe('Array', function () {
             expect(() => [1, 2].rotate('1')).toThrow(/^TypeError/);
             expect(() => [1, 2].rotate(Infinity)).toThrow(/^RangeError/);
             expect(() => [1, 2].rotate(NaN)).toThrow(/^RangeError/);
+        });
+    });
+
+    describe('rb_* mirrors, Array specialization, descriptors, and No-Override guard', function () {
+        const array_mirrors = [
+            ['flatten', 'rb_flatten'],
+            ['getMax', 'rb_max'],
+            ['getMin', 'rb_min'],
+            ['compact', 'rb_compact'],
+            ['compactBang', 'rb_compact__b'],
+            ['uniq', 'rb_uniq'],
+            ['uniqBang', 'rb_uniq__b'],
+            ['sum', 'rb_sum'],
+            ['isEmpty', 'rb_empty__q'],
+            ['eachSlice', 'rb_each_slice'],
+            ['eachCons', 'rb_each_cons'],
+            ['groupBy', 'rb_group_by'],
+            ['partition', 'rb_partition'],
+            ['tally', 'rb_tally'],
+            ['zip', 'rb_zip'],
+            ['take', 'rb_take'],
+            ['drop', 'rb_drop'],
+            ['chunk', 'rb_chunk'],
+            ['reject', 'rb_reject'],
+            ['shuffle', 'rb_shuffle'],
+            ['rotate', 'rb_rotate'],
+        ];
+
+        it('registers every Array.prototype rb_* mirror with exact function identity and non-enumerable descriptor', function () {
+            for (const [js_name, rb_name] of array_mirrors) {
+                expect(Array.prototype[rb_name]).toBe(Array.prototype[js_name]);
+                for (const prop of [js_name, rb_name]) {
+                    const desc = Object.getOwnPropertyDescriptor(Array.prototype, prop);
+                    expect(desc).toBeDefined();
+                    expect(desc.writable).toBe(true);
+                    expect(desc.configurable).toBe(true);
+                    expect(desc.enumerable).toBe(false);
+                }
+            }
+            expect(Array.prototype.rb_last).toBe(Object.prototype.getLast);
+            expect(Array.prototype.rb_sample).toBe(Object.prototype.getSample);
+            for (const prop of ['rb_last', 'rb_sample']) {
+                const desc = Object.getOwnPropertyDescriptor(Array.prototype, prop);
+                expect(desc).toBeDefined();
+                expect(desc.writable).toBe(true);
+                expect(desc.configurable).toBe(true);
+                expect(desc.enumerable).toBe(false);
+            }
+        });
+
+        it('specializes Array.prototype rb_compact, rb_empty__q, rb_reject and adds rb_last/rb_sample only on Array.prototype', function () {
+            for (const specialized of ['rb_compact', 'rb_empty__q', 'rb_reject']) {
+                expect(Object.hasOwn(Array.prototype, specialized)).toBe(true);
+                expect(Object.hasOwn(Object.prototype, specialized)).toBe(true);
+                expect(Array.prototype[specialized]).not.toBe(Object.prototype[specialized]);
+            }
+            expect(Object.hasOwn(Object.prototype, 'rb_last')).toBe(false);
+            expect(Object.hasOwn(Object.prototype, 'rb_sample')).toBe(false);
+            expect(Object.hasOwn(Array.prototype, 'rb_last')).toBe(true);
+            expect(Object.hasOwn(Array.prototype, 'rb_sample')).toBe(true);
+        });
+
+        it('behaves identically through all Array rb_* mirrors (plus inherited rb_each_with_index and rb_first)', function () {
+            expect([1, [2, [3]]].rb_flatten()).toEqual([1, 2, 3]);
+            expect([1, 5, 2].rb_max()).toBe(5);
+            expect([1, 5, 2].rb_min()).toBe(1);
+            expect([1, null, 2, undefined].rb_compact()).toEqual([1, 2]);
+            const a1 = [1, null, 2];
+            expect(a1.rb_compact__b()).toBe(a1);
+            expect(a1).toEqual([1, 2]);
+            expect([1, 1, 2].rb_uniq()).toEqual([1, 2]);
+            const a2 = [1, 1, 2];
+            expect(a2.rb_uniq__b()).toBe(a2);
+            expect(a2).toEqual([1, 2]);
+            expect([1, 2, 3].rb_sum()).toBe(6);
+            expect([].rb_empty__q()).toBe(true);
+            expect([1].rb_empty__q()).toBe(false);
+            expect([1, 2, 3, 4].rb_each_slice(2)).toEqual([[1, 2], [3, 4]]);
+            expect([1, 2, 3].rb_each_cons(2)).toEqual([[1, 2], [2, 3]]);
+            expect([1, 2, 3].rb_group_by((x) => x % 2)).toEqual({'1': [1, 3], '0': [2]});
+            expect([1, 2, 3, 4].rb_partition((x) => x % 2 === 0)).toEqual([[2, 4], [1, 3]]);
+            expect(['a', 'b', 'a'].rb_tally()).toEqual({a: 2, b: 1});
+            expect([1, 2].rb_zip([3, 4])).toEqual([[1, 3], [2, 4]]);
+            expect([1, 2, 3].rb_take(2)).toEqual([1, 2]);
+            expect([1, 2, 3].rb_drop(1)).toEqual([2, 3]);
+            expect([1, 1, 2].rb_chunk((x) => x)).toEqual([[1, [1, 1]], [2, [2]]]);
+            expect([1, 2, 3, 4].rb_reject((x) => x % 2 === 0)).toEqual([1, 3]);
+            expect([1, 2, 3].rb_shuffle().slice().sort((a, b) => a - b)).toEqual([1, 2, 3]);
+            expect([1, 2, 3, 4].rb_rotate(1)).toEqual([2, 3, 4, 1]);
+            expect([10, 20, 30].rb_first()).toBe(10);
+            expect([10, 20, 30].rb_last()).toBe(30);
+            expect([10, 20, 30]).toContain([10, 20, 30].rb_sample());
+            const seen = [];
+            ['x', 'y'].rb_each_with_index((el, i) => seen.push([el, i]));
+            expect(seen).toEqual([['x', 0], ['y', 1]]);
+        });
+
+        it('leaves native Array.prototype methods 100% untouched and guards pre-existing direct properties', function () {
+            for (const [name, original] of Object.entries(native_array_methods)) {
+                expect(Array.prototype[name]).toBe(original);
+            }
+            const RubyNice = require('../src/ruby-nice/ruby-nice-class.js');
+            const pre_existing = function () { return 'native-like'; };
+            const mock_proto = { uniq: pre_existing };
+            RubyNice.definePatchMethod(mock_proto, 'uniq', 'uniq', Array.prototype.uniq);
+            expect(mock_proto.uniq).toBe(pre_existing);
+            expect(mock_proto.rb_uniq).toBe(Array.prototype.uniq);
         });
     });
 });
