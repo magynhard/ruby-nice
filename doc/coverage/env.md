@@ -1,52 +1,52 @@
 # ENV Coverage Matrix
 
-Generated from Ruby 4.0 method list. **Ported:** 2 (2 exact, 0 differs) | **Open:** 41 | **Native:** 0 | **Not portable:** 6 | **Portable coverage:** 4.7%
+Generated from Ruby 4.0 method list. **Ported:** 43 (23 exact, 20 differs) | **Open:** 0 | **Native:** 0 | **Not portable:** 6 | **Portable coverage:** 100%
 
 | Ruby | JS | Ruby mirror | Status | Note |
 | --- | --- | --- | --- | --- |
 | `ENV.[]` | `get()` | – | ✅ ported |  |
 | `ENV.[]=` | `set()` | – | ✅ ported |  |
-| `ENV.assoc` | `assoc()` | – | ❌ open |  |
-| `ENV.clear` | `clear()` | – | ❌ open |  |
-| `ENV.delete` | `delete()` | – | ❌ open |  |
-| `ENV.delete_if` | `deleteIf()` | – | ❌ open |  |
-| `ENV.each` | `each()` | – | ❌ open |  |
-| `ENV.each_key` | `eachKey()` | – | ❌ open |  |
-| `ENV.each_pair` | `eachPair()` | – | ❌ open |  |
-| `ENV.each_value` | `eachValue()` | – | ❌ open |  |
-| `ENV.empty?` | `isEmpty()` | – | ❌ open |  |
-| `ENV.except` | `except()` | – | ❌ open |  |
-| `ENV.fetch` | `fetch()` | – | ❌ open |  |
-| `ENV.filter` | `filter()` | – | ❌ open |  |
-| `ENV.filter!` | `filterBang()` | – | ❌ open |  |
-| `ENV.has_key?` | `hasKey()` | – | ❌ open |  |
-| `ENV.has_value?` | `isHasValue()` | – | ❌ open |  |
-| `ENV.include?` | `isInclude()` | – | ❌ open |  |
-| `ENV.invert` | `invert()` | – | ❌ open |  |
-| `ENV.keep_if` | `keepIf()` | – | ❌ open |  |
-| `ENV.key` | `key()` | – | ❌ open |  |
-| `ENV.key?` | `hasKey()` | – | ❌ open |  |
-| `ENV.keys` | `getKeys()` | – | ❌ open |  |
-| `ENV.length` | `length()` | – | ❌ open |  |
-| `ENV.member?` | `isMember()` | – | ❌ open |  |
-| `ENV.merge!` | `mergeBang()` | – | ❌ open |  |
-| `ENV.rassoc` | `rassoc()` | – | ❌ open |  |
-| `ENV.reject` | `reject()` | – | ❌ open |  |
-| `ENV.reject!` | `rejectBang()` | – | ❌ open |  |
-| `ENV.replace` | `replace()` | – | ❌ open |  |
-| `ENV.select` | `select()` | – | ❌ open |  |
-| `ENV.select!` | `selectBang()` | – | ❌ open |  |
-| `ENV.shift` | `shift()` | – | ❌ open |  |
-| `ENV.size` | `size()` | – | ❌ open |  |
-| `ENV.slice` | `slice()` | – | ❌ open |  |
-| `ENV.store` | `store()` | – | ❌ open |  |
-| `ENV.to_a` | `toA()` | – | ❌ open |  |
-| `ENV.to_h` | `toH()` | – | ❌ open |  |
-| `ENV.to_s` | `toS()` | – | ❌ open |  |
-| `ENV.update` | `update()` | – | ❌ open |  |
-| `ENV.value?` | `isValue()` | – | ❌ open |  |
-| `ENV.values` | `getValues()` | – | ❌ open |  |
-| `ENV.values_at` | `valuesAt()` | – | ❌ open |  |
+| `ENV.assoc` | `assoc()` | – | ✅ ported |  |
+| `ENV.clear` | `clear()` | – | ✅ ported |  |
+| `ENV.delete` | `delete()` | – | ✅ ported |  |
+| `ENV.delete_if` | `deleteIf()` | – | ⚠️ ported (differs) | See `src/ruby-nice/env.js` |
+| `ENV.each` | `each()` | – | ⚠️ ported (differs) | See `src/ruby-nice/env.js` |
+| `ENV.each_key` | `eachKey()` | – | ⚠️ ported (differs) | See `src/ruby-nice/env.js` |
+| `ENV.each_pair` | `each()` | – | ⚠️ ported (differs) | See `src/ruby-nice/env.js` |
+| `ENV.each_value` | `eachValue()` | – | ⚠️ ported (differs) | See `src/ruby-nice/env.js` |
+| `ENV.empty?` | `isEmpty()` | – | ✅ ported |  |
+| `ENV.except` | `except()` | – | ✅ ported |  |
+| `ENV.fetch` | `fetch()` | – | ✅ ported |  |
+| `ENV.filter` | `filter()` | – | ⚠️ ported (differs) | See `src/ruby-nice/env.js` |
+| `ENV.filter!` | `filterBang()` | – | ⚠️ ported (differs) | See `src/ruby-nice/env.js` |
+| `ENV.has_key?` | `hasKey()` | – | ✅ ported |  |
+| `ENV.has_value?` | `hasValue()` | – | ⚠️ ported (differs) | See `src/ruby-nice/env.js` |
+| `ENV.include?` | `hasKey()` | – | ✅ ported |  |
+| `ENV.invert` | `invert()` | – | ✅ ported |  |
+| `ENV.keep_if` | `keepIf()` | – | ⚠️ ported (differs) | See `src/ruby-nice/env.js` |
+| `ENV.key` | `key()` | – | ⚠️ ported (differs) | See `src/ruby-nice/env.js` |
+| `ENV.key?` | `hasKey()` | – | ✅ ported |  |
+| `ENV.keys` | `getKeys()` | – | ✅ ported |  |
+| `ENV.length` | `getSize()` | – | ✅ ported |  |
+| `ENV.member?` | `hasKey()` | – | ✅ ported |  |
+| `ENV.merge!` | `mergeBang()` | – | ⚠️ ported (differs) | See `src/ruby-nice/env.js` |
+| `ENV.rassoc` | `rassoc()` | – | ⚠️ ported (differs) | See `src/ruby-nice/env.js` |
+| `ENV.reject` | `reject()` | – | ⚠️ ported (differs) | See `src/ruby-nice/env.js` |
+| `ENV.reject!` | `rejectBang()` | – | ⚠️ ported (differs) | See `src/ruby-nice/env.js` |
+| `ENV.replace` | `replace()` | – | ⚠️ ported (differs) | See `src/ruby-nice/env.js` |
+| `ENV.select` | `select()` | – | ⚠️ ported (differs) | See `src/ruby-nice/env.js` |
+| `ENV.select!` | `selectBang()` | – | ⚠️ ported (differs) | See `src/ruby-nice/env.js` |
+| `ENV.shift` | `shift()` | – | ✅ ported |  |
+| `ENV.size` | `getSize()` | – | ✅ ported |  |
+| `ENV.slice` | `slice()` | – | ✅ ported |  |
+| `ENV.store` | `store()` | – | ⚠️ ported (differs) | See `src/ruby-nice/env.js` |
+| `ENV.to_a` | `toA()` | – | ✅ ported |  |
+| `ENV.to_h` | `toH()` | – | ✅ ported |  |
+| `ENV.to_s` | `toS()` | – | ✅ ported |  |
+| `ENV.update` | `update()` | – | ⚠️ ported (differs) | See `src/ruby-nice/env.js` |
+| `ENV.value?` | `hasValue()` | – | ⚠️ ported (differs) | See `src/ruby-nice/env.js` |
+| `ENV.values` | `getValues()` | – | ✅ ported |  |
+| `ENV.values_at` | `valuesAt()` | – | ✅ ported |  |
 | `ENV.clone` | – | – | 🚫 not portable | Cannot clone process environment |
 | `ENV.dup` | – | – | 🚫 not portable | Cannot dup process environment |
 | `ENV.freeze` | – | – | 🚫 not portable | Ruby object freezing semantics |
