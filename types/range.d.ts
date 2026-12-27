@@ -1,4 +1,9 @@
-export type RangeBound = number | string | Date;
+export interface RangeComparable {
+    _compareTo(other: any): number;
+    succ(): any;
+}
+
+export type RangeBound = number | string | Date | RangeComparable;
 
 export declare class RubyNiceRange<T extends RangeBound = RangeBound> {
     constructor(begin: T | null, end: T | null, exclude_end?: boolean);

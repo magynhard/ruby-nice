@@ -285,6 +285,20 @@ class RubyNiceRange {
             RubyNiceRange._iterateStrings(this._begin, this._end, this._exclude_end, fn);
             return this;
         }
+        if (this._kind === 'custom') {
+            let cur = this._begin;
+            while (this._end === null || (this._exclude_end ? RubyNiceRange._compare(cur, this._end) < 0 : RubyNiceRange._compare(cur, this._end) <= 0)) {
+                if (fn(cur) === false) {
+                    break;
+                }
+                const next = cur.succ();
+                if (RubyNiceRange._compare(next, cur) <= 0) {
+                    break;
+                }
+                cur = next;
+            }
+            return this;
+        }
         let cur = new Date(this._begin.getTime());
         while (this._end === null || (this._exclude_end ? cur.getTime() < this._end.getTime() : cur.getTime() <= this._end.getTime())) {
             if (fn(cur) === false) {
@@ -1231,6 +1245,9 @@ class RubyNiceRange {
         if (val instanceof Date) {
             return Number.isNaN(val.getTime()) ? 'invalid' : 'date';
         }
+        if (typeof val === 'object' && typeof val._compareTo === 'function' && typeof val.succ === 'function') {
+            return 'custom';
+        }
         return 'invalid';
     }
 
@@ -1249,6 +1266,9 @@ class RubyNiceRange {
             const tb = b.getTime();
             return ta < tb ? -1 : (ta > tb ? 1 : 0);
         }
+        if (a !== null && typeof a === 'object' && typeof a._compareTo === 'function') {
+            return a._compareTo(b);
+        }
         throw new Error('ArgumentError (comparison failed)');
     }
 
@@ -1261,6 +1281,9 @@ class RubyNiceRange {
         }
         if (a instanceof Date && b instanceof Date) {
             return a.getTime() === b.getTime();
+        }
+        if (a !== null && b !== null && typeof a === 'object' && typeof b === 'object' && typeof a._compareTo === 'function' && typeof b._compareTo === 'function') {
+            return a._compareTo(b) === 0;
         }
         return false;
     }
