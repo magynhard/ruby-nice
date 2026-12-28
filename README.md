@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logo.png" alt="ruby-nice logo" width="220" />
+  <img src="assets/logo.png" alt="ruby-nice logo" width="180" />
 </p>
 
 # ruby-nice
