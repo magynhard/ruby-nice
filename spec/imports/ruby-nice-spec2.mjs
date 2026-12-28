@@ -61,6 +61,35 @@ describe('RubyNice', function () {
         assert.equal(RubyNice.isRunningInNodeJs(), true);
         assert.equal(RubyNiceDefault.isRunningInNodeJs(), true);
     });
+
+    it('attaches RubyNice and all World 2 classes on the ESM default export', function () {
+        assert.equal(RubyNiceDefault, RubyNice);
+        assert.equal(RubyNiceDefault.RubyNice, RubyNice);
+        assert.equal(RubyNiceDefault.Dir, Dir);
+        assert.equal(RubyNiceDefault.Env, Env);
+        assert.equal(RubyNiceDefault.File, File);
+        assert.equal(RubyNiceDefault.FileUtils, FileUtils);
+        assert.equal(RubyNiceDefault.Math, RMath);
+        assert.equal(RubyNiceDefault.System, System);
+        assert.equal(RubyNiceDefault.SecureRandom, SecureRandom);
+        assert.equal(RubyNiceDefault.Regexp, RRegexp);
+        assert.equal(RubyNiceDefault.Shellwords, Shellwords);
+        assert.equal(RubyNiceDefault.Base64, Base64);
+        assert.equal(RubyNiceDefault.Digest, Digest);
+        assert.equal(RubyNiceDefault.Range, RRange);
+        assert.equal(RubyNiceDefault.Pathname, Pathname);
+        assert.equal(RubyNiceDefault.CSV, CSV);
+        assert.equal(RubyNiceDefault.Tempfile, Tempfile);
+        assert.equal(RubyNiceDefault.Process, RProcess);
+        assert.equal(RubyNiceDefault.CGI, CGI);
+        assert.equal(RubyNiceDefault.URI, URI);
+        assert.equal(RubyNiceDefault.IPAddr, IPAddr);
+        assert.equal(RubyNiceDefault.Zlib, Zlib);
+        assert.equal(RubyNiceDefault.StringIO, StringIO);
+        assert.equal(RubyNiceDefault.Benchmark, Benchmark);
+        assert.equal(RubyNiceDefault.Logger, Logger);
+        assert.equal(RubyNiceDefault.StringScanner, StringScanner);
+    });
 });
 
 describe('Ported classes', function () {

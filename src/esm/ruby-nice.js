@@ -35,6 +35,32 @@ import cBenchmark from '../ruby-nice/benchmark.js';
 import cLogger from '../ruby-nice/logger.js';
 import cStringScanner from '../ruby-nice/string-scanner.js';
 
+cRubyNice.RubyNice = cRubyNice;
+cRubyNice.Dir = cDir;
+cRubyNice.Env = cEnv;
+cRubyNice.File = cFile;
+cRubyNice.FileUtils = cFileUtils;
+cRubyNice.Math = cMath;
+cRubyNice.System = cSystem;
+cRubyNice.SecureRandom = cSecureRandom;
+cRubyNice.Regexp = cRegexp;
+cRubyNice.Shellwords = cShellwords;
+cRubyNice.Base64 = cBase64;
+cRubyNice.Digest = cDigest;
+cRubyNice.Range = cRange;
+cRubyNice.Pathname = cPathname;
+cRubyNice.CSV = cCSV;
+cRubyNice.Tempfile = cTempfile;
+cRubyNice.Process = cProcess;
+cRubyNice.CGI = cCGI;
+cRubyNice.URI = cURI;
+cRubyNice.IPAddr = cIPAddr;
+cRubyNice.Zlib = cZlib;
+cRubyNice.StringIO = cStringIO;
+cRubyNice.Benchmark = cBenchmark;
+cRubyNice.Logger = cLogger;
+cRubyNice.StringScanner = cStringScanner;
+
 export default cRubyNice;
 export const RubyNice = cRubyNice;
 
