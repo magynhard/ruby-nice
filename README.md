@@ -56,37 +56,6 @@ in `camelCase`:
 
 In addition to idiomatic `camelCase` methods, patched JS built-ins (`Array.prototype`, `Object.prototype`, `String.prototype`, `Number.prototype`, `Date.prototype`, `Set.prototype`, `RegExp.prototype`, and hybrid `globalThis.Math` / `globalThis.RegExp`) always register a 1:1 Ruby mirror prefixed with `rb_<snake_case>` (`?` &rarr; `__q`, `!` &rarr; `__b`), e.g. `rb_each_with_index()`, `rb_empty__q()`, `rb_compact__b()`, `Math.rb_log()`, and `RegExp.rb_escape()`. Native JS methods are never overwritten; colliding Ruby methods (such as `Array#rb_reverse`, `Array#rb_sort`, `String#rb_split`, `Date#rb_year`, `Set#rb_union`) are exposed via their `rb_*` mirrors, while `RubyNice.*` classes (`File`, `Dir`, `FileUtils`, `Env`, `System`, `RubyNice.Math`, `RubyNice.Regexp`, `SecureRandom`, `Shellwords`, `Base64`, `Digest`, `RubyNice.Range`, `Pathname`, `CSV`, `Tempfile`, `Process`, `CGI`, `URI`, `IPAddr`, `Zlib`, `StringIO`, `Benchmark`, `Logger`, `StringScanner`) expose pure `camelCase` methods only (zero `rb_` aliases, with instantiable classes supporting both `new ClassName(...)` and `ClassName.new(...)`).
 
-### `rb_*` Ruby Mirror Examples
-
-Every ported Ruby 4.0 method on a patched built-in (World 1) can be called via its exact `rb_<snake_case>` mirror (`?` &rarr; `__q`, `!` &rarr; `__b`). This is especially useful when Ruby's name collides with a native JavaScript method:
-
-```js
-// Array (native reverse()/sort() mutate in place; rb_* match Ruby semantics)
-[3, 1, 2].rb_sort();               // => [1, 2, 3] (non-mutating copy)
-[1, 2, 3].rb_reverse();            // => [3, 2, 1] (non-mutating copy)
-[1, null, 2].rb_compact__b();      // => [1, 2] (mutates in place, returns receiver or null)
-
-// Object / Hash
-({ a: 1, b: null }).rb_compact();  // => { a: 1 }
-({ a: 1, b: 2 }).rb_select((k, v) => v > 1); // => { b: 2 }
-({}).rb_empty__q();                // => true
-
-// String
-' a  b '.rb_split();               // => ['a', 'b']
-'hello'.rb_include__q('ell');      // => true
-
-// Number (Integer / Float)
-(4).rb_even__q();                  // => true
-(10).rb_divmod(3);                 // => [3, 1]
-
-// Date (Time / Date), Set, Math & RegExp
-new Date(0).rb_utc().rb_month();   // => 1 (1-based month without touching Date#getMonth)
-new Set([1, 2]).rb_empty__q();     // => false
-new Set([1, 2]).rb_union([2, 3]);  // => Set { 1, 2, 3 }
-Math.rb_log(8, 2);                 // => 3
-RegExp.rb_escape('a.b+c');         // => 'a\\.b\\+c'
-```
-
 ### TypeScript support
 
 Full TypeScript declarations (`.d.ts` / `.d.mts` / `.d.cts`) are included for both root (`ruby-nice`) and subpath (`ruby-nice/file`, `ruby-nice/math`, `ruby-nice/array`, etc.) imports across ESM, CommonJS, and bundler resolutions, including global prototype augmentations for World 1 patches (direct `camelCase` and `rb_*` mirrors) and all World 2 `RubyNice.*` static classes.
@@ -190,6 +159,37 @@ sc.scan(/\w+/);                                 // => 'hello'
 
 
 
+```
+
+### `rb_*` Ruby Mirror Examples
+
+Every ported Ruby 4.0 method on a patched built-in (World 1) can be called via its exact `rb_<snake_case>` mirror (`?` &rarr; `__q`, `!` &rarr; `__b`). This is especially useful when Ruby's name collides with a native JavaScript method:
+
+```js
+// Array (native reverse()/sort() mutate in place; rb_* match Ruby semantics)
+[3, 1, 2].rb_sort();               // => [1, 2, 3] (non-mutating copy)
+[1, 2, 3].rb_reverse();            // => [3, 2, 1] (non-mutating copy)
+[1, null, 2].rb_compact__b();      // => [1, 2] (mutates in place, returns receiver or null)
+
+// Object / Hash
+({ a: 1, b: null }).rb_compact();  // => { a: 1 }
+({ a: 1, b: 2 }).rb_select((k, v) => v > 1); // => { b: 2 }
+({}).rb_empty__q();                // => true
+
+// String
+' a  b '.rb_split();               // => ['a', 'b']
+'hello'.rb_include__q('ell');      // => true
+
+// Number (Integer / Float)
+(4).rb_even__q();                  // => true
+(10).rb_divmod(3);                 // => [3, 1]
+
+// Date (Time / Date), Set, Math & RegExp
+new Date(0).rb_utc().rb_month();   // => 1 (1-based month without touching Date#getMonth)
+new Set([1, 2]).rb_empty__q();     // => false
+new Set([1, 2]).rb_union([2, 3]);  // => Set { 1, 2, 3 }
+Math.rb_log(8, 2);                 // => 3
+RegExp.rb_escape('a.b+c');         // => 'a\\.b\\+c'
 ```
 
 <a name="installation"></a>
