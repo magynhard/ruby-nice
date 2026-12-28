@@ -1,6 +1,6 @@
-<p align="center">
+<div align="center">
   <img src="assets/logo.png" alt="ruby-nice logo" width="180" />
-</p>
+</div>
 
 # ruby-nice
 
