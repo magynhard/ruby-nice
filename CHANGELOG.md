@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## [0.5.0] - 2026-12-27
+## [0.5.0] - 2026-12-28
 
 ### Added
 
@@ -54,7 +54,7 @@ All notable changes to this project will be documented in this file.
   - Missing Bang methods: `flattenBang`, `rotateBang`, `shuffleBang`, `mapBang`, `collectBang`, `filterBang`, `selectBang`, `rejectBang`, `sliceBang`.
   - Colliding `rb_*` mirrors (leaving native `Array.prototype` untouched): `rb_reverse` (non-mutating), `rb_reverse__b`, `rb_sort` (non-mutating), `rb_sort__b`, `rb_each`, `rb_map`, `rb_collect`, `rb_filter`, `rb_select`, `rb_find_all`, `rb_find`, `rb_detect`, `rb_find_index`, `rb_index`, `rb_rindex`, `rb_rfind`, `rb_include__q`, `rb_member__q`, `rb_all__q`, `rb_any__q`, `rb_slice`, `rb_flat_map`, `rb_collect_concat`, `rb_reduce`, `rb_inject`, `rb_entries`, `rb_length`, `rb_size`, `rb_join`, `rb_concat`, `rb_push`, `rb_append`, `rb_pop`, `rb_shift`, `rb_unshift`, `rb_prepend`, `rb_fill`, `rb_at`.
 - **TypeScript Definitions (`.d.ts` / `.d.mts` / `.d.cts`)**:
-  - Added full TypeScript declarations in `types/` covering World 1 `declare global` augmentations (`Object`, `Array`, `String`, `Number`, `Math` with direct methods and `rb_*` mirrors) and World 2 static classes (`RubyNice`, `Dir`, `Env`, `File`, `FileUtils`, `Math`, `System`), wired in `package.json` for root, browser, and subpath ESM/CJS/bundler imports.
+  - Added full TypeScript declarations in `types/` covering all 32 classes — World 1 `declare global` augmentations (`Object`, `Array`, `String`, `Number`, `Date`, `Set`, `RegExp`, and hybrid `globalThis.Math` / `globalThis.RegExp` with direct methods and `rb_*` mirrors) and all 24 World 2 static and instantiable `RubyNice.*` classes (`Dir`, `Env`, `File`, `FileUtils`, `Math`, `System`, `SecureRandom`, `Regexp`, `Shellwords`, `Base64`, `Digest`, `Range`, `Pathname`, `CSV`, `Tempfile`, `Process`, `CGI`, `URI`, `IPAddr`, `Zlib`, `StringIO`, `Benchmark`, `Logger`, `StringScanner`), wired in `package.json` for root, browser, and subpath ESM/CJS/bundler imports.
   - Added `test:types` script and TypeScript test suites under `spec/types/`.
 - **Browser Packaging & Bundler Support**:
   - Added browser-safe entry points (`src/esm/ruby-nice.browser.js`, `src/ruby-nice/ruby-nice.browser.js`) and `"browser"` export condition in `package.json`.
@@ -63,5 +63,17 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
+- **Minimum Node.js Version (`>= 22.0.0`)**:
+  - Raised `engines.node` from `>=16.7.0` to `>=22.0.0`.
+- **Browser Build Target (Terser ES2020)**:
+  - Replaced Babel/ES5 transpilation with Terser targeting ES2020 for minified browser bundles.
+- **Two-World Architecture & No-Override Rule**:
+  - Introduced `RubyNice.definePatchMethod()` and unconditional 1:1 `rb_<snake_case>` mirrors (`?` → `__q`, `!` → `__b`) on patched built-ins without ever overriding native JS methods; World 2 `RubyNice.*` classes expose pure `camelCase` only.
+- **3-Way Predicate Naming Convention (Option A)**:
+  - Standardized `?` predicates into `isX()` (state/adjective/type), `hasX()` (possession/presence), and `<verb>s()` (transitive verbs/options such as `includes`, `covers`, `overlaps`, `excludesEnd`, `intersects`, `matches`, `returnsHeaders`, `writesHeaders`, `skipsBlanks`, `forcesQuotes`, `usesLiberalParsing`), grandfathering `File.isExisting`/`Dir.isExisting`/`Pathname.isExisting` and eliminating redundant `isFnmatch` / double `isIs*` prefixes.
+- **Ruby-Style Error Policy**:
+  - Programmer errors and invalid receivers/arguments now throw explicit Ruby-style `Error` instances (`ArgumentError`, `TypeError`, `RangeError`, `NoMethodError`, `Math::DomainError`) instead of logging `console.warn` or returning silently.
+- **Ruby 4.0 Parity Fixes**:
+  - Aligned `Number#round`/`ceil`/`floor`, `File.getDirname`/`getBasename`, and `String#toUpCase`/`toDownCase` (plus added `capitalize`) with Ruby 4.0 semantics.
 - **Shallow Semantics for `Object.prototype.mapObject` and `Object.prototype.filterObject`**:
   - Removed `structuredClone` from `mapObject` (`rb_map`) and `filterObject` (`rb_filter`, `rb_select`) so function values, symbols, and nested object references pass through by shallow reference consistently with Ruby `Hash#map`/`select` and `rejectObject`/`compactObject`/`sliceObject`.

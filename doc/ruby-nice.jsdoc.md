@@ -26,7 +26,7 @@ Get the current version of ruby-nice
 
 **Example**
 ```js
-RubyNice.getVersion() // => "0.4.0"
+RubyNice.getVersion() // => "0.5.0"
 ```
 <a name="RubyNice.isRunningInNodeJs"></a>
 

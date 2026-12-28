@@ -24,7 +24,7 @@ class RubyNiceClass {
      * Get the current version of ruby-nice
      *
      * @example
-     *      RubyNice.getVersion() // => "0.4.0"
+     *      RubyNice.getVersion() // => "0.5.0"
      *
      * @returns {string} current ruby-nice version
      */

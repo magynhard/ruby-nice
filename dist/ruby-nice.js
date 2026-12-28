@@ -4,7 +4,7 @@
  * The nice javascript library to rubynize your javascript to be a happy programmer again.
  *
  * @version 0.5.0
- * @date 2026-12-28T08:36:20.986Z
+ * @date 2026-12-28T11:26:08.877Z
  * @link https://github.com/magynhard/ruby-nice
  * @author Matthäus J. N. Beyrle
  * @copyright Matthäus J. N. Beyrle
@@ -32,7 +32,7 @@ class RubyNiceClass {
      * Get the current version of ruby-nice
      *
      * @example
-     *      RubyNice.getVersion() // => "0.4.0"
+     *      RubyNice.getVersion() // => "0.5.0"
      *
      * @returns {string} current ruby-nice version
      */

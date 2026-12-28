@@ -32,8 +32,8 @@ ruby for javascript, ruby methods for javascript, ruby functions for javascript
 
 * [Usage](#usage)
 * [Installation](#installation)
-    * [NodeJS](#installation_node_js)
-    * [Browser](#installation_browser)
+    * [NodeJS](#nodejs)
+    * [Browser](#browser)
 * [Documentation](#documentation)
 * [Contributing](#contributing)
 
@@ -60,7 +60,7 @@ In addition to idiomatic `camelCase` methods, patched JS built-ins (`Array.proto
 
 ### TypeScript support
 
-Full TypeScript declarations (`.d.ts` / `.d.mts` / `.d.cts`) are included for both root (`ruby-nice`) and subpath (`ruby-nice/file`, `ruby-nice/math`, `ruby-nice/array`, etc.) imports across ESM, CommonJS, and bundler resolutions, including global prototype augmentations for World 1 patches (direct `camelCase` and `rb_*` mirrors) and all World 2 `RubyNice.*` static classes.
+Full TypeScript declarations (`.d.ts` / `.d.mts` / `.d.cts`) are included for both root (`ruby-nice`) and subpath (`ruby-nice/file`, `ruby-nice/math`, `ruby-nice/array`, etc.) imports across ESM, CommonJS, and bundler resolutions, including global prototype augmentations for World 1 patches (direct `camelCase` and `rb_*` mirrors) and all World 2 `RubyNice.*` static and instantiable classes.
 
 ### Usage example
 
