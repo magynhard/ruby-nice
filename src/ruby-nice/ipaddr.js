@@ -18,7 +18,7 @@ class IPAddr {
      * @example
      *
      * const net = new RubyNice.IPAddr('192.168.1.0/24');
-     * net.isInclude('192.168.1.42'); // => true
+     * net.includes('192.168.1.42'); // => true
      *
      * @param {string|number|bigint|IPAddr} [addr]
      * @param {string|number} [family]
@@ -224,7 +224,7 @@ class IPAddr {
      * @returns {boolean}
      * @see https://docs.ruby-lang.org/en/4.0/IPAddr.html#method-i-include-3F
      */
-    isInclude(other) {
+    includes(other) {
         const target = other instanceof IPAddr ? other : new IPAddr(other);
         if (this._family !== target._family) {
             return false;

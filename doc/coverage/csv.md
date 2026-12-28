@@ -25,13 +25,13 @@ Generated from Ruby 4.0 method list. **Ported:** 45 (41 exact, 4 differs) | **Op
 | `CSV#each` | `each()` | – | ✅ ported |  |
 | `CSV#eof?` | `isEof()` | – | ✅ ported |  |
 | `CSV#field_size_limit` | `getFieldSizeLimit()` | – | ✅ ported |  |
-| `CSV#force_quotes?` | `isForceQuotes()` | – | ✅ ported |  |
+| `CSV#force_quotes?` | `forcesQuotes()` | – | ✅ ported |  |
 | `CSV#gets` | `gets()` | – | ✅ ported |  |
 | `CSV#header_convert` | `headerConvert()` | – | ✅ ported |  |
 | `CSV#header_converters` | `getHeaderConverters()` | – | ✅ ported |  |
 | `CSV#header_row?` | `isHeaderRow()` | – | ✅ ported |  |
 | `CSV#headers` | `getHeaders()` | – | ✅ ported |  |
-| `CSV#liberal_parsing?` | `isLiberalParsing()` | – | ✅ ported |  |
+| `CSV#liberal_parsing?` | `usesLiberalParsing()` | – | ✅ ported |  |
 | `CSV#line` | `getLine()` | – | ✅ ported |  |
 | `CSV#lineno` | `getLineno()` | – | ✅ ported |  |
 | `CSV#max_field_size` | `getMaxFieldSize()` | – | ✅ ported |  |
@@ -40,15 +40,15 @@ Generated from Ruby 4.0 method list. **Ported:** 45 (41 exact, 4 differs) | **Op
 | `CSV#read` | `read()` | – | ✅ ported |  |
 | `CSV#readline` | `readline()` | – | ✅ ported |  |
 | `CSV#readlines` | `readlines()` | – | ✅ ported |  |
-| `CSV#return_headers?` | `isReturnHeaders()` | – | ✅ ported |  |
+| `CSV#return_headers?` | `returnsHeaders()` | – | ✅ ported |  |
 | `CSV#rewind` | `rewind()` | – | ✅ ported |  |
 | `CSV#row_sep` | `getRowSep()` | – | ✅ ported |  |
 | `CSV#shift` | `shift()` | – | ✅ ported |  |
-| `CSV#skip_blanks?` | `isSkipBlanks()` | – | ✅ ported |  |
+| `CSV#skip_blanks?` | `skipsBlanks()` | – | ✅ ported |  |
 | `CSV#skip_lines` | `getSkipLines()` | – | ✅ ported |  |
 | `CSV#string` | `string()` | – | ✅ ported |  |
-| `CSV#unconverted_fields?` | `isUnconvertedFields()` | – | ✅ ported |  |
-| `CSV#write_headers?` | `isWriteHeaders()` | – | ✅ ported |  |
+| `CSV#unconverted_fields?` | `hasUnconvertedFields()` | – | ✅ ported |  |
+| `CSV#write_headers?` | `writesHeaders()` | – | ✅ ported |  |
 | `CSV#<<` | – | – | 🚫 not portable | Ruby operator |
 | `CSV#binmode` | – | – | 🚫 not portable | Ruby IO stream delegation method |
 | `CSV#binmode?` | – | – | 🚫 not portable | Ruby IO stream delegation method |

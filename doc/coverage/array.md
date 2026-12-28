@@ -44,7 +44,7 @@ Generated from Ruby 4.0 method list. **Ported:** 96 (76 exact, 20 differs) | **O
 | `Array#include?` | `rb_include__q()` | `rb_include__q()` | ⚠️ ported (differs) | See `src/ruby-nice/array.js` |
 | `Array#index` | `rb_index()` | `rb_index()` | ✅ ported |  |
 | `Array#insert` | `insert()` | `rb_insert()` | ✅ ported |  |
-| `Array#intersect?` | `isIntersecting()` | `rb_intersect__q()` | ⚠️ ported (differs) | See `src/ruby-nice/array.js` |
+| `Array#intersect?` | `intersects()` | `rb_intersect__q()` | ⚠️ ported (differs) | See `src/ruby-nice/array.js` |
 | `Array#intersection` | `intersection()` | `rb_intersection()` | ⚠️ ported (differs) | See `src/ruby-nice/array.js` |
 | `Array#join` | `rb_join()` | `rb_join()` | ✅ ported |  |
 | `Array#keep_if` | `keepIf()` | `rb_keep_if()` | ✅ ported |  |

@@ -25,7 +25,7 @@ Generated from Ruby 4.0 method list. **Ported:** 51 (44 exact, 7 differs) | **Op
 | `File.extname` | `getExtname()` | – | ✅ ported |  |
 | `File.file?` | `isFile()` | – | ✅ ported |  |
 | `File.fnmatch` | `fnmatch()` | – | ✅ ported |  |
-| `File.fnmatch?` | `isFnmatch()` | – | ✅ ported |  |
+| `File.fnmatch?` | `fnmatch()` | – | ✅ ported |  |
 | `File.foreach` | `foreach()` | – | ⚠️ ported (differs) | See `src/ruby-nice/file.js` |
 | `File.ftype` | `ftype()` | – | ✅ ported |  |
 | `File.identical?` | `isIdentical()` | – | ✅ ported |  |

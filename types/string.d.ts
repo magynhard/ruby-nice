@@ -105,7 +105,7 @@ declare global {
         casecmp(other: any): -1 | 0 | 1 | null;
         rb_casecmp(other: any): -1 | 0 | 1 | null;
 
-        isCasecmp(other: any): boolean | null;
+        equalsIgnoreCase(other: any): boolean | null;
         rb_casecmp__q(other: any): boolean | null;
 
         ord(): number;

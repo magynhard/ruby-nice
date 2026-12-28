@@ -10,7 +10,7 @@ Generated from Ruby 4.0 method list. **Ported:** 41 (37 exact, 4 differs) | **Op
 | `Set#clear` | `rb_clear()` | `rb_clear()` | ✅ ported |  |
 | `Set#collect!` | `mapBang()` | `rb_collect__b()` | ✅ ported |  |
 | `Set#compare_by_identity` | `compareByIdentity()` | `rb_compare_by_identity()` | ⚠️ ported (differs) | See `src/ruby-nice/set.js` |
-| `Set#compare_by_identity?` | `isCompareByIdentity()` | `rb_compare_by_identity__q()` | ⚠️ ported (differs) | See `src/ruby-nice/set.js` |
+| `Set#compare_by_identity?` | `comparesByIdentity()` | `rb_compare_by_identity__q()` | ⚠️ ported (differs) | See `src/ruby-nice/set.js` |
 | `Set#delete` | `rb_delete()` | `rb_delete()` | ✅ ported |  |
 | `Set#delete_if` | `deleteIf()` | `rb_delete_if()` | ✅ ported |  |
 | `Set#delete?` | `deleteOrNull()` | `rb_delete__q()` | ✅ ported |  |
@@ -23,7 +23,7 @@ Generated from Ruby 4.0 method list. **Ported:** 41 (37 exact, 4 differs) | **Op
 | `Set#flatten` | `flatten()` | `rb_flatten()` | ✅ ported |  |
 | `Set#flatten!` | `flattenBang()` | `rb_flatten__b()` | ✅ ported |  |
 | `Set#include?` | `rb_include__q()` | `rb_include__q()` | ✅ ported |  |
-| `Set#intersect?` | `isIntersect()` | `rb_intersect__q()` | ✅ ported |  |
+| `Set#intersect?` | `intersects()` | `rb_intersect__q()` | ✅ ported |  |
 | `Set#intersection` | `rb_intersection()` | `rb_intersection()` | ✅ ported |  |
 | `Set#join` | `join()` | `rb_join()` | ✅ ported |  |
 | `Set#keep_if` | `keepIf()` | `rb_keep_if()` | ✅ ported |  |

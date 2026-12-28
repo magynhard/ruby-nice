@@ -312,7 +312,7 @@ const str_cnt: number = 'hello'.count('l');
 const str_del: string = 'hello'.delete('l');
 const str_trs: string = 'hello'.trS('l', 'r');
 const str_cmp: -1 | 0 | 1 | null = 'Abc'.casecmp('abc');
-const str_cmp_q: boolean | null = 'Abc'.isCasecmp('abc');
+const str_cmp_q: boolean | null = 'Abc'.equalsIgnoreCase('abc');
 const str_ord: number = 'A'.ord();
 const str_chr: string = 'Abc'.chr();
 const str_cps: number[] = 'abc'.codepoints();
@@ -384,7 +384,7 @@ const s_rb_del: Set<number> = s.rb_delete(1);
 
 // World 1 RegExp & globalThis.RegExp
 const r = /(?<a>\d+)/;
-const r_m: boolean = r.isMatch('a123');
+const r_m: boolean = r.matches('a123');
 const r_rb_m: RegExpExecArray | null = r.rb_match('a123', 1);
 const r_nc: Record<string, number[]> = r.getNamedCaptures();
 const r_enc: string = r.getEncoding();
@@ -631,7 +631,7 @@ const cgi_esc: string = CGI.escapeHTML('<b>');
 const cgi_parse: Record<string, string[]> = CGISub.parse('a=1');
 const uri_s: string = URI.join('https://example.com/a', 'b').toS();
 const uri_sub = URISub.parse('https://example.com');
-const ip_inc: boolean = IPAddr.new('10.0.0.0/8').isInclude('10.1.2.3');
+const ip_inc: boolean = IPAddr.new('10.0.0.0/8').includes('10.1.2.3');
 const ip_cidr: string = IPAddrSub.new('192.168.1.0/24').cidr();
 const zlib_crc: number = Zlib.crc32('hello');
 const zlib_ver: string = ZlibSub.zlibVersion();

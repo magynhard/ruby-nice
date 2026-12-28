@@ -109,13 +109,13 @@ class RubyNiceRange {
      *
      * @example
      *
-     * RubyNice.Range.new(1, 5).isExcludeEnd(); // => false
-     * RubyNice.Range.new(1, 5, true).isExcludeEnd(); // => true
+     * RubyNice.Range.new(1, 5).excludesEnd(); // => false
+     * RubyNice.Range.new(1, 5, true).excludesEnd(); // => true
      *
      * @returns {boolean}
      * @see https://docs.ruby-lang.org/en/4.0/Range.html#method-i-exclude_end-3F
      */
-    isExcludeEnd() {
+    excludesEnd() {
         return this._exclude_end;
     }
 
@@ -495,14 +495,14 @@ class RubyNiceRange {
      *
      * @example
      *
-     * RubyNice.Range.new(1, 5).isInclude(3); // => true
-     * RubyNice.Range.new('a', 'e').isInclude('cc'); // => false
+     * RubyNice.Range.new(1, 5).includes(3); // => true
+     * RubyNice.Range.new('a', 'e').includes('cc'); // => false
      *
      * @param {*} val
      * @returns {boolean}
      * @see https://docs.ruby-lang.org/en/4.0/Range.html#method-i-include-3F
      */
-    isInclude(val) {
+    includes(val) {
         if (this._kind !== 'string') {
             return this._coverSingleValue(val);
         }
@@ -531,18 +531,18 @@ class RubyNiceRange {
     }
 
     /**
-     * Alias of {@link RubyNiceRange#isInclude}.
+     * Alias of {@link RubyNiceRange#includes}.
      *
      * @example
      *
-     * RubyNice.Range.new(1, 5).isMember(3); // => true
+     * RubyNice.Range.new(1, 5).hasMember(3); // => true
      *
      * @param {*} val
      * @returns {boolean}
      * @see https://docs.ruby-lang.org/en/4.0/Range.html#method-i-member-3F
      */
-    isMember(val) {
-        return this.isInclude(val);
+    hasMember(val) {
+        return this.includes(val);
     }
 
     /**
@@ -550,14 +550,14 @@ class RubyNiceRange {
      *
      * @example
      *
-     * RubyNice.Range.new('a', 'e').isCover('cc'); // => true
-     * RubyNice.Range.new(1, 5).isCover(RubyNice.Range.new(2, 4)); // => true
+     * RubyNice.Range.new('a', 'e').covers('cc'); // => true
+     * RubyNice.Range.new(1, 5).covers(RubyNice.Range.new(2, 4)); // => true
      *
      * @param {number|string|Date|RubyNiceRange} val
      * @returns {boolean}
      * @see https://docs.ruby-lang.org/en/4.0/Range.html#method-i-cover-3F
      */
-    isCover(val) {
+    covers(val) {
         if (val instanceof RubyNiceRange) {
             if (this._isEmpty() || val._isEmpty()) {
                 return false;
@@ -592,14 +592,14 @@ class RubyNiceRange {
      *
      * @example
      *
-     * RubyNice.Range.new(1, 5).isOverlap(RubyNice.Range.new(5, 10)); // => true
-     * RubyNice.Range.new(1, 5, true).isOverlap(RubyNice.Range.new(5, 10)); // => false
+     * RubyNice.Range.new(1, 5).overlaps(RubyNice.Range.new(5, 10)); // => true
+     * RubyNice.Range.new(1, 5, true).overlaps(RubyNice.Range.new(5, 10)); // => false
      *
      * @param {RubyNiceRange} other
      * @returns {boolean}
      * @see https://docs.ruby-lang.org/en/4.0/Range.html#method-i-overlap-3F
      */
-    isOverlap(other) {
+    overlaps(other) {
         if (!(other instanceof RubyNiceRange)) {
             throw new Error(`TypeError (wrong argument type ${Typifier.getType(other)} (expected Range))`);
         }

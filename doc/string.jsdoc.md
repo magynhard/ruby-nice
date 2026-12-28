@@ -35,7 +35,7 @@ RubyNice version to add methods directly to the class by monkey patching
     * [.delete(...selectors)](#String+delete) &rarr; <code>string</code>
     * [.trS(from_str, to_str)](#String+trS) &rarr; <code>string</code>
     * [.casecmp(other)](#String+casecmp) &rarr; <code>number</code> \| <code>null</code>
-    * [.isCasecmp(other)](#String+isCasecmp) &rarr; <code>boolean</code> \| <code>null</code>
+    * [.equalsIgnoreCase(other)](#String+equalsIgnoreCase) &rarr; <code>boolean</code> \| <code>null</code>
     * [.ord()](#String+ord) &rarr; <code>number</code>
     * [.chr()](#String+chr) &rarr; <code>string</code>
     * [.codepoints([loop_function])](#String+codepoints) &rarr; <code>Array.&lt;number&gt;</code> \| <code>string</code>
@@ -706,9 +706,9 @@ or `null` if `other` is not a string.
      "abc".casecmp(123)
      // => null
 ```
-<a name="String+isCasecmp"></a>
+<a name="String+equalsIgnoreCase"></a>
 
-### string.isCasecmp(other) &rarr; <code>boolean</code> \| <code>null</code>
+### string.equalsIgnoreCase(other) &rarr; <code>boolean</code> \| <code>null</code>
 Case-insensitive equality check (locale-independent). Returns `true` or `false`
 when `other` is a string, or `null` if `other` is not a string.
 
@@ -724,10 +724,10 @@ when `other` is a string, or `null` if `other` is not a string.
 
 **Example**
 ```js
-"aBcDeF".isCasecmp("abcdef")
+"aBcDeF".equalsIgnoreCase("abcdef")
      // => true
 
-     "abc".isCasecmp(123)
+     "abc".equalsIgnoreCase(123)
      // => null
 ```
 <a name="String+ord"></a>

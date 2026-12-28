@@ -860,33 +860,17 @@ class Pathname {
      *
      * @example
      *
-     * new Pathname('notes.txt').isFnmatch('*.txt'); // => true
-     *
-     * @param {string} pattern
-     * @param {number} [flags=0]
-     * @returns {boolean}
-     * @see https://docs.ruby-lang.org/en/4.0/Pathname.html#method-i-fnmatch-3F
-     */
-    isFnmatch(pattern, flags = 0) {
-        RubyNice.ensureRunningInNodeJs();
-        return File.fnmatch(pattern, this._path, flags);
-    }
-
-    /**
-     * Returns `true` if `this` matches `pattern` (alias of {@link Pathname#isFnmatch}).
-     *
-     * @example
-     *
      * new Pathname('notes.txt').fnmatch('*.txt'); // => true
      *
      * @param {string} pattern
      * @param {number} [flags=0]
      * @returns {boolean}
      * @see https://docs.ruby-lang.org/en/4.0/Pathname.html#method-i-fnmatch
+     * @see https://docs.ruby-lang.org/en/4.0/Pathname.html#method-i-fnmatch-3F
      */
     fnmatch(pattern, flags = 0) {
         RubyNice.ensureRunningInNodeJs();
-        return this.isFnmatch(pattern, flags);
+        return File.fnmatch(pattern, this._path, flags);
     }
 
     /**

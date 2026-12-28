@@ -41,7 +41,7 @@ Generated from Ruby 4.0 method list. **Ported:** 88 (78 exact, 10 differs) | **O
 | `Pathname#file?` | `isFile()` | – | ✅ ported |  |
 | `Pathname#find` | `find()` | – | ⚠️ ported (differs) | See `src/ruby-nice/pathname.js` |
 | `Pathname#fnmatch` | `fnmatch()` | – | ✅ ported |  |
-| `Pathname#fnmatch?` | `isFnmatch()` | – | ✅ ported |  |
+| `Pathname#fnmatch?` | `fnmatch()` | – | ✅ ported |  |
 | `Pathname#ftype` | `ftype()` | – | ✅ ported |  |
 | `Pathname#glob` | `glob()` | – | ✅ ported |  |
 | `Pathname#grpowned?` | `isGrpowned()` | – | ✅ ported |  |

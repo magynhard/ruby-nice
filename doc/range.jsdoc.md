@@ -13,7 +13,7 @@ Works in both Node.js and browser environments.
     * _instance_
         * [.getBegin()](#RubyNice.Range+getBegin) &rarr; <code>number</code> \| <code>string</code> \| <code>Date</code> \| <code>null</code>
         * [.getEnd()](#RubyNice.Range+getEnd) &rarr; <code>number</code> \| <code>string</code> \| <code>Date</code> \| <code>null</code>
-        * [.isExcludeEnd()](#RubyNice.Range+isExcludeEnd) &rarr; <code>boolean</code>
+        * [.excludesEnd()](#RubyNice.Range+excludesEnd) &rarr; <code>boolean</code>
         * [.toA()](#RubyNice.Range+toA) &rarr; <code>Array.&lt;(number\|string\|Date)&gt;</code>
         * [.getEntries()](#RubyNice.Range+getEntries) &rarr; <code>Array.&lt;(number\|string\|Date)&gt;</code>
         * [.getFirst([n])](#RubyNice.Range+getFirst) &rarr; <code>number</code> \| <code>string</code> \| <code>Date</code> \| <code>Array.&lt;(number\|string\|Date)&gt;</code>
@@ -21,10 +21,10 @@ Works in both Node.js and browser environments.
         * [.each([fn])](#RubyNice.Range+each) &rarr; [<code>RubyNice.Range</code>](#RubyNice.Range) \| <code>Array.&lt;(number\|string\|Date)&gt;</code>
         * [.step([n], [fn])](#RubyNice.Range+step) &rarr; [<code>RubyNice.Range</code>](#RubyNice.Range) \| <code>Array.&lt;(number\|string\|Date)&gt;</code>
         * [.reverseEach([fn])](#RubyNice.Range+reverseEach) &rarr; [<code>RubyNice.Range</code>](#RubyNice.Range) \| <code>Array.&lt;(number\|string\|Date)&gt;</code>
-        * [.isInclude(val)](#RubyNice.Range+isInclude) &rarr; <code>boolean</code>
-        * [.isMember(val)](#RubyNice.Range+isMember) &rarr; <code>boolean</code>
-        * [.isCover(val)](#RubyNice.Range+isCover) &rarr; <code>boolean</code>
-        * [.isOverlap(other)](#RubyNice.Range+isOverlap) &rarr; <code>boolean</code>
+        * [.includes(val)](#RubyNice.Range+includes) &rarr; <code>boolean</code>
+        * [.hasMember(val)](#RubyNice.Range+hasMember) &rarr; <code>boolean</code>
+        * [.covers(val)](#RubyNice.Range+covers) &rarr; <code>boolean</code>
+        * [.overlaps(other)](#RubyNice.Range+overlaps) &rarr; <code>boolean</code>
         * [.getMin([n_or_fn], [fn])](#RubyNice.Range+getMin) &rarr; <code>number</code> \| <code>string</code> \| <code>Date</code> \| <code>Array.&lt;(number\|string\|Date)&gt;</code> \| <code>null</code>
         * [.getMax([n_or_fn], [fn])](#RubyNice.Range+getMax) &rarr; <code>number</code> \| <code>string</code> \| <code>Date</code> \| <code>Array.&lt;(number\|string\|Date)&gt;</code> \| <code>null</code>
         * [.minmax([fn])](#RubyNice.Range+minmax) &rarr; <code>Array.&lt;(number\|string\|Date\|null)&gt;</code>
@@ -87,16 +87,16 @@ Returns the object that defines the end of the range, or `null` for an endless r
 RubyNice.Range.new(1, 5).getEnd(); // => 5
 RubyNice.Range.new(1, null).getEnd(); // => null
 ```
-<a name="RubyNice.Range+isExcludeEnd"></a>
+<a name="RubyNice.Range+excludesEnd"></a>
 
-### rubyNiceRange.isExcludeEnd() &rarr; <code>boolean</code>
+### rubyNiceRange.excludesEnd() &rarr; <code>boolean</code>
 Returns `true` if the range excludes its end value (`...`), `false` otherwise.
 **See**: https://docs.ruby-lang.org/en/4.0/Range.html#method-i-exclude_end-3F  
 
 **Example**
 ```js
-RubyNice.Range.new(1, 5).isExcludeEnd(); // => false
-RubyNice.Range.new(1, 5, true).isExcludeEnd(); // => true
+RubyNice.Range.new(1, 5).excludesEnd(); // => false
+RubyNice.Range.new(1, 5, true).excludesEnd(); // => true
 ```
 <a name="RubyNice.Range+toA"></a>
 
@@ -214,9 +214,9 @@ Breaks early if `fn` returns `false`. When `fn` is omitted, returns the reversed
 RubyNice.Range.new(1, 4).reverseEach(); // => [4, 3, 2, 1]
 RubyNice.Range.new(1, 4, true).reverseEach(); // => [3, 2, 1]
 ```
-<a name="RubyNice.Range+isInclude"></a>
+<a name="RubyNice.Range+includes"></a>
 
-### rubyNiceRange.isInclude(val) &rarr; <code>boolean</code>
+### rubyNiceRange.includes(val) &rarr; <code>boolean</code>
 Returns `true` if `val` is an element of the range, `false` otherwise.
 
 For numeric and Date ranges, checks continuous bounds; for bounded string ranges,
@@ -230,13 +230,13 @@ checks exact `succ` sequence membership (matching Ruby `Range#include?`).
 
 **Example**
 ```js
-RubyNice.Range.new(1, 5).isInclude(3); // => true
-RubyNice.Range.new('a', 'e').isInclude('cc'); // => false
+RubyNice.Range.new(1, 5).includes(3); // => true
+RubyNice.Range.new('a', 'e').includes('cc'); // => false
 ```
-<a name="RubyNice.Range+isMember"></a>
+<a name="RubyNice.Range+hasMember"></a>
 
-### rubyNiceRange.isMember(val) &rarr; <code>boolean</code>
-Alias of [isInclude](#RubyNice.Range+isInclude).
+### rubyNiceRange.hasMember(val) &rarr; <code>boolean</code>
+Alias of [includes](#RubyNice.Range+includes).
 **See**: https://docs.ruby-lang.org/en/4.0/Range.html#method-i-member-3F  
 
 | Param | Type |
@@ -246,11 +246,11 @@ Alias of [isInclude](#RubyNice.Range+isInclude).
 
 **Example**
 ```js
-RubyNice.Range.new(1, 5).isMember(3); // => true
+RubyNice.Range.new(1, 5).hasMember(3); // => true
 ```
-<a name="RubyNice.Range+isCover"></a>
+<a name="RubyNice.Range+covers"></a>
 
-### rubyNiceRange.isCover(val) &rarr; <code>boolean</code>
+### rubyNiceRange.covers(val) &rarr; <code>boolean</code>
 Returns `true` if `val` (a single value or another `RubyNice.Range`) lies within the bounds of this range.
 **See**: https://docs.ruby-lang.org/en/4.0/Range.html#method-i-cover-3F  
 
@@ -261,12 +261,12 @@ Returns `true` if `val` (a single value or another `RubyNice.Range`) lies within
 
 **Example**
 ```js
-RubyNice.Range.new('a', 'e').isCover('cc'); // => true
-RubyNice.Range.new(1, 5).isCover(RubyNice.Range.new(2, 4)); // => true
+RubyNice.Range.new('a', 'e').covers('cc'); // => true
+RubyNice.Range.new(1, 5).covers(RubyNice.Range.new(2, 4)); // => true
 ```
-<a name="RubyNice.Range+isOverlap"></a>
+<a name="RubyNice.Range+overlaps"></a>
 
-### rubyNiceRange.isOverlap(other) &rarr; <code>boolean</code>
+### rubyNiceRange.overlaps(other) &rarr; <code>boolean</code>
 Returns `true` if `other` is a `RubyNice.Range` that overlaps with this range, `false` otherwise.
 **See**: https://docs.ruby-lang.org/en/4.0/Range.html#method-i-overlap-3F  
 
@@ -277,8 +277,8 @@ Returns `true` if `other` is a `RubyNice.Range` that overlaps with this range, `
 
 **Example**
 ```js
-RubyNice.Range.new(1, 5).isOverlap(RubyNice.Range.new(5, 10)); // => true
-RubyNice.Range.new(1, 5, true).isOverlap(RubyNice.Range.new(5, 10)); // => false
+RubyNice.Range.new(1, 5).overlaps(RubyNice.Range.new(5, 10)); // => true
+RubyNice.Range.new(1, 5, true).overlaps(RubyNice.Range.new(5, 10)); // => false
 ```
 <a name="RubyNice.Range+getMin"></a>
 

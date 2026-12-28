@@ -31,7 +31,7 @@ export declare class StringScanner {
     isEos(): boolean;
     isBol(): boolean;
     isBeginningOfLine(): boolean;
-    isRest(): boolean;
+    hasRest(): boolean;
     getRest(): string;
     getRestSize(): number;
     reset(): this;
@@ -46,7 +46,7 @@ export declare class StringScanner {
     getNamedCaptures(): Record<string, string | null>;
     getCapture(index_or_name: number | string): string | null;
     valuesAt(...indices: Array<number | string>): Array<string | null>;
-    isFixedAnchor(): boolean;
+    hasFixedAnchor(): boolean;
     inspect(): string;
 }
 

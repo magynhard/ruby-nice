@@ -215,7 +215,7 @@ declare global {
         difference(...other_arrays: any[][]): T[];
         rb_difference(...other_arrays: any[][]): T[];
 
-        isIntersecting(other_array: any[]): boolean;
+        intersects(other_array: any[]): boolean;
         rb_intersect__q(other_array: any[]): boolean;
 
         combination(n: number): T[][];

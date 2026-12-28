@@ -64,7 +64,7 @@ declare global {
         isDisjoint(other: Set<any>): boolean;
         rb_disjoint__q(other: Set<any>): boolean;
 
-        isIntersect(other: Set<any>): boolean;
+        intersects(other: Set<any>): boolean;
         rb_intersect__q(other: Set<any>): boolean;
 
         addOrNull(obj: T): this | null;
@@ -89,7 +89,7 @@ declare global {
         compareByIdentity(): this;
         rb_compare_by_identity(): this;
 
-        isCompareByIdentity(): boolean;
+        comparesByIdentity(): boolean;
         rb_compare_by_identity__q(): boolean;
 
         rb_union<U = T>(enum_obj: Iterable<U>): Set<T | U>;

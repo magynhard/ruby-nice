@@ -25,7 +25,7 @@ RubyNice version to add methods directly to the Set class by monkey patching
     * [.isSuperset(other)](#Set+isSuperset) &rarr; <code>boolean</code>
     * [.isProperSuperset(other)](#Set+isProperSuperset) &rarr; <code>boolean</code>
     * [.isDisjoint(other)](#Set+isDisjoint) &rarr; <code>boolean</code>
-    * [.isIntersect(other)](#Set+isIntersect) &rarr; <code>boolean</code>
+    * [.intersects(other)](#Set+intersects) &rarr; <code>boolean</code>
     * [.addOrNull(obj)](#Set+addOrNull) &rarr; <code>Set.&lt;any&gt;</code> \| <code>null</code>
     * [.deleteOrNull(obj)](#Set+deleteOrNull) &rarr; <code>Set.&lt;any&gt;</code> \| <code>null</code>
     * [.mapSet(map_function)](#Set+mapSet) &rarr; <code>Array.&lt;any&gt;</code>
@@ -33,7 +33,7 @@ RubyNice version to add methods directly to the Set class by monkey patching
     * [.rejectSet(predicate_function)](#Set+rejectSet) &rarr; <code>Set.&lt;any&gt;</code>
     * [.reset()](#Set+reset) &rarr; <code>Set.&lt;any&gt;</code>
     * [.compareByIdentity()](#Set+compareByIdentity) &rarr; <code>Set.&lt;any&gt;</code>
-    * [.isCompareByIdentity()](#Set+isCompareByIdentity) &rarr; <code>boolean</code>
+    * [.comparesByIdentity()](#Set+comparesByIdentity) &rarr; <code>boolean</code>
     * [.rb_union(enum_obj)](#Set+rb_union) &rarr; <code>Set.&lt;any&gt;</code>
     * [.rb_intersection(enum_obj)](#Set+rb_intersection) &rarr; <code>Set.&lt;any&gt;</code>
     * [.rb_difference(enum_obj)](#Set+rb_difference) &rarr; <code>Set.&lt;any&gt;</code>
@@ -407,9 +407,9 @@ Throws `ArgumentError` if `other` is not a `Set`.
 ```js
 new Set([1, 2]).isDisjoint(new Set([3, 4])) // => true
 ```
-<a name="Set+isIntersect"></a>
+<a name="Set+intersects"></a>
 
-### set.isIntersect(other) &rarr; <code>boolean</code>
+### set.intersects(other) &rarr; <code>boolean</code>
 Returns `true` if the set and `other` have at least one element in common.
 Throws `ArgumentError` if `other` is not a `Set`.
 
@@ -423,7 +423,7 @@ Throws `ArgumentError` if `other` is not a `Set`.
 
 **Example**
 ```js
-new Set([1, 2]).isIntersect(new Set([2, 3])) // => true
+new Set([1, 2]).intersects(new Set([2, 3])) // => true
 ```
 <a name="Set+addOrNull"></a>
 
@@ -548,9 +548,9 @@ Makes the set compare its elements by identity (no-op in JavaScript) and returns
 const s = new Set([1, 2]);
      s.compareByIdentity() === s // => true
 ```
-<a name="Set+isCompareByIdentity"></a>
+<a name="Set+comparesByIdentity"></a>
 
-### set.isCompareByIdentity() &rarr; <code>boolean</code>
+### set.comparesByIdentity() &rarr; <code>boolean</code>
 Returns `true` if the set compares its elements by identity.
 
 **Difference to Ruby:** Always returns `true` in JavaScript because `Set` always compares object references by identity (`SameValueZero`).
@@ -560,7 +560,7 @@ Returns `true` if the set compares its elements by identity.
 
 **Example**
 ```js
-new Set([1, 2]).isCompareByIdentity() // => true
+new Set([1, 2]).comparesByIdentity() // => true
 ```
 <a name="Set+rb_union"></a>
 

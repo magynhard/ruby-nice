@@ -197,12 +197,12 @@ describe('CSV', function () {
             expect(csv.getLine()).toBeNull();
             expect(csv.getHeaders()).toBe(true);
             expect(csv.isEof()).toBe(false);
-            expect(csv.isReturnHeaders()).toBe(false);
-            expect(csv.isWriteHeaders()).toBe(false);
-            expect(csv.isSkipBlanks()).toBe(false);
-            expect(csv.isLiberalParsing()).toBe(false);
-            expect(csv.isForceQuotes()).toBe(false);
-            expect(csv.isUnconvertedFields()).toBe(false);
+            expect(csv.returnsHeaders()).toBe(false);
+            expect(csv.writesHeaders()).toBe(false);
+            expect(csv.skipsBlanks()).toBe(false);
+            expect(csv.usesLiberalParsing()).toBe(false);
+            expect(csv.forcesQuotes()).toBe(false);
+            expect(csv.hasUnconvertedFields()).toBe(false);
             expect(csv.getConverters()).toEqual(['integer']);
             expect(csv.getHeaderConverters()).toEqual([]);
             expect(csv.getSkipLines()).toBeNull();

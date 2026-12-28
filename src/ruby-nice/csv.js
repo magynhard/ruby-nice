@@ -953,12 +953,12 @@ class CSV {
      *
      * @example
      *
-     * CSV.new('', { return_headers: true }).isReturnHeaders(); // => true
+     * CSV.new('', { return_headers: true }).returnsHeaders(); // => true
      *
      * @returns {boolean}
      * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-i-return_headers-3F
      */
-    isReturnHeaders() {
+    returnsHeaders() {
         return this._options.return_headers;
     }
 
@@ -967,12 +967,12 @@ class CSV {
      *
      * @example
      *
-     * CSV.new('', { write_headers: true }).isWriteHeaders(); // => true
+     * CSV.new('', { write_headers: true }).writesHeaders(); // => true
      *
      * @returns {boolean}
      * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-i-write_headers-3F
      */
-    isWriteHeaders() {
+    writesHeaders() {
         return this._options.write_headers;
     }
 
@@ -981,12 +981,12 @@ class CSV {
      *
      * @example
      *
-     * CSV.new('', { skip_blanks: true }).isSkipBlanks(); // => true
+     * CSV.new('', { skip_blanks: true }).skipsBlanks(); // => true
      *
      * @returns {boolean}
      * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-i-skip_blanks-3F
      */
-    isSkipBlanks() {
+    skipsBlanks() {
         return this._options.skip_blanks;
     }
 
@@ -995,12 +995,12 @@ class CSV {
      *
      * @example
      *
-     * CSV.new('', { liberal_parsing: true }).isLiberalParsing(); // => true
+     * CSV.new('', { liberal_parsing: true }).usesLiberalParsing(); // => true
      *
      * @returns {boolean}
      * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-i-liberal_parsing-3F
      */
-    isLiberalParsing() {
+    usesLiberalParsing() {
         return this._options.liberal_parsing;
     }
 
@@ -1009,12 +1009,12 @@ class CSV {
      *
      * @example
      *
-     * CSV.new('', { force_quotes: true }).isForceQuotes(); // => true
+     * CSV.new('', { force_quotes: true }).forcesQuotes(); // => true
      *
      * @returns {boolean}
      * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-i-force_quotes-3F
      */
-    isForceQuotes() {
+    forcesQuotes() {
         return this._options.force_quotes;
     }
 
@@ -1023,12 +1023,12 @@ class CSV {
      *
      * @example
      *
-     * CSV.new('', { unconverted_fields: true }).isUnconvertedFields(); // => true
+     * CSV.new('', { unconverted_fields: true }).hasUnconvertedFields(); // => true
      *
      * @returns {boolean}
      * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-i-unconverted_fields-3F
      */
-    isUnconvertedFields() {
+    hasUnconvertedFields() {
         return this._options.unconverted_fields;
     }
 

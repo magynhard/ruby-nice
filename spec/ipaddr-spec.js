@@ -19,8 +19,8 @@ describe('IPAddr', function () {
         expect(net.isPrivate()).toBe(true);
         expect(net.isLoopback()).toBe(false);
         expect(net.isLinkLocal()).toBe(false);
-        expect(net.isInclude('192.168.1.42')).toBe(true);
-        expect(net.isInclude('192.168.2.1')).toBe(false);
+        expect(net.includes('192.168.1.42')).toBe(true);
+        expect(net.includes('192.168.2.1')).toBe(false);
         expect(net.reverse()).toBe('0.1.168.192.in-addr.arpa');
         expect(net.toI()).toBe(3232235776);
         expect(net.toString()).toBe('192.168.1.0');
@@ -79,7 +79,7 @@ describe('IPAddr', function () {
             '192.168.1.2',
             '192.168.1.3',
         ]);
-        expect(range.isInclude(IPAddr.new('192.168.1.2'))).toBe(true);
+        expect(range.includes(IPAddr.new('192.168.1.2'))).toBe(true);
         expect(IPAddr.new('10.0.0.1').succ().toS()).toBe('10.0.0.2');
         expect(IPAddr.new('10.0.0.5').mask(24).toS()).toBe('10.0.0.0');
 
@@ -93,7 +93,7 @@ describe('IPAddr', function () {
         expect(IPAddr.new('10.0.0.4').shiftRight(1).toS()).toBe('5.0.0.2');
         expect(IPAddr.new('0.0.0.1').shiftLeft(8).toS()).toBe('0.0.1.0');
         expect(IPAddr.new('10.0.0.1').isEqual(IPAddr.new('10.0.0.1'))).toBe(true);
-        expect(IPAddr.new('10.0.0.1').isInclude('::1')).toBe(false);
+        expect(IPAddr.new('10.0.0.1').includes('::1')).toBe(false);
         expect(IPAddr.new(167772161).toS()).toBe('10.0.0.1');
         expect(IPAddr.new(0n, 'AF_INET6').toS()).toBe('::');
         expect(IPAddr.new('10.0.0.1').compare(IPAddr.new('::1'))).toBe(-1);

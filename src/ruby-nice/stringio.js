@@ -221,7 +221,7 @@ class StringIO {
     /** @returns {boolean} @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-i-tty-3F */
     isTty() { return false; }
     /** @returns {boolean} @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-i-isatty */
-    isIsatty() { return false; }
+    isatty() { return false; }
     /** @returns {null} @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-i-fileno */
     fileno() { return null; }
     /** @returns {null} @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-i-pid */

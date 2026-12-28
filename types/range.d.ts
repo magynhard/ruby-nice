@@ -16,7 +16,7 @@ export declare class RubyNiceRange<T extends RangeBound = RangeBound> {
 
     getBegin(): T | null;
     getEnd(): T | null;
-    isExcludeEnd(): boolean;
+    excludesEnd(): boolean;
 
     toA(): T[];
     getEntries(): T[];
@@ -35,10 +35,10 @@ export declare class RubyNiceRange<T extends RangeBound = RangeBound> {
     reverseEach(): T[];
     reverseEach(fn: (value: T) => any): this;
 
-    isInclude(val: unknown): boolean;
-    isMember(val: unknown): boolean;
-    isCover(val: unknown): boolean;
-    isOverlap(other: RubyNiceRange<any>): boolean;
+    includes(val: unknown): boolean;
+    hasMember(val: unknown): boolean;
+    covers(val: unknown): boolean;
+    overlaps(other: RubyNiceRange<any>): boolean;
 
     getMin(): T | null;
     getMin(n: number): T[];

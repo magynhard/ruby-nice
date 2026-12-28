@@ -653,17 +653,17 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
          * **Ruby alias:** `rb_casecmp__q()`
          *
          * @example
-         *      "aBcDeF".isCasecmp("abcdef")
+         *      "aBcDeF".equalsIgnoreCase("abcdef")
          *      // => true
          *
-         *      "abc".isCasecmp(123)
+         *      "abc".equalsIgnoreCase(123)
          *      // => null
          *
          * @param {any} other
          * @returns {boolean|null}
          * @see https://docs.ruby-lang.org/en/4.0/String.html#method-i-casecmp-3F
          */
-        isCasecmp(other) {
+        equalsIgnoreCase(other) {
         }
 
         /**
@@ -2030,7 +2030,7 @@ RubyNice.definePatchMethod(String.prototype, 'isEmpty', 'empty?', function isEmp
         }
     });
 
-    RubyNice.definePatchMethod(String.prototype, 'isCasecmp', 'casecmp?', function isCasecmp(other) {
+    RubyNice.definePatchMethod(String.prototype, 'equalsIgnoreCase', 'casecmp?', function equalsIgnoreCase(other) {
         if (arguments.length !== 1) {
             throw new Error(`ArgumentError (wrong number of arguments (given ${arguments.length}, expected 1))`);
         }

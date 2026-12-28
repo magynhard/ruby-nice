@@ -1336,6 +1336,7 @@ class File {
      * @param {number} [flags=0] bitmask of `File.FNM_*` flags
      * @returns {boolean}
      * @see https://docs.ruby-lang.org/en/4.0/File.html#method-c-fnmatch
+     * @see https://docs.ruby-lang.org/en/4.0/File.html#method-c-fnmatch-3F
      */
     static fnmatch(pattern, path, flags = 0) {
         const self = File;
@@ -1356,27 +1357,6 @@ class File {
             }
         }
         return false;
-    }
-
-    /**
-     * Returns `true` if `path` matches against `pattern`, `false` otherwise.
-     * Alias of {@link File.fnmatch}.
-     *
-     * @example
-     *  File.isFnmatch('*.txt', 'notes.txt');
-     *  // => true
-     *
-     * @param {string} pattern glob pattern
-     * @param {string} path path string to test
-     * @param {number} [flags=0] bitmask of `File.FNM_*` flags
-     * @returns {boolean}
-     * @see https://docs.ruby-lang.org/en/4.0/File.html#method-c-fnmatch-3F
-     */
-    static isFnmatch(pattern, path, flags = 0) {
-        const self = File;
-        RubyNice.ensureRunningInNodeJs();
-        self._assertArity(arguments.length, 2, 3);
-        return self.fnmatch(pattern, path, flags);
     }
 
     /**

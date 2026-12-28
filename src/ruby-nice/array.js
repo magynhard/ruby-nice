@@ -954,14 +954,14 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
          * **Ruby alias:** `rb_intersect__q()`
          *
          * @example
-         *      [1, 2, 3].isIntersecting([3, 4]) // => true
-         *      [1, 2].isIntersecting([3, 4]) // => false
+         *      [1, 2, 3].intersects([3, 4]) // => true
+         *      [1, 2].intersects([3, 4]) // => false
          *
          * @param {Array<any>} other_array
          * @returns {boolean}
          * @see https://docs.ruby-lang.org/en/4.0/Array.html#method-i-intersect-3F
          */
-        isIntersecting(other_array) {
+        intersects(other_array) {
         }
 
         /**
@@ -3250,7 +3250,7 @@ var {
         return result;
     });
 
-    RubyNice.definePatchMethod(Array.prototype, 'isIntersecting', 'intersect?', function isIntersecting(other_array) {
+    RubyNice.definePatchMethod(Array.prototype, 'intersects', 'intersect?', function intersects(other_array) {
         _assertMinArgs(arguments.length, 1, '1');
         _assertArray(other_array);
         const [smaller, larger] = this.length <= other_array.length ? [this, other_array] : [other_array, this];

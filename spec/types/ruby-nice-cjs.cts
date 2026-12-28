@@ -99,7 +99,7 @@ const cgi_esc: string = CGI.escapeHTML('<b>');
 const cgi_parse: Record<string, string[]> = CGISub.parse('a=1');
 const uri_s: string = URI.join('https://example.com/a', 'b').toS();
 const uri_h: string | null = URISub.parse('https://example.com').getHost();
-const ip_inc: boolean = IPAddr.new('10.0.0.0/8').isInclude('10.1.2.3');
+const ip_inc: boolean = IPAddr.new('10.0.0.0/8').includes('10.1.2.3');
 const ip_cidr: string = IPAddrSub.new('192.168.1.0/24').cidr();
 const zlib_crc: number = Zlib.crc32('hello');
 const zlib_ver: string = ZlibSub.zlibVersion();
@@ -132,7 +132,7 @@ const date_iso: string = new Date().utc().iso8601();
 const date_rb_year: number = new Date().rb_year();
 const set_sub: boolean = new Set([1]).isSubset(new Set([1, 2]));
 const set_rb_union: Set<number> = new Set([1]).rb_union([2]);
-const re_match: boolean = /abc/.isMatch('abc');
+const re_match: boolean = /abc/.matches('abc');
 const re_rb_names: string[] = /(?<a>x)/.rb_names();
 const g_re_rb_escape: string = RegExp.rb_escape('a.b');
 

@@ -15,8 +15,8 @@ describe('RubyNice.Range', function () {
             expect(r2).toBeInstanceOf(RubyNiceRange);
             expect(r1.getBegin()).toBe(1);
             expect(r1.getEnd()).toBe(5);
-            expect(r1.isExcludeEnd()).toBe(false);
-            expect(r3.isExcludeEnd()).toBe(true);
+            expect(r1.excludesEnd()).toBe(false);
+            expect(r3.excludesEnd()).toBe(true);
             expect(r1.isEqual(r2)).toBe(true);
             expect(r1.isEqual(r3)).toBe(false);
         });
@@ -220,42 +220,42 @@ describe('RubyNice.Range', function () {
         });
     });
 
-    describe('isInclude, isMember, isCover, isOverlap, bsearch, functional helpers, toS, toSet', function () {
-        it('evaluates isInclude, isMember, and isCover matching Ruby 4.0', function () {
-            expect(RubyNiceRange.new(1.5, 5.5).isInclude(3.0)).toBe(true);
-            expect(RubyNiceRange.new(1.5, 5.5).isMember(3.0)).toBe(true);
-            expect(RubyNiceRange.new(1.5, 5.5).isCover(3.0)).toBe(true);
-            expect(RubyNiceRange.new(1, 5, true).isInclude(5)).toBe(false);
+    describe('includes, hasMember, covers, overlaps, bsearch, functional helpers, toS, toSet', function () {
+        it('evaluates includes, hasMember, and covers matching Ruby 4.0', function () {
+            expect(RubyNiceRange.new(1.5, 5.5).includes(3.0)).toBe(true);
+            expect(RubyNiceRange.new(1.5, 5.5).hasMember(3.0)).toBe(true);
+            expect(RubyNiceRange.new(1.5, 5.5).covers(3.0)).toBe(true);
+            expect(RubyNiceRange.new(1, 5, true).includes(5)).toBe(false);
 
-            expect(RubyNiceRange.new('a', 'e').isInclude('cc')).toBe(false);
-            expect(RubyNiceRange.new('a', 'e').isCover('cc')).toBe(true);
-            expect(RubyNiceRange.new('a', 'aa').isInclude('z')).toBe(true);
-            expect(RubyNiceRange.new('a', 'e').isCover(RubyNiceRange.new('b', 'd'))).toBe(true);
-            expect(RubyNiceRange.new(1, 5, true).isCover(RubyNiceRange.new(1, 5))).toBe(false);
-            expect(RubyNiceRange.new(1, 5, true).isCover(RubyNiceRange.new(1, 5, true))).toBe(true);
-            expect(RubyNiceRange.new(1, 5).isCover(RubyNiceRange.new(3, 2))).toBe(false);
+            expect(RubyNiceRange.new('a', 'e').includes('cc')).toBe(false);
+            expect(RubyNiceRange.new('a', 'e').covers('cc')).toBe(true);
+            expect(RubyNiceRange.new('a', 'aa').includes('z')).toBe(true);
+            expect(RubyNiceRange.new('a', 'e').covers(RubyNiceRange.new('b', 'd'))).toBe(true);
+            expect(RubyNiceRange.new(1, 5, true).covers(RubyNiceRange.new(1, 5))).toBe(false);
+            expect(RubyNiceRange.new(1, 5, true).covers(RubyNiceRange.new(1, 5, true))).toBe(true);
+            expect(RubyNiceRange.new(1, 5).covers(RubyNiceRange.new(3, 2))).toBe(false);
 
-            expect(RubyNiceRange.new(1, null).isInclude(10)).toBe(true);
-            expect(RubyNiceRange.new(1, null).isCover(0)).toBe(false);
-            expect(RubyNiceRange.new(null, 5).isCover(5)).toBe(true);
-            expect(RubyNiceRange.new(null, null).isCover(999)).toBe(true);
+            expect(RubyNiceRange.new(1, null).includes(10)).toBe(true);
+            expect(RubyNiceRange.new(1, null).covers(0)).toBe(false);
+            expect(RubyNiceRange.new(null, 5).covers(5)).toBe(true);
+            expect(RubyNiceRange.new(null, null).covers(999)).toBe(true);
 
             const d1 = new Date('2024-01-01T00:00:00.000Z');
             const d2 = new Date('2024-01-05T00:00:00.000Z');
-            expect(RubyNiceRange.new(d1, d2).isInclude(new Date('2024-01-03T00:00:00.000Z'))).toBe(true);
-            expect(RubyNiceRange.new(d1, d2).isInclude(new Date('2024-01-06T00:00:00.000Z'))).toBe(false);
+            expect(RubyNiceRange.new(d1, d2).includes(new Date('2024-01-03T00:00:00.000Z'))).toBe(true);
+            expect(RubyNiceRange.new(d1, d2).includes(new Date('2024-01-06T00:00:00.000Z'))).toBe(false);
         });
 
-        it('evaluates isOverlap() matching Ruby 4.0', function () {
-            expect(RubyNiceRange.new(1, 5).isOverlap(RubyNiceRange.new(5, 10))).toBe(true);
-            expect(RubyNiceRange.new(1, 5, true).isOverlap(RubyNiceRange.new(5, 10))).toBe(false);
-            expect(RubyNiceRange.new(1, 5).isOverlap(RubyNiceRange.new(3, 4))).toBe(true);
-            expect(RubyNiceRange.new(1, 5).isOverlap(RubyNiceRange.new(6, 10))).toBe(false);
-            expect(RubyNiceRange.new(null, 5).isOverlap(RubyNiceRange.new(5, null))).toBe(true);
-            expect(RubyNiceRange.new(null, 5, true).isOverlap(RubyNiceRange.new(5, null))).toBe(false);
-            expect(RubyNiceRange.new(5, 1).isOverlap(RubyNiceRange.new(1, 5))).toBe(false);
-            expect(RubyNiceRange.new(1, 5).isOverlap(RubyNiceRange.new('a', 'z'))).toBe(false);
-            expect(() => RubyNiceRange.new(1, 5).isOverlap([1, 5])).toThrow(/TypeError/);
+        it('evaluates overlaps() matching Ruby 4.0', function () {
+            expect(RubyNiceRange.new(1, 5).overlaps(RubyNiceRange.new(5, 10))).toBe(true);
+            expect(RubyNiceRange.new(1, 5, true).overlaps(RubyNiceRange.new(5, 10))).toBe(false);
+            expect(RubyNiceRange.new(1, 5).overlaps(RubyNiceRange.new(3, 4))).toBe(true);
+            expect(RubyNiceRange.new(1, 5).overlaps(RubyNiceRange.new(6, 10))).toBe(false);
+            expect(RubyNiceRange.new(null, 5).overlaps(RubyNiceRange.new(5, null))).toBe(true);
+            expect(RubyNiceRange.new(null, 5, true).overlaps(RubyNiceRange.new(5, null))).toBe(false);
+            expect(RubyNiceRange.new(5, 1).overlaps(RubyNiceRange.new(1, 5))).toBe(false);
+            expect(RubyNiceRange.new(1, 5).overlaps(RubyNiceRange.new('a', 'z'))).toBe(false);
+            expect(() => RubyNiceRange.new(1, 5).overlaps([1, 5])).toThrow(/TypeError/);
         });
 
         it('performs binary search with bsearch() in find-min and find-any modes', function () {
@@ -355,15 +355,15 @@ describe('RubyNice.Range', function () {
             expect(() => RubyNiceRange.new(null, 5).count(1)).toThrow(/TypeError/);
             expect(() => RubyNiceRange.new(1.5, 5.5).count(2)).toThrow(/TypeError/);
 
-            // isInclude / isCover / isOverlap / isEqual / toS
-            expect(RubyNiceRange.new(1, 5).isInclude('bad')).toBe(false);
-            expect(RubyNiceRange.new(1, 5).isInclude(null)).toBe(false);
-            expect(RubyNiceRange.new('a', 'e').isInclude('ab')).toBe(false);
-            expect(RubyNiceRange.new('a', 'aa').isInclude('aaa')).toBe(false);
-            expect(RubyNiceRange.new('a', 'e').isCover(RubyNiceRange.new('a', null))).toBe(false);
-            expect(RubyNiceRange.new('a', 'e').isCover(RubyNiceRange.new('a', 'f'))).toBe(false);
-            expect(RubyNiceRange.new(1, 5).isOverlap(RubyNiceRange.new(10, 20))).toBe(false);
-            expect(RubyNiceRange.new(10, 20).isOverlap(RubyNiceRange.new(1, 5))).toBe(false);
+            // includes / covers / overlaps / isEqual / toS
+            expect(RubyNiceRange.new(1, 5).includes('bad')).toBe(false);
+            expect(RubyNiceRange.new(1, 5).includes(null)).toBe(false);
+            expect(RubyNiceRange.new('a', 'e').includes('ab')).toBe(false);
+            expect(RubyNiceRange.new('a', 'aa').includes('aaa')).toBe(false);
+            expect(RubyNiceRange.new('a', 'e').covers(RubyNiceRange.new('a', null))).toBe(false);
+            expect(RubyNiceRange.new('a', 'e').covers(RubyNiceRange.new('a', 'f'))).toBe(false);
+            expect(RubyNiceRange.new(1, 5).overlaps(RubyNiceRange.new(10, 20))).toBe(false);
+            expect(RubyNiceRange.new(10, 20).overlaps(RubyNiceRange.new(1, 5))).toBe(false);
             expect(RubyNiceRange.new(1, 5).isEqual('not-a-range')).toBe(false);
             const d1 = new Date('2024-01-01T00:00:00.000Z');
             const d2 = new Date('2024-01-02T00:00:00.000Z');
@@ -382,7 +382,7 @@ describe('RubyNice.Range', function () {
             expect(() => RubyNiceRange.new(1.5, null).bsearch(() => true)).toThrow(/TypeError/);
             expect(() => RubyNiceRange.new(1, 5).bsearch(() => 'invalid')).toThrow(/TypeError/);
 
-            // Additional branch coverage for Date/String iterators, step(fn), reverseEach(fn), isInclude, bsearch
+            // Additional branch coverage for Date/String iterators, step(fn), reverseEach(fn), includes, bsearch
             const d_break = [];
             RubyNiceRange.new(d1, new Date('2024-01-05T00:00:00.000Z')).each((d) => {
                 d_break.push(d.getUTCDate());
@@ -413,11 +413,11 @@ describe('RubyNice.Range', function () {
             });
             expect(str_rev_break).toEqual(['d', 'c', 'b']);
 
-            expect(RubyNiceRange.new(null, null).isInclude(5)).toBe(true);
-            expect(RubyNiceRange.new(null, null).isInclude(d1)).toBe(true);
-            expect(RubyNiceRange.new(null, null).isInclude('abc')).toBe(true);
-            expect(RubyNiceRange.new('a', 'e').isInclude(123)).toBe(false);
-            expect(RubyNiceRange.new('a', null).isInclude('z')).toBe(true);
+            expect(RubyNiceRange.new(null, null).includes(5)).toBe(true);
+            expect(RubyNiceRange.new(null, null).includes(d1)).toBe(true);
+            expect(RubyNiceRange.new(null, null).includes('abc')).toBe(true);
+            expect(RubyNiceRange.new('a', 'e').includes(123)).toBe(false);
+            expect(RubyNiceRange.new('a', null).includes('z')).toBe(true);
 
             expect(RubyNiceRange.new(null, 10).bsearch((x) => 10 - x)).toBe(10);
             expect(RubyNiceRange.new(null, 10).bsearch((x) => 11 - x)).toBeNull();
@@ -429,15 +429,15 @@ describe('RubyNice.Range', function () {
             expect(RubyNiceRange.new(1.5, 5.5).bsearch((x) => (Math.abs(x - 3.5) < 1e-15 ? 0 : 3.5 - x))).toBeCloseTo(3.5, 10);
 
             expect(RubyNiceRange.new('1-a', '1-aa').toA().slice(-2)).toEqual(['1-z', '1-aa']);
-            expect(RubyNiceRange.new('1-a', '1-aa').isInclude('1-b')).toBe(true);
-            expect(RubyNiceRange.new('09', '12').isInclude('10')).toBe(true);
-            expect(RubyNiceRange.new('09', '12').isInclude('99')).toBe(false);
+            expect(RubyNiceRange.new('1-a', '1-aa').includes('1-b')).toBe(true);
+            expect(RubyNiceRange.new('09', '12').includes('10')).toBe(true);
+            expect(RubyNiceRange.new('09', '12').includes('99')).toBe(false);
             expect(RubyNiceRange.new('a', null).count()).toBe(Infinity);
             expect(() => RubyNiceRange.new(null, 'z').count()).toThrow(/TypeError/);
             expect(() => RubyNiceRange.new(1.5, 5.5).count()).toThrow(/TypeError/);
-            expect(RubyNiceRange.new(null, 'z').isCover('a')).toBe(true);
-            expect(RubyNiceRange.new('a', null).isCover(RubyNiceRange.new('b', null))).toBe(true);
-            expect(RubyNiceRange.new(1, 5).isCover(RubyNiceRange.new(null, 3))).toBe(false);
+            expect(RubyNiceRange.new(null, 'z').covers('a')).toBe(true);
+            expect(RubyNiceRange.new('a', null).covers(RubyNiceRange.new('b', null))).toBe(true);
+            expect(RubyNiceRange.new(1, 5).covers(RubyNiceRange.new(null, 3))).toBe(false);
 
             // Additional branch coverage: undefined bounds, Date/String min/max/last/count, isEqual, empty strings
             expect(RubyNiceRange.new(undefined, 3).isEqual(RubyNiceRange.new(null, 3))).toBe(true);
@@ -457,8 +457,8 @@ describe('RubyNice.Range', function () {
             expect(RubyNiceRange.new('08', '10', true).toA()).toEqual(['08', '09']);
             expect(RubyNiceRange.new('', '').toA()).toEqual([]);
             expect(RubyNiceRange.new('a', '').toA()).toEqual([]);
-            expect(RubyNiceRange.new(1, 5).isCover(RubyNiceRange.new(2, 4, true))).toBe(true);
-            expect(RubyNiceRange.new(1, 5).isOverlap(RubyNiceRange.new(1, 5, true))).toBe(true);
+            expect(RubyNiceRange.new(1, 5).covers(RubyNiceRange.new(2, 4, true))).toBe(true);
+            expect(RubyNiceRange.new(1, 5).overlaps(RubyNiceRange.new(1, 5, true))).toBe(true);
             expect(RubyNiceRange.new(1, 5).bsearch((x) => x >= 0)).toBe(1);
             expect(RubyNiceRange.new(1, 5).bsearch((x) => x <= 0)).toBeNull();
         });

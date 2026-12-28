@@ -559,7 +559,7 @@
       "#<<": "Ruby operator (use shiftLeft())",
       "#<=>": "Ruby operator (use compare())",
       "#==": "Ruby operator (use isEqual())",
-      "#===": "Ruby operator (use isInclude())",
+      "#===": "Ruby operator (use includes())",
       "#>>": "Ruby operator (use shiftRight())",
       "#|": "Ruby operator (use or())",
       "#~": "Ruby operator (use not())",

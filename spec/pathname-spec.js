@@ -254,7 +254,7 @@ describe('Pathname', function () {
             expect(() => new Pathname('/a').eachFilename(123)).toThrow(/TypeError/);
         });
 
-        it('isAbsolute, isRelative, isRoot, isEqual, isFnmatch, fnmatch', function () {
+        it('isAbsolute, isRelative, isRoot, isEqual, fnmatch', function () {
             expect(new Pathname('/a/b').isAbsolute()).toEqual(true);
             expect(new Pathname('C:/a/b').isAbsolute()).toEqual(true);
             expect(new Pathname('a/b').isAbsolute()).toEqual(false);
@@ -272,7 +272,7 @@ describe('Pathname', function () {
             expect(new Pathname('/a/b/').isEqual(new Pathname('/a/b'))).toEqual(false);
             expect(new Pathname('/a/b').isEqual('/a/b')).toEqual(false);
 
-            expect(new Pathname('notes.txt').isFnmatch('*.txt')).toEqual(true);
+            expect(new Pathname('notes.txt').fnmatch('*.txt')).toEqual(true);
             expect(new Pathname('NOTES.TXT').fnmatch('*.txt', File.FNM_CASEFOLD)).toEqual(true);
             expect(new Pathname('notes.txt').fnmatch('*.md')).toEqual(false);
         });

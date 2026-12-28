@@ -17,7 +17,7 @@ export declare class IPAddr {
     isLinkLocal(): boolean;
     isIpv4Mapped(): boolean;
     isIpv4Compat(): boolean;
-    isInclude(other: string | number | bigint | IPAddr): boolean;
+    includes(other: string | number | bigint | IPAddr): boolean;
     getPrefix(): number;
     setPrefix(len: number): number;
     getNetmask(): string;

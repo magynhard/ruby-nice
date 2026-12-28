@@ -37,7 +37,7 @@ Works in both Node.js and browser environments and integrates directly with
         * [.isSync()](#StringIO+isSync) &rarr; <code>boolean</code>
         * [.setSync(flag)](#StringIO+setSync)
         * [.isTty()](#StringIO+isTty) &rarr; <code>boolean</code>
-        * [.isIsatty()](#StringIO+isIsatty) &rarr; <code>boolean</code>
+        * [.isatty()](#StringIO+isatty) &rarr; <code>boolean</code>
         * [.fileno()](#StringIO+fileno) &rarr; <code>null</code>
         * [.pid()](#StringIO+pid) &rarr; <code>null</code>
         * [.read([length])](#StringIO+read) &rarr; <code>string</code> \| <code>null</code>
@@ -265,9 +265,9 @@ Reopens the `StringIO` with a new string or another `StringIO`.
 **Kind**: instance method of [<code>StringIO</code>](#StringIO)  
 
 **Returns**: <code>boolean</code> - @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-i-tty-3F  
-<a name="StringIO+isIsatty"></a>
+<a name="StringIO+isatty"></a>
 
-### stringIO.isIsatty() &rarr; <code>boolean</code>
+### stringIO.isatty() &rarr; <code>boolean</code>
 **Kind**: instance method of [<code>StringIO</code>](#StringIO)  
 
 **Returns**: <code>boolean</code> - @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-i-isatty  

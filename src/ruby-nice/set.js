@@ -366,13 +366,13 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
          * **Ruby alias:** `rb_intersect__q()`
          *
          * @example
-         *      new Set([1, 2]).isIntersect(new Set([2, 3])) // => true
+         *      new Set([1, 2]).intersects(new Set([2, 3])) // => true
          *
          * @param {Set<any>} other
          * @returns {boolean}
          * @see https://docs.ruby-lang.org/en/4.0/Set.html#method-i-intersect-3F
          */
-        isIntersect(other) {
+        intersects(other) {
         }
 
         /**
@@ -497,12 +497,12 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
          * **Ruby alias:** `rb_compare_by_identity__q()`
          *
          * @example
-         *      new Set([1, 2]).isCompareByIdentity() // => true
+         *      new Set([1, 2]).comparesByIdentity() // => true
          *
          * @returns {boolean}
          * @see https://docs.ruby-lang.org/en/4.0/Set.html#method-i-compare_by_identity-3F
          */
-        isCompareByIdentity() {
+        comparesByIdentity() {
         }
 
         /**
@@ -994,7 +994,7 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
         return true;
     });
 
-    RubyNice.definePatchMethod(Set.prototype, 'isIntersect', 'intersect?', function isIntersect(other) {
+    RubyNice.definePatchMethod(Set.prototype, 'intersects', 'intersect?', function intersects(other) {
         assertSetReceiver(this);
         assertOtherSet(other);
         const [smaller, larger] = this.size <= other.size ? [this, other] : [other, this];
@@ -1070,7 +1070,7 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
         return this;
     });
 
-    RubyNice.definePatchMethod(Set.prototype, 'isCompareByIdentity', 'compare_by_identity?', function isCompareByIdentity() {
+    RubyNice.definePatchMethod(Set.prototype, 'comparesByIdentity', 'compare_by_identity?', function comparesByIdentity() {
         assertSetReceiver(this);
         return true;
     });

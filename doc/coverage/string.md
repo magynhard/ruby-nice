@@ -6,7 +6,7 @@ Generated from Ruby 4.0 method list. **Ported:** 62 (51 exact, 11 differs) | **O
 | --- | --- | --- | --- | --- |
 | `String#capitalize` | `capitalize()` | `rb_capitalize()` | ⚠️ ported (differs) | See `src/ruby-nice/string.js` |
 | `String#casecmp` | `casecmp()` | `rb_casecmp()` | ✅ ported |  |
-| `String#casecmp?` | `isCasecmp()` | `rb_casecmp__q()` | ⚠️ ported (differs) | See `src/ruby-nice/string.js` |
+| `String#casecmp?` | `equalsIgnoreCase()` | `rb_casecmp__q()` | ⚠️ ported (differs) | See `src/ruby-nice/string.js` |
 | `String#center` | `center()` | `rb_center()` | ✅ ported |  |
 | `String#chars` | `chars()` | `rb_chars()` | ✅ ported |  |
 | `String#chomp` | `chomp()` | `rb_chomp()` | ✅ ported |  |

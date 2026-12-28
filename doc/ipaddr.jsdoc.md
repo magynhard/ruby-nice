@@ -16,7 +16,7 @@ mirroring Ruby 4.0 `IPAddr` in both Node.js and browser environments.
         * [.isLinkLocal()](#IPAddr+isLinkLocal) &rarr; <code>boolean</code>
         * [.isIpv4Mapped()](#IPAddr+isIpv4Mapped) &rarr; <code>boolean</code>
         * [.isIpv4Compat()](#IPAddr+isIpv4Compat) &rarr; <code>boolean</code>
-        * [.isInclude(other)](#IPAddr+isInclude) &rarr; <code>boolean</code>
+        * [.includes(other)](#IPAddr+includes) &rarr; <code>boolean</code>
         * [.getPrefix()](#IPAddr+getPrefix) &rarr; <code>number</code>
         * [.setPrefix(len)](#IPAddr+setPrefix) &rarr; <code>number</code>
         * [.getNetmask()](#IPAddr+getNetmask) &rarr; <code>string</code>
@@ -66,7 +66,7 @@ Creates a new `IPAddr` from a string (including CIDR or netmask), integer/`bigin
 **Example**
 ```js
 const net = new RubyNice.IPAddr('192.168.1.0/24');
-net.isInclude('192.168.1.42'); // => true
+net.includes('192.168.1.42'); // => true
 ```
 <a name="IPAddr+getFamily"></a>
 
@@ -111,9 +111,9 @@ instead of OS-dependent numeric `Socket::AF_*` constants.
 ### ipAddr.isIpv4Compat() &rarr; <code>boolean</code>
 **Kind**: instance method of [<code>IPAddr</code>](#IPAddr)  
 **See**: https://docs.ruby-lang.org/en/4.0/IPAddr.html#method-i-ipv4_compat-3F  
-<a name="IPAddr+isInclude"></a>
+<a name="IPAddr+includes"></a>
 
-### ipAddr.isInclude(other) &rarr; <code>boolean</code>
+### ipAddr.includes(other) &rarr; <code>boolean</code>
 Returns `true` if `other` is contained inside this network/address block.
 **See**: https://docs.ruby-lang.org/en/4.0/IPAddr.html#method-i-include-3F  
 

@@ -24,16 +24,16 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
          * **Ruby alias:** `rb_match__q()`
          *
          * @example
-         *      /abc/.isMatch('xabc', 1) // => true
-         *      /abc/.isMatch('xabc', 2) // => false
-         *      /abc/.isMatch('xabc', -3) // => true
+         *      /abc/.matches('xabc', 1) // => true
+         *      /abc/.matches('xabc', 2) // => false
+         *      /abc/.matches('xabc', -3) // => true
          *
          * @param {string|null} str
          * @param {number} [pos=0]
          * @returns {boolean}
          * @see https://docs.ruby-lang.org/en/4.0/Regexp.html#method-i-match-3F
          */
-        isMatch(str, pos) {
+        matches(str, pos) {
         }
 
         /**
@@ -156,13 +156,13 @@ if (typeof require === 'function' && typeof module !== 'undefined' && module.exp
          * **Ruby alias:** `rb_fixed_encoding__q()`
          *
          * @example
-         *      /abc/u.isFixedEncoding() // => true
-         *      /abc/.isFixedEncoding() // => false
+         *      /abc/u.hasFixedEncoding() // => true
+         *      /abc/.hasFixedEncoding() // => false
          *
          * @returns {boolean}
          * @see https://docs.ruby-lang.org/en/4.0/Regexp.html#method-i-fixed_encoding-3F
          */
-        isFixedEncoding() {
+        hasFixedEncoding() {
         }
 
         /**
@@ -677,7 +677,7 @@ RubyNice.Regexp = RubyNiceRegexp;
     RubyNice.definePatchMethod(globalThis.RegExp, 'lastMatch', 'last_match', RubyNiceRegexp.lastMatch);
 
     // Patch RegExp.prototype (instance)
-    RubyNice.definePatchMethod(globalThis.RegExp.prototype, 'isMatch', 'match?', function isMatch(str, pos) {
+    RubyNice.definePatchMethod(globalThis.RegExp.prototype, 'matches', 'match?', function matches(str, pos) {
         assertRegExpReceiver(this);
         const res = execNonMutating(this, str, pos);
         RubyNiceRegexp._ignored_native_str = globalThis.RegExp.lastMatch;
@@ -734,7 +734,7 @@ RubyNice.Regexp = RubyNiceRegexp;
         return `(?${on}-${off}:${this.source})`;
     });
 
-    RubyNice.definePatchMethod(globalThis.RegExp.prototype, 'isFixedEncoding', 'fixed_encoding?', function isFixedEncoding() {
+    RubyNice.definePatchMethod(globalThis.RegExp.prototype, 'hasFixedEncoding', 'fixed_encoding?', function hasFixedEncoding() {
         assertRegExpReceiver(this);
         return this.unicode || this.unicodeSets;
     });

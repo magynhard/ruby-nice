@@ -25,7 +25,7 @@ describe('Regexp', function () {
             RubyNice.isRunningInNodeJs = () => false;
             try {
                 expect(RubyNiceRegexp.escape('a.b')).toBe('a\\.b');
-                expect(/abc/.isMatch('abc')).toBe(true);
+                expect(/abc/.matches('abc')).toBe(true);
             } finally {
                 RubyNice.isRunningInNodeJs = orig_is_node;
             }
@@ -50,11 +50,11 @@ describe('Regexp', function () {
             }
 
             const proto_props = [
-                'isMatch', 'rb_match__q', 'match', 'rb_match',
+                'matches', 'rb_match__q', 'match', 'rb_match',
                 'getNamedCaptures', 'rb_named_captures', 'getNames', 'rb_names',
                 'isCasefold', 'rb_casefold__q', 'getSource', 'rb_source',
                 'getOptions', 'rb_options', 'toS', 'rb_to_s',
-                'isFixedEncoding', 'rb_fixed_encoding__q', 'getEncoding', 'rb_encoding',
+                'hasFixedEncoding', 'rb_fixed_encoding__q', 'getEncoding', 'rb_encoding',
             ];
             for (const prop of proto_props) {
                 const desc = Object.getOwnPropertyDescriptor(RegExp.prototype, prop);
@@ -72,7 +72,7 @@ describe('Regexp', function () {
         });
 
         it('throws NoMethodError when prototype methods are called on non-RegExp receiver', function () {
-            expect(() => RegExp.prototype.isMatch.call({}, 'a')).toThrow(
+            expect(() => RegExp.prototype.matches.call({}, 'a')).toThrow(
                 new Error('NoMethodError (undefined method called on non-RegExp)')
             );
             expect(() => RegExp.prototype.getSource.call('abc')).toThrow(
@@ -185,8 +185,8 @@ describe('Regexp', function () {
             expect(RubyNiceRegexp.lastMatch('word')).toBe('hello');
             expect(RubyNiceRegexp.lastMatch('missing')).toBeNull();
 
-            // isMatch() does not clobber lastMatch (matching Ruby 4.0 match? behavior)
-            expect(/zzz/.isMatch('zzz')).toBe(true);
+            // matches() does not clobber lastMatch (matching Ruby 4.0 match? behavior)
+            expect(/zzz/.matches('zzz')).toBe(true);
             expect(RubyNiceRegexp.lastMatch(0)).toBe('hello world');
 
             // Failed match() clears lastMatch
@@ -209,28 +209,28 @@ describe('Regexp', function () {
     });
 
     describe('RegExp.prototype instance methods', function () {
-        it('isMatch() / rb_match__q() handles pos, negative pos, null, and non-mutating lastIndex', function () {
-            expect(/abc/.isMatch('xabc', 1)).toBe(true);
-            expect(/abc/.isMatch('xabc', 2)).toBe(false);
-            expect(/abc/.isMatch('xabc', -3)).toBe(true);
-            expect(/abc/.isMatch('xabc', 10)).toBe(false);
-            expect(/abc/.isMatch('xabc', -10)).toBe(false);
-            expect(/abc/.isMatch(null)).toBe(false);
+        it('matches() / rb_match__q() handles pos, negative pos, null, and non-mutating lastIndex', function () {
+            expect(/abc/.matches('xabc', 1)).toBe(true);
+            expect(/abc/.matches('xabc', 2)).toBe(false);
+            expect(/abc/.matches('xabc', -3)).toBe(true);
+            expect(/abc/.matches('xabc', 10)).toBe(false);
+            expect(/abc/.matches('xabc', -10)).toBe(false);
+            expect(/abc/.matches(null)).toBe(false);
             expect(/abc/.rb_match__q(undefined)).toBe(false);
 
             const re_g = /a/g;
             re_g.lastIndex = 3;
-            expect(re_g.isMatch('ababa', 0)).toBe(true);
+            expect(re_g.matches('ababa', 0)).toBe(true);
             expect(re_g.lastIndex).toBe(3);
 
             const re_y = /b/y;
             re_y.lastIndex = 0;
-            expect(re_y.isMatch('abc', 1)).toBe(true);
-            expect(re_y.isMatch('abc', 0)).toBe(false);
+            expect(re_y.matches('abc', 1)).toBe(true);
+            expect(re_y.matches('abc', 0)).toBe(false);
             expect(re_y.lastIndex).toBe(0);
 
-            expect(() => /a/.isMatch(123)).toThrow(new Error('TypeError (no implicit conversion of number into String)'));
-            expect(() => /a/.isMatch('a', '0')).toThrow(new Error('TypeError (no implicit conversion of string into Integer)'));
+            expect(() => /a/.matches(123)).toThrow(new Error('TypeError (no implicit conversion of number into String)'));
+            expect(() => /a/.matches('a', '0')).toThrow(new Error('TypeError (no implicit conversion of string into Integer)'));
         });
 
         it('match() / rb_match() supports pos, negative pos, callbacks, and non-mutating lastIndex', function () {
@@ -286,7 +286,7 @@ describe('Regexp', function () {
             expect(/abc/.getNames()).toEqual([]);
         });
 
-        it('isCasefold, getSource, getOptions, toS, isFixedEncoding, getEncoding match Ruby 4.0', function () {
+        it('isCasefold, getSource, getOptions, toS, hasFixedEncoding, getEncoding match Ruby 4.0', function () {
             expect(/abc/i.isCasefold()).toBe(true);
             expect(/abc/.rb_casefold__q()).toBe(false);
 
@@ -302,8 +302,8 @@ describe('Regexp', function () {
             expect(/abc/i.toS()).toBe('(?i-mx:abc)');
             expect(/abc/is.rb_to_s()).toBe('(?mi-x:abc)');
 
-            expect(/abc/u.isFixedEncoding()).toBe(true);
-            expect(new RegExp('abc', 'v').isFixedEncoding()).toBe(true);
+            expect(/abc/u.hasFixedEncoding()).toBe(true);
+            expect(new RegExp('abc', 'v').hasFixedEncoding()).toBe(true);
             expect(/abc/.rb_fixed_encoding__q()).toBe(false);
 
             expect(/abc/.getEncoding()).toBe('UTF-16');

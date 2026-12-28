@@ -31,7 +31,7 @@ describe('StringScanner', function () {
         expect(sc.checkUntil('world')).toBe('world');
         expect(sc.getRest()).toBe('world');
         expect(sc.getRestSize()).toBe(5);
-        expect(sc.isRest()).toBe(true);
+        expect(sc.hasRest()).toBe(true);
         expect(sc.isEos()).toBe(false);
     });
 
@@ -72,7 +72,7 @@ describe('StringScanner', function () {
         s2.setPointer(1);
         expect(s2.getPointer()).toBe(1);
         expect(s2.getCharpos()).toBe(1);
-        expect(s2.isFixedAnchor()).toBe(false);
+        expect(s2.hasFixedAnchor()).toBe(false);
         expect(s2.inspect()).toContain('#<StringScanner 1/4 "xyz!">');
         s2.reset();
         expect(s2.getPos()).toBe(0);

@@ -133,7 +133,6 @@ export declare class File {
     ): null;
 
     static fnmatch(pattern: string, path: string, flags?: number): boolean;
-    static isFnmatch(pattern: string, path: string, flags?: number): boolean;
     static getRealDirpath(pathname: string, dir_string?: string | null): string;
     static stat(file_name: string): RubyNiceStats;
     static lstat(file_name: string): RubyNiceStats;

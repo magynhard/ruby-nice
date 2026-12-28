@@ -26,7 +26,7 @@ Generated from Ruby 4.0 method list. **Ported:** 47 (47 exact, 0 differs) | **Op
 | `StringIO#getbyte` | `getbyte()` | – | ✅ ported |  |
 | `StringIO#getc` | `getc()` | – | ✅ ported |  |
 | `StringIO#gets` | `gets()` | – | ✅ ported |  |
-| `StringIO#isatty` | `isIsatty()` | – | ✅ ported |  |
+| `StringIO#isatty` | `isatty()` | – | ✅ ported |  |
 | `StringIO#length` | `getLength()` | – | ✅ ported |  |
 | `StringIO#lineno` | `getLineno()` | – | ✅ ported |  |
 | `StringIO#lineno=` | `setLineno()` | – | ✅ ported |  |

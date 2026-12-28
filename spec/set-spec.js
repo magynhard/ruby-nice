@@ -38,12 +38,12 @@ describe('Set', function () {
                 'filterBang', 'rb_filter__b', 'rb_select__b', 'rejectBang', 'rb_reject__b',
                 'isSubset', 'rb_subset__q', 'isProperSubset', 'rb_proper_subset__q',
                 'isSuperset', 'rb_superset__q', 'isProperSuperset', 'rb_proper_superset__q',
-                'isDisjoint', 'rb_disjoint__q', 'isIntersect', 'rb_intersect__q',
+                'isDisjoint', 'rb_disjoint__q', 'intersects', 'rb_intersect__q',
                 'addOrNull', 'rb_add__q', 'deleteOrNull', 'rb_delete__q',
                 'mapSet', 'rb_map', 'mapBang', 'rb_map__b', 'rb_collect__b',
                 'rejectSet', 'rb_reject', 'reset', 'rb_reset',
                 'compareByIdentity', 'rb_compare_by_identity',
-                'isCompareByIdentity', 'rb_compare_by_identity__q',
+                'comparesByIdentity', 'rb_compare_by_identity__q',
                 'rb_union', 'rb_intersection', 'rb_difference',
                 'rb_include__q', 'rb_member__q', 'rb_each',
                 'rb_add', 'rb_append', 'rb_delete', 'rb_clear', 'rb_size', 'rb_length',
@@ -267,7 +267,7 @@ describe('Set', function () {
     });
 
     describe('set relation predicates', function () {
-        it('isSubset, isProperSubset, isSuperset, isProperSuperset, isDisjoint, isIntersect validate Set arguments', function () {
+        it('isSubset, isProperSubset, isSuperset, isProperSuperset, isDisjoint, intersects validate Set arguments', function () {
             const a = new Set([1, 2]);
             const b = new Set([1, 2, 3]);
             const c = new Set([4, 5]);
@@ -297,13 +297,13 @@ describe('Set', function () {
             expect(a.rb_disjoint__q(b)).toBe(false);
             expect(b.isDisjoint(c)).toBe(true);
 
-            expect(a.isIntersect(b)).toBe(true);
-            expect(b.isIntersect(a)).toBe(true);
-            expect(c.isIntersect(new Set([1]))).toBe(false);
+            expect(a.intersects(b)).toBe(true);
+            expect(b.intersects(a)).toBe(true);
+            expect(c.intersects(new Set([1]))).toBe(false);
             expect(a.rb_intersect__q(c)).toBe(false);
-            expect(b.isIntersect(c)).toBe(false);
+            expect(b.intersects(c)).toBe(false);
 
-            for (const method of ['isSubset', 'isProperSubset', 'isSuperset', 'isProperSuperset', 'isDisjoint', 'isIntersect']) {
+            for (const method of ['isSubset', 'isProperSubset', 'isSuperset', 'isProperSuperset', 'isDisjoint', 'intersects']) {
                 expect(() => a[method]([1, 2])).toThrow(new Error('ArgumentError (value must be a set)'));
                 expect(() => a[method](null)).toThrow(new Error('ArgumentError (value must be a set)'));
             }
@@ -334,13 +334,13 @@ describe('Set', function () {
             expect(s.rb_reject((n) => n < 3).toA()).toEqual([3, 4]);
         });
 
-        it('reset(), compareByIdentity(), isCompareByIdentity() match JS identity Set contract', function () {
+        it('reset(), compareByIdentity(), comparesByIdentity() match JS identity Set contract', function () {
             const s = new Set([1, 2]);
             expect(s.reset()).toBe(s);
             expect(s.rb_reset()).toBe(s);
             expect(s.compareByIdentity()).toBe(s);
             expect(s.rb_compare_by_identity()).toBe(s);
-            expect(s.isCompareByIdentity()).toBe(true);
+            expect(s.comparesByIdentity()).toBe(true);
             expect(s.rb_compare_by_identity__q()).toBe(true);
         });
     });

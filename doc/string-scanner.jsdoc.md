@@ -37,7 +37,7 @@ Works in both Node.js and browser environments with zero runtime dependencies.
         * [.isEos()](#StringScanner+isEos) &rarr; <code>boolean</code>
         * [.isBol()](#StringScanner+isBol) &rarr; <code>boolean</code>
         * [.isBeginningOfLine()](#StringScanner+isBeginningOfLine) &rarr; <code>boolean</code>
-        * [.isRest()](#StringScanner+isRest) &rarr; <code>boolean</code>
+        * [.hasRest()](#StringScanner+hasRest) &rarr; <code>boolean</code>
         * [.getRest()](#StringScanner+getRest) &rarr; <code>string</code>
         * [.getRestSize()](#StringScanner+getRestSize) &rarr; <code>number</code>
         * [.reset()](#StringScanner+reset) &rarr; [<code>StringScanner</code>](#StringScanner)
@@ -52,7 +52,7 @@ Works in both Node.js and browser environments with zero runtime dependencies.
         * [.getNamedCaptures()](#StringScanner+getNamedCaptures) &rarr; <code>Object.&lt;string, (string\|null)&gt;</code>
         * [.getCapture(index_or_name)](#StringScanner+getCapture) &rarr; <code>string</code> \| <code>null</code>
         * [.valuesAt(...indices)](#StringScanner+valuesAt) &rarr; <code>Array.&lt;(string\|null)&gt;</code>
-        * [.isFixedAnchor()](#StringScanner+isFixedAnchor) &rarr; <code>boolean</code>
+        * [.hasFixedAnchor()](#StringScanner+hasFixedAnchor) &rarr; <code>boolean</code>
         * [.inspect()](#StringScanner+inspect) &rarr; <code>string</code>
     * _static_
         * [.new(str)](#StringScanner.new) &rarr; [<code>StringScanner</code>](#StringScanner)
@@ -303,9 +303,9 @@ Returns the next byte value (`0..255`) without advancing `pos`, or `null` at EOF
 **Kind**: instance method of [<code>StringScanner</code>](#StringScanner)  
 
 **Returns**: <code>boolean</code> - @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-beginning_of_line-3F  
-<a name="StringScanner+isRest"></a>
+<a name="StringScanner+hasRest"></a>
 
-### stringScanner.isRest() &rarr; <code>boolean</code>
+### stringScanner.hasRest() &rarr; <code>boolean</code>
 **Kind**: instance method of [<code>StringScanner</code>](#StringScanner)  
 
 **Returns**: <code>boolean</code> - @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-rest-3F  
@@ -400,9 +400,9 @@ Returns an array of captures corresponding to the given indices or names.
 | --- | --- |
 | ...indices | <code>number</code> \| <code>string</code> | 
 
-<a name="StringScanner+isFixedAnchor"></a>
+<a name="StringScanner+hasFixedAnchor"></a>
 
-### stringScanner.isFixedAnchor() &rarr; <code>boolean</code>
+### stringScanner.hasFixedAnchor() &rarr; <code>boolean</code>
 **Kind**: instance method of [<code>StringScanner</code>](#StringScanner)  
 
 **Returns**: <code>boolean</code> - @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-fixed_anchor-3F  

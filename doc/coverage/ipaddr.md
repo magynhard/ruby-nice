@@ -10,7 +10,7 @@ Generated from Ruby 4.0 method list. **Ported:** 33 (31 exact, 2 differs) | **Op
 | `IPAddr#cidr` | `cidr()` | – | ✅ ported |  |
 | `IPAddr#family` | `getFamily()` | – | ⚠️ ported (differs) | See `src/ruby-nice/ipaddr.js` |
 | `IPAddr#hton` | `hton()` | – | ✅ ported |  |
-| `IPAddr#include?` | `isInclude()` | – | ✅ ported |  |
+| `IPAddr#include?` | `includes()` | – | ✅ ported |  |
 | `IPAddr#ip6_arpa` | `ip6Arpa()` | – | ✅ ported |  |
 | `IPAddr#ip6_int` | `ip6Int()` | – | ✅ ported |  |
 | `IPAddr#ipv4_compat` | `ipv4Compat()` | – | ✅ ported |  |
@@ -43,7 +43,7 @@ Generated from Ruby 4.0 method list. **Ported:** 33 (31 exact, 2 differs) | **Op
 | `IPAddr#<<` | – | – | 🚫 not portable | Ruby operator (use shiftLeft()) |
 | `IPAddr#<=>` | – | – | 🚫 not portable | Ruby operator (use compare()) |
 | `IPAddr#==` | – | – | 🚫 not portable | Ruby operator (use isEqual()) |
-| `IPAddr#===` | – | – | 🚫 not portable | Ruby operator (use isInclude()) |
+| `IPAddr#===` | – | – | 🚫 not portable | Ruby operator (use includes()) |
 | `IPAddr#>>` | – | – | 🚫 not portable | Ruby operator (use shiftRight()) |
 | `IPAddr#\|` | – | – | 🚫 not portable | Ruby operator (use or()) |
 | `IPAddr#~` | – | – | 🚫 not portable | Ruby operator (use not()) |

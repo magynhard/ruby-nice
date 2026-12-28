@@ -873,7 +873,7 @@ describe('File (Ruby 4.0 functional gaps)', function () {
         });
     });
 
-    describe('fnmatch() and isFnmatch()', function () {
+    describe('fnmatch()', function () {
         it('defines Ruby FNM_* constants', function () {
             expect(File.FNM_NOESCAPE).toEqual(1);
             expect(File.FNM_PATHNAME).toEqual(2);
@@ -889,7 +889,7 @@ describe('File (Ruby 4.0 functional gaps)', function () {
             expect(File.fnmatch('c?t', 'cat')).toEqual(true);
             expect(File.fnmatch('c*', 'cats')).toEqual(true);
             expect(File.fnmatch('', '')).toEqual(true);
-            expect(File.isFnmatch('*.txt', 'notes.txt')).toEqual(true);
+            expect(File.fnmatch('*.txt', 'notes.txt')).toEqual(true);
 
             // FNM_EXTGLOB
             expect(File.fnmatch('c{at,ub}s', 'cats')).toEqual(false);
@@ -964,7 +964,7 @@ describe('File (Ruby 4.0 functional gaps)', function () {
             expect(() => File.fnmatch(null, 'a')).toThrow(/TypeError/);
             expect(() => File.fnmatch('a', null)).toThrow(/TypeError/);
             expect(() => File.fnmatch('a', 'a', 'bad')).toThrow(/TypeError/);
-            expect(() => File.isFnmatch('a')).toThrow(/ArgumentError/);
+            expect(() => File.fnmatch('a')).toThrow(/ArgumentError/);
         });
     });
 

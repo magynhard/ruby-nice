@@ -40,7 +40,7 @@ declare global {
     }
 
     interface RegExp {
-        isMatch(str: string | null, pos?: number): boolean;
+        matches(str: string | null, pos?: number): boolean;
         rb_match__q(str: string | null, pos?: number): boolean;
 
         match(str: string | null, pos?: number): RegExpExecArray | null;
@@ -68,7 +68,7 @@ declare global {
         toS(): string;
         rb_to_s(): string;
 
-        isFixedEncoding(): boolean;
+        hasFixedEncoding(): boolean;
         rb_fixed_encoding__q(): boolean;
 
         getEncoding(): string;

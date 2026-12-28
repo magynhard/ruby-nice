@@ -58,7 +58,7 @@ RubyNice version to add methods directly to the class by monkey patching
     * [.union(...other_arrays)](#Array+union) &rarr; <code>Array.&lt;any&gt;</code>
     * [.intersection(...other_arrays)](#Array+intersection) &rarr; <code>Array.&lt;any&gt;</code>
     * [.difference(...other_arrays)](#Array+difference) &rarr; <code>Array.&lt;any&gt;</code>
-    * [.isIntersecting(other_array)](#Array+isIntersecting) &rarr; <code>boolean</code>
+    * [.intersects(other_array)](#Array+intersects) &rarr; <code>boolean</code>
     * [.combination(n, [loop_function])](#Array+combination) &rarr; <code>Array.&lt;any&gt;</code> \| <code>Array.&lt;Array.&lt;any&gt;&gt;</code>
     * [.repeatedCombination(n, [loop_function])](#Array+repeatedCombination) &rarr; <code>Array.&lt;any&gt;</code> \| <code>Array.&lt;Array.&lt;any&gt;&gt;</code>
     * [.permutation([n_or_fn], [loop_function])](#Array+permutation) &rarr; <code>Array.&lt;any&gt;</code> \| <code>Array.&lt;Array.&lt;any&gt;&gt;</code>
@@ -1187,9 +1187,9 @@ Order and duplicates from `this` are preserved.
 ```js
 [1, 1, 2, 3, 4].difference([2, 4], [3]) // => [1, 1]
 ```
-<a name="Array+isIntersecting"></a>
+<a name="Array+intersects"></a>
 
-### array.isIntersecting(other_array) &rarr; <code>boolean</code>
+### array.intersects(other_array) &rarr; <code>boolean</code>
 Returns true if `this` and `other_array` have at least one element in common.
 
 **Difference to Ruby:** Uses JavaScript `SameValueZero` identity (`Set`) rather than deep structural `eql?`.
@@ -1204,8 +1204,8 @@ Returns true if `this` and `other_array` have at least one element in common.
 
 **Example**
 ```js
-[1, 2, 3].isIntersecting([3, 4]) // => true
-     [1, 2].isIntersecting([3, 4]) // => false
+[1, 2, 3].intersects([3, 4]) // => true
+     [1, 2].intersects([3, 4]) // => false
 ```
 <a name="Array+combination"></a>
 

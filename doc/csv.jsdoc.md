@@ -33,12 +33,12 @@ are Node.js-only.
         * [.getRowSep()](#CSV+getRowSep) &rarr; <code>string</code>
         * [.getQuoteChar()](#CSV+getQuoteChar) &rarr; <code>string</code> \| <code>null</code>
         * [.isHeaderRow()](#CSV+isHeaderRow) &rarr; <code>boolean</code>
-        * [.isReturnHeaders()](#CSV+isReturnHeaders) &rarr; <code>boolean</code>
-        * [.isWriteHeaders()](#CSV+isWriteHeaders) &rarr; <code>boolean</code>
-        * [.isSkipBlanks()](#CSV+isSkipBlanks) &rarr; <code>boolean</code>
-        * [.isLiberalParsing()](#CSV+isLiberalParsing) &rarr; <code>boolean</code>
-        * [.isForceQuotes()](#CSV+isForceQuotes) &rarr; <code>boolean</code>
-        * [.isUnconvertedFields()](#CSV+isUnconvertedFields) &rarr; <code>boolean</code>
+        * [.returnsHeaders()](#CSV+returnsHeaders) &rarr; <code>boolean</code>
+        * [.writesHeaders()](#CSV+writesHeaders) &rarr; <code>boolean</code>
+        * [.skipsBlanks()](#CSV+skipsBlanks) &rarr; <code>boolean</code>
+        * [.usesLiberalParsing()](#CSV+usesLiberalParsing) &rarr; <code>boolean</code>
+        * [.forcesQuotes()](#CSV+forcesQuotes) &rarr; <code>boolean</code>
+        * [.hasUnconvertedFields()](#CSV+hasUnconvertedFields) &rarr; <code>boolean</code>
         * [.getConverters()](#CSV+getConverters) &rarr; <code>Array.&lt;(string\|function())&gt;</code>
         * [.getHeaderConverters()](#CSV+getHeaderConverters) &rarr; <code>Array.&lt;(string\|function())&gt;</code>
         * [.convert(converter)](#CSV+convert) &rarr; <code>Array.&lt;(string\|function())&gt;</code>
@@ -338,65 +338,65 @@ csv.isHeaderRow(); // => true
 csv.shift();
 csv.isHeaderRow(); // => false
 ```
-<a name="CSV+isReturnHeaders"></a>
+<a name="CSV+returnsHeaders"></a>
 
-### csV.isReturnHeaders() &rarr; <code>boolean</code>
+### csV.returnsHeaders() &rarr; <code>boolean</code>
 Returns `true` if `return_headers` is enabled.
 **See**: https://docs.ruby-lang.org/en/4.0/CSV.html#method-i-return_headers-3F  
 
 **Example**
 ```js
-CSV.new('', { return_headers: true }).isReturnHeaders(); // => true
+CSV.new('', { return_headers: true }).returnsHeaders(); // => true
 ```
-<a name="CSV+isWriteHeaders"></a>
+<a name="CSV+writesHeaders"></a>
 
-### csV.isWriteHeaders() &rarr; <code>boolean</code>
+### csV.writesHeaders() &rarr; <code>boolean</code>
 Returns `true` if `write_headers` is enabled.
 **See**: https://docs.ruby-lang.org/en/4.0/CSV.html#method-i-write_headers-3F  
 
 **Example**
 ```js
-CSV.new('', { write_headers: true }).isWriteHeaders(); // => true
+CSV.new('', { write_headers: true }).writesHeaders(); // => true
 ```
-<a name="CSV+isSkipBlanks"></a>
+<a name="CSV+skipsBlanks"></a>
 
-### csV.isSkipBlanks() &rarr; <code>boolean</code>
+### csV.skipsBlanks() &rarr; <code>boolean</code>
 Returns `true` if `skip_blanks` is enabled.
 **See**: https://docs.ruby-lang.org/en/4.0/CSV.html#method-i-skip_blanks-3F  
 
 **Example**
 ```js
-CSV.new('', { skip_blanks: true }).isSkipBlanks(); // => true
+CSV.new('', { skip_blanks: true }).skipsBlanks(); // => true
 ```
-<a name="CSV+isLiberalParsing"></a>
+<a name="CSV+usesLiberalParsing"></a>
 
-### csV.isLiberalParsing() &rarr; <code>boolean</code>
+### csV.usesLiberalParsing() &rarr; <code>boolean</code>
 Returns `true` if `liberal_parsing` is enabled.
 **See**: https://docs.ruby-lang.org/en/4.0/CSV.html#method-i-liberal_parsing-3F  
 
 **Example**
 ```js
-CSV.new('', { liberal_parsing: true }).isLiberalParsing(); // => true
+CSV.new('', { liberal_parsing: true }).usesLiberalParsing(); // => true
 ```
-<a name="CSV+isForceQuotes"></a>
+<a name="CSV+forcesQuotes"></a>
 
-### csV.isForceQuotes() &rarr; <code>boolean</code>
+### csV.forcesQuotes() &rarr; <code>boolean</code>
 Returns `true` if `force_quotes` is enabled.
 **See**: https://docs.ruby-lang.org/en/4.0/CSV.html#method-i-force_quotes-3F  
 
 **Example**
 ```js
-CSV.new('', { force_quotes: true }).isForceQuotes(); // => true
+CSV.new('', { force_quotes: true }).forcesQuotes(); // => true
 ```
-<a name="CSV+isUnconvertedFields"></a>
+<a name="CSV+hasUnconvertedFields"></a>
 
-### csV.isUnconvertedFields() &rarr; <code>boolean</code>
+### csV.hasUnconvertedFields() &rarr; <code>boolean</code>
 Returns `true` if `unconverted_fields` is enabled.
 **See**: https://docs.ruby-lang.org/en/4.0/CSV.html#method-i-unconverted_fields-3F  
 
 **Example**
 ```js
-CSV.new('', { unconverted_fields: true }).isUnconvertedFields(); // => true
+CSV.new('', { unconverted_fields: true }).hasUnconvertedFields(); // => true
 ```
 <a name="CSV+getConverters"></a>
 

@@ -13,9 +13,9 @@ Generated from Ruby 4.0 method list. **Ported:** 17 (10 exact, 7 differs) | **Op
 | `Regexp.union` | `RubyNice.Regexp.union()` / `RegExp.union()` | `RegExp.rb_union()` | ⚠️ ported (differs) | Patched on `globalThis.RegExp`. See `src/ruby-nice/regexp.js` |
 | `Regexp#casefold?` | `isCasefold()` | `rb_casefold__q()` | ✅ ported |  |
 | `Regexp#encoding` | `getEncoding()` | `rb_encoding()` | ⚠️ ported (differs) | See `src/ruby-nice/regexp.js` |
-| `Regexp#fixed_encoding?` | `isFixedEncoding()` | `rb_fixed_encoding__q()` | ⚠️ ported (differs) | See `src/ruby-nice/regexp.js` |
+| `Regexp#fixed_encoding?` | `hasFixedEncoding()` | `rb_fixed_encoding__q()` | ⚠️ ported (differs) | See `src/ruby-nice/regexp.js` |
 | `Regexp#match` | `match()` | `rb_match()` | ⚠️ ported (differs) | See `src/ruby-nice/regexp.js` |
-| `Regexp#match?` | `isMatch()` | `rb_match__q()` | ✅ ported |  |
+| `Regexp#match?` | `matches()` | `rb_match__q()` | ✅ ported |  |
 | `Regexp#named_captures` | `getNamedCaptures()` | `rb_named_captures()` | ✅ ported |  |
 | `Regexp#names` | `getNames()` | `rb_names()` | ✅ ported |  |
 | `Regexp#options` | `getOptions()` | `rb_options()` | ⚠️ ported (differs) | See `src/ruby-nice/regexp.js` |

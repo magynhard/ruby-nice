@@ -307,7 +307,7 @@ class StringScanner {
     /** @returns {boolean} @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-beginning_of_line-3F */
     isBeginningOfLine() { return this.isBol(); }
     /** @returns {boolean} @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-rest-3F */
-    isRest() { return !this.isEos(); }
+    hasRest() { return !this.isEos(); }
     /** @returns {string} @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-rest */
     getRest() { return this._string.slice(this._pos); }
     /** @returns {number} @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-rest_size */
@@ -407,7 +407,7 @@ class StringScanner {
     }
 
     /** @returns {boolean} @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-fixed_anchor-3F */
-    isFixedAnchor() { return this._fixed_anchor; }
+    hasFixedAnchor() { return this._fixed_anchor; }
 
     /** @returns {string} @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-inspect */
     inspect() {

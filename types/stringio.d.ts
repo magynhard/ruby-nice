@@ -36,7 +36,7 @@ export declare class StringIO {
     isSync(): boolean;
     setSync(flag: boolean): boolean;
     isTty(): boolean;
-    isIsatty(): boolean;
+    isatty(): boolean;
     fileno(): null;
     pid(): null;
 

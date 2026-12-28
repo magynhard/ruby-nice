@@ -12,7 +12,7 @@ Generated from Ruby 4.0 method list. **Ported:** 43 (43 exact, 0 differs) | **Op
 | `StringScanner#check_until` | `checkUntil()` | – | ✅ ported |  |
 | `StringScanner#eos?` | `isEos()` | – | ✅ ported |  |
 | `StringScanner#exist?` | `exist()` | – | ✅ ported |  |
-| `StringScanner#fixed_anchor?` | `isFixedAnchor()` | – | ✅ ported |  |
+| `StringScanner#fixed_anchor?` | `hasFixedAnchor()` | – | ✅ ported |  |
 | `StringScanner#get_byte` | `getByte()` | – | ✅ ported |  |
 | `StringScanner#getch` | `getch()` | – | ✅ ported |  |
 | `StringScanner#inspect` | `inspect()` | – | ✅ ported |  |
@@ -32,7 +32,7 @@ Generated from Ruby 4.0 method list. **Ported:** 43 (43 exact, 0 differs) | **Op
 | `StringScanner#reset` | `reset()` | – | ✅ ported |  |
 | `StringScanner#rest` | `getRest()` | – | ✅ ported |  |
 | `StringScanner#rest_size` | `getRestSize()` | – | ✅ ported |  |
-| `StringScanner#rest?` | `isRest()` | – | ✅ ported |  |
+| `StringScanner#rest?` | `hasRest()` | – | ✅ ported |  |
 | `StringScanner#scan` | `scan()` | – | ✅ ported |  |
 | `StringScanner#scan_byte` | `scanByte()` | – | ✅ ported |  |
 | `StringScanner#scan_full` | `scanFull()` | – | ✅ ported |  |

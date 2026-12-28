@@ -106,12 +106,12 @@ export declare class CSV {
     getRowSep(): string;
     getQuoteChar(): string | null;
     isHeaderRow(): boolean;
-    isReturnHeaders(): boolean;
-    isWriteHeaders(): boolean;
-    isSkipBlanks(): boolean;
-    isLiberalParsing(): boolean;
-    isForceQuotes(): boolean;
-    isUnconvertedFields(): boolean;
+    returnsHeaders(): boolean;
+    writesHeaders(): boolean;
+    skipsBlanks(): boolean;
+    usesLiberalParsing(): boolean;
+    forcesQuotes(): boolean;
+    hasUnconvertedFields(): boolean;
     getConverters(): CSVFieldConverter[];
     getHeaderConverters(): CSVHeaderConverter[];
     convert(converter: CSVFieldConverter): CSVFieldConverter[];

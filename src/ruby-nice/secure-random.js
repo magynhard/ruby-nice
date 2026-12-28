@@ -189,7 +189,7 @@ class SecureRandom {
      *   float in `[0, 1)`.
      * - When `limit` is a positive integer `n`, returns a random integer in `[0, n)`.
      * - When `limit` is a positive float `f`, returns a random float in `[0, f)`.
-     * - When `limit` is a Range-like object (`{ getBegin, getEnd, isExcludeEnd }` or
+     * - When `limit` is a Range-like object (`{ getBegin, getEnd, excludesEnd }` or
      *   `{ begin, end, excludeEnd }`), returns a random integer or float within the range.
      *
      * @example
@@ -232,8 +232,8 @@ class SecureRandom {
             const begin = has_ruby_range_methods ? limit.getBegin() : limit.begin;
             const end = has_ruby_range_methods ? limit.getEnd() : limit.end;
             let exclude_end = false;
-            if (has_ruby_range_methods && typeof limit.isExcludeEnd === 'function') {
-                exclude_end = Boolean(limit.isExcludeEnd());
+            if (has_ruby_range_methods && typeof limit.excludesEnd === 'function') {
+                exclude_end = Boolean(limit.excludesEnd());
             } else if (Object.prototype.hasOwnProperty.call(limit, 'excludeEnd')) {
                 exclude_end = Boolean(limit.excludeEnd);
             } else if (Object.prototype.hasOwnProperty.call(limit, 'exclude_end')) {

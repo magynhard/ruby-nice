@@ -57,7 +57,6 @@ export declare class Pathname {
     isWritable(): boolean;
     isExecutable(): boolean;
     isZero(): boolean;
-    isFnmatch(pattern: string, flags?: number): boolean;
     fnmatch(pattern: string, flags?: number): boolean;
 
     read(opt?: { encoding?: 'utf8' | 'base64'; length?: number; offset?: number }): string;

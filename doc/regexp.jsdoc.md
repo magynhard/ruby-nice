@@ -4,7 +4,7 @@
 RubyNice version to add methods directly to the RegExp prototype by monkey patching
 
 * [RegExp](#RegExp)
-    * [.isMatch(str, [pos])](#RegExp+isMatch) &rarr; <code>boolean</code>
+    * [.matches(str, [pos])](#RegExp+matches) &rarr; <code>boolean</code>
     * [.match(str, [pos], [fn])](#RegExp+match) &rarr; <code>RegExpExecArray</code> \| <code>any</code> \| <code>null</code>
     * [.getNamedCaptures()](#RegExp+getNamedCaptures) &rarr; <code>Object.&lt;string, Array.&lt;number&gt;&gt;</code>
     * [.getNames()](#RegExp+getNames) &rarr; <code>Array.&lt;string&gt;</code>
@@ -12,12 +12,12 @@ RubyNice version to add methods directly to the RegExp prototype by monkey patch
     * [.getSource()](#RegExp+getSource) &rarr; <code>string</code>
     * [.getOptions()](#RegExp+getOptions) &rarr; <code>number</code>
     * [.toS()](#RegExp+toS) &rarr; <code>string</code>
-    * [.isFixedEncoding()](#RegExp+isFixedEncoding) &rarr; <code>boolean</code>
+    * [.hasFixedEncoding()](#RegExp+hasFixedEncoding) &rarr; <code>boolean</code>
     * [.getEncoding()](#RegExp+getEncoding) &rarr; <code>string</code>
 
-<a name="RegExp+isMatch"></a>
+<a name="RegExp+matches"></a>
 
-### regExp.isMatch(str, [pos]) &rarr; <code>boolean</code>
+### regExp.matches(str, [pos]) &rarr; <code>boolean</code>
 Returns `true` if `this` matches `str` starting at character index `pos` (without modifying `lastIndex` or `lastMatch`).
 Negative `pos` counts backward from the end of `str`. Returns `false` if `str` is `null` or `pos` is out of bounds.
 
@@ -32,9 +32,9 @@ Negative `pos` counts backward from the end of `str`. Returns `false` if `str` i
 
 **Example**
 ```js
-/abc/.isMatch('xabc', 1) // => true
-     /abc/.isMatch('xabc', 2) // => false
-     /abc/.isMatch('xabc', -3) // => true
+/abc/.matches('xabc', 1) // => true
+     /abc/.matches('xabc', 2) // => false
+     /abc/.matches('xabc', -3) // => true
 ```
 <a name="RegExp+match"></a>
 
@@ -138,9 +138,9 @@ Returns a Ruby-style string representation `(?on-off:source)` that can be embedd
 /abc/.toS() // => '(?-mix:abc)'
      /abc/is.toS() // => '(?mi-x:abc)'
 ```
-<a name="RegExp+isFixedEncoding"></a>
+<a name="RegExp+hasFixedEncoding"></a>
 
-### regExp.isFixedEncoding() &rarr; <code>boolean</code>
+### regExp.hasFixedEncoding() &rarr; <code>boolean</code>
 Returns `true` if Unicode mode (`/u` or `/v`) is enabled on the regular expression.
 
 **Difference to Ruby:** Reflects JS `/u` or `/v` flags rather than Ruby per-Regexp encoding objects.
@@ -150,8 +150,8 @@ Returns `true` if Unicode mode (`/u` or `/v`) is enabled on the regular expressi
 
 **Example**
 ```js
-/abc/u.isFixedEncoding() // => true
-     /abc/.isFixedEncoding() // => false
+/abc/u.hasFixedEncoding() // => true
+     /abc/.hasFixedEncoding() // => false
 ```
 <a name="RegExp+getEncoding"></a>
 

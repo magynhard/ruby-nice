@@ -103,7 +103,7 @@ describe('Ported classes', function () {
         assert.equal(URI, URIDefault);
         assert.equal(URI.join('https://example.com/a', 'b').toS(), 'https://example.com/b');
         assert.equal(IPAddr, IPAddrDefault);
-        assert.equal(IPAddr.new('10.0.0.0/8').isInclude('10.1.2.3'), true);
+        assert.equal(IPAddr.new('10.0.0.0/8').includes('10.1.2.3'), true);
         assert.equal(Zlib, ZlibDefault);
         assert.equal(Zlib.crc32('hello'), 907060870);
         assert.equal(StringIO, StringIODefault);
@@ -123,6 +123,6 @@ describe('World 1 patches', function () {
         assert.deepEqual([1, 2, 1].rb_uniq(), [1, 2]);
         assert.equal(new Date(0).utc().isThursday(), true);
         assert.equal(new Set([1, 2]).isSuperset(new Set([1])), true);
-        assert.equal(/abc/.isMatch('abc'), true);
+        assert.equal(/abc/.matches('abc'), true);
     });
 });

@@ -256,7 +256,7 @@ describe('Array', function () {
                 'filterMap', 'count', 'hasNone', 'hasOne', 'eachWithObject',
                 'takeWhile', 'dropWhile', 'reverseEach', 'dig', 'fetch', 'valuesAt',
                 'fetchValues', 'deleteAt', 'delete', 'deleteIf', 'keepIf',
-                'transpose', 'union', 'intersection', 'difference', 'isIntersecting',
+                'transpose', 'union', 'intersection', 'difference', 'intersects',
                 'combination', 'repeatedCombination', 'permutation', 'repeatedPermutation',
                 'product', 'bsearch', 'bsearchIndex', 'flattenBang', 'rotateBang',
                 'shuffleBang', 'mapBang', 'collectBang', 'filterBang', 'selectBang',
@@ -773,7 +773,7 @@ describe('Array', function () {
             ['union', 'rb_union'],
             ['intersection', 'rb_intersection'],
             ['difference', 'rb_difference'],
-            ['isIntersecting', 'rb_intersect__q'],
+            ['intersects', 'rb_intersect__q'],
             ['combination', 'rb_combination'],
             ['repeatedCombination', 'rb_repeated_combination'],
             ['permutation', 'rb_permutation'],
@@ -1186,7 +1186,7 @@ describe('Array', function () {
         });
     });
 
-    describe('transpose(), union(), intersection(), difference(), isIntersecting()', function () {
+    describe('transpose(), union(), intersection(), difference(), intersects()', function () {
         it('transpose() transposes rows and columns or throws on jagged/non-array', function () {
             expect([[1, 2], [3, 4], [5, 6]].transpose()).toEqual([[1, 3, 5], [2, 4, 6]]);
             expect([].transpose()).toEqual([]);
@@ -1196,7 +1196,7 @@ describe('Array', function () {
             expect(() => [1, 2].transpose()).toThrow(/^TypeError/);
         });
 
-        it('union(), intersection(), difference(), isIntersecting() match Ruby 4.0', function () {
+        it('union(), intersection(), difference(), intersects() match Ruby 4.0', function () {
             expect([1, 2, 2].union([2, 3], [4, 1])).toEqual([1, 2, 3, 4]);
             expect([1, 2, 2].union()).toEqual([1, 2]);
             expect([1, 2].rb_union([2, 3])).toEqual([1, 2, 3]);
@@ -1212,12 +1212,12 @@ describe('Array', function () {
             expect([1, 2, 3].rb_difference([2])).toEqual([1, 3]);
             expect(() => [1].difference('bad')).toThrow(/^TypeError/);
 
-            expect([1, 2, 3].isIntersecting([3, 4])).toBe(true);
-            expect([1, 2].isIntersecting([3, 4])).toBe(false);
-            expect([].isIntersecting([])).toBe(false);
+            expect([1, 2, 3].intersects([3, 4])).toBe(true);
+            expect([1, 2].intersects([3, 4])).toBe(false);
+            expect([].intersects([])).toBe(false);
             expect([1, 2, 3].rb_intersect__q([2, 5])).toBe(true);
-            expect(() => [1].isIntersecting()).toThrow(/^ArgumentError/);
-            expect(() => [1].isIntersecting('bad')).toThrow(/^TypeError/);
+            expect(() => [1].intersects()).toThrow(/^ArgumentError/);
+            expect(() => [1].intersects('bad')).toThrow(/^TypeError/);
         });
     });
 

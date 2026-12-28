@@ -295,7 +295,7 @@ describe('SecureRandom', function () {
             const method_range = {
                 getBegin: () => -5,
                 getEnd: () => -5,
-                isExcludeEnd: () => false,
+                excludesEnd: () => false,
             };
             expect(SecureRandom.randomNumber(method_range)).toBe(-5);
 

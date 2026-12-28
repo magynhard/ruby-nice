@@ -449,7 +449,7 @@ describe('String', function () {
             ['delete', 'rb_delete'],
             ['trS', 'rb_tr_s'],
             ['casecmp', 'rb_casecmp'],
-            ['isCasecmp', 'rb_casecmp__q'],
+            ['equalsIgnoreCase', 'rb_casecmp__q'],
             ['ord', 'rb_ord'],
             ['chr', 'rb_chr'],
             ['codepoints', 'rb_codepoints'],
@@ -693,7 +693,7 @@ describe('String', function () {
         });
     });
 
-    describe('casecmp() and isCasecmp()', function () {
+    describe('casecmp() and equalsIgnoreCase()', function () {
         it('compares strings case-insensitively and returns null for non-strings', function () {
             expect("aBcDeF".casecmp('abcdef')).toEqual(0);
             expect("aBcDeF".casecmp('abcdefg')).toEqual(-1);
@@ -702,16 +702,16 @@ describe('String', function () {
             expect("abc".casecmp(123)).toEqual(null);
             expect("abc".casecmp(null)).toEqual(null);
 
-            expect("aBcDeF".isCasecmp('abcdef')).toEqual(true);
-            expect("aBcDeF".isCasecmp('abcdefg')).toEqual(false);
-            expect("Ä".isCasecmp('ä')).toEqual(true);
-            expect("abc".isCasecmp(123)).toEqual(null);
-            expect("abc".isCasecmp(null)).toEqual(null);
+            expect("aBcDeF".equalsIgnoreCase('abcdef')).toEqual(true);
+            expect("aBcDeF".equalsIgnoreCase('abcdefg')).toEqual(false);
+            expect("Ä".equalsIgnoreCase('ä')).toEqual(true);
+            expect("abc".equalsIgnoreCase(123)).toEqual(null);
+            expect("abc".equalsIgnoreCase(null)).toEqual(null);
         });
 
         it('throws ArgumentError when wrong argument count is given', function () {
             expect(() => "abc".casecmp()).toThrow(new Error('ArgumentError (wrong number of arguments (given 0, expected 1))'));
-            expect(() => "abc".isCasecmp()).toThrow(new Error('ArgumentError (wrong number of arguments (given 0, expected 1))'));
+            expect(() => "abc".equalsIgnoreCase()).toThrow(new Error('ArgumentError (wrong number of arguments (given 0, expected 1))'));
         });
     });
 

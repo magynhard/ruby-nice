@@ -197,6 +197,55 @@ describe('RubyNice', function () {
                 }
             }
         });
+
+        it('never defines double-prefix isIs* methods on World 1 prototypes or World 2 classes', function () {
+            const entry = require('../src/ruby-nice/ruby-nice.js');
+            const targets = [
+                Object.prototype,
+                Array.prototype,
+                String.prototype,
+                Number.prototype,
+                Date.prototype,
+                Set.prototype,
+                RegExp.prototype,
+                globalThis.Math,
+                globalThis.RegExp,
+                entry.Dir,
+                entry.Env,
+                entry.File,
+                entry.FileUtils,
+                entry.Math,
+                entry.System,
+                entry.SecureRandom,
+                entry.Regexp,
+                entry.Shellwords,
+                entry.Base64,
+                entry.Digest,
+                entry.Digest.SHA256,
+                entry.Range,
+                entry.Pathname,
+                entry.CSV,
+                entry.Tempfile,
+                entry.Process,
+                entry.CGI,
+                entry.URI,
+                entry.IPAddr,
+                entry.Zlib,
+                entry.StringIO,
+                entry.Benchmark,
+                entry.Benchmark.Tms,
+                entry.Logger,
+                entry.StringScanner,
+            ];
+            for (const target of targets) {
+                const bad_own = Object.getOwnPropertyNames(target).filter((k) => /^isIs[A-Z]/.test(k));
+                expect(bad_own).toEqual([]);
+                if (typeof target === 'function' && target.prototype) {
+                    const bad_proto = Object.getOwnPropertyNames(target.prototype).filter((k) => /^isIs[A-Z]/.test(k));
+                    expect(bad_proto).toEqual([]);
+                }
+            }
+        });
     });
 
     describe('Browser entry point (ruby-nice.browser.js)', function () {
@@ -221,7 +270,7 @@ describe('RubyNice', function () {
             expect(browser_entry.CSV.parse('a,b\n1,2')).toEqual([['a', 'b'], ['1', '2']]);
             expect(browser_entry.CGI.escapeHTML('<b>')).toEqual('&lt;b&gt;');
             expect(browser_entry.URI.join('https://example.com/a', 'b').toS()).toEqual('https://example.com/b');
-            expect(browser_entry.IPAddr.new('10.0.0.0/8').isInclude('10.1.2.3')).toEqual(true);
+            expect(browser_entry.IPAddr.new('10.0.0.0/8').includes('10.1.2.3')).toEqual(true);
             expect(browser_entry.StringIO.new('hi').read()).toEqual('hi');
             expect(typeof browser_entry.Benchmark.realtime(() => 1)).toEqual('number');
             expect(browser_entry.Logger.new(null).getLevel()).toEqual(0);
@@ -270,7 +319,7 @@ describe('RubyNice', function () {
                     "    csvRows: CSV.parse('a,b\\n1,2'),",
                     "    cgiEsc: CGI.escapeHTML('<b>'),",
                     "    uriJoin: URI.join('https://example.com/a', 'b').toS(),",
-                    "    ipInc: IPAddr.new('10.0.0.0/8').isInclude('10.1.2.3'),",
+                    "    ipInc: IPAddr.new('10.0.0.0/8').includes('10.1.2.3'),",
                     "    sioRead: StringIO.new('hi').read(),",
                     '    bmType: typeof Benchmark.realtime(() => 1),',
                     '    logLvl: Logger.new(null).getLevel(),',

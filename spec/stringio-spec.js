@@ -100,7 +100,7 @@ describe('StringIO', function () {
         expect(app.isSync()).toBe(true);
         expect(app.setSync(false)).toBe(false);
         expect(app.isTty()).toBe(false);
-        expect(app.isIsatty()).toBe(false);
+        expect(app.isatty()).toBe(false);
         expect(app.fileno()).toBe(null);
         expect(app.pid()).toBe(null);
     });

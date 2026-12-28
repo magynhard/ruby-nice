@@ -4,7 +4,7 @@
  * The nice javascript library to rubynize your javascript to be a happy programmer again.
  *
  * @version 0.5.0
- * @date 2026-12-27T19:29:56.509Z
+ * @date 2026-12-28T08:36:22.236Z
  * @link https://github.com/magynhard/ruby-nice
  * @author Matthäus J. N. Beyrle
  * @copyright Matthäus J. N. Beyrle
@@ -3828,7 +3828,7 @@ var {
         return result;
     });
 
-    RubyNice.definePatchMethod(Array.prototype, 'isIntersecting', 'intersect?', function isIntersecting(other_array) {
+    RubyNice.definePatchMethod(Array.prototype, 'intersects', 'intersect?', function intersects(other_array) {
         _assertMinArgs(arguments.length, 1, '1');
         _assertArray(other_array);
         const [smaller, larger] = this.length <= other_array.length ? [this, other_array] : [other_array, this];
@@ -5582,7 +5582,7 @@ RubyNice.definePatchMethod(String.prototype, 'isEmpty', 'empty?', function isEmp
         }
     });
 
-    RubyNice.definePatchMethod(String.prototype, 'isCasecmp', 'casecmp?', function isCasecmp(other) {
+    RubyNice.definePatchMethod(String.prototype, 'equalsIgnoreCase', 'casecmp?', function equalsIgnoreCase(other) {
         if (arguments.length !== 1) {
             throw new Error(`ArgumentError (wrong number of arguments (given ${arguments.length}, expected 1))`);
         }
@@ -8184,7 +8184,7 @@ RubyNice.definePatchMethod(Number.prototype, 'digits', 'digits', function digits
         return true;
     });
 
-    RubyNice.definePatchMethod(Set.prototype, 'isIntersect', 'intersect?', function isIntersect(other) {
+    RubyNice.definePatchMethod(Set.prototype, 'intersects', 'intersect?', function intersects(other) {
         assertSetReceiver(this);
         assertOtherSet(other);
         const [smaller, larger] = this.size <= other.size ? [this, other] : [other, this];
@@ -8260,7 +8260,7 @@ RubyNice.definePatchMethod(Number.prototype, 'digits', 'digits', function digits
         return this;
     });
 
-    RubyNice.definePatchMethod(Set.prototype, 'isCompareByIdentity', 'compare_by_identity?', function isCompareByIdentity() {
+    RubyNice.definePatchMethod(Set.prototype, 'comparesByIdentity', 'compare_by_identity?', function comparesByIdentity() {
         assertSetReceiver(this);
         return true;
     });
@@ -8838,7 +8838,7 @@ RubyNice.Regexp = RubyNiceRegexp;
     RubyNice.definePatchMethod(globalThis.RegExp, 'lastMatch', 'last_match', RubyNiceRegexp.lastMatch);
 
     // Patch RegExp.prototype (instance)
-    RubyNice.definePatchMethod(globalThis.RegExp.prototype, 'isMatch', 'match?', function isMatch(str, pos) {
+    RubyNice.definePatchMethod(globalThis.RegExp.prototype, 'matches', 'match?', function matches(str, pos) {
         assertRegExpReceiver(this);
         const res = execNonMutating(this, str, pos);
         RubyNiceRegexp._ignored_native_str = globalThis.RegExp.lastMatch;
@@ -8895,7 +8895,7 @@ RubyNice.Regexp = RubyNiceRegexp;
         return `(?${on}-${off}:${this.source})`;
     });
 
-    RubyNice.definePatchMethod(globalThis.RegExp.prototype, 'isFixedEncoding', 'fixed_encoding?', function isFixedEncoding() {
+    RubyNice.definePatchMethod(globalThis.RegExp.prototype, 'hasFixedEncoding', 'fixed_encoding?', function hasFixedEncoding() {
         assertRegExpReceiver(this);
         return this.unicode || this.unicodeSets;
     });
@@ -9094,7 +9094,7 @@ class SecureRandom {
      *   float in `[0, 1)`.
      * - When `limit` is a positive integer `n`, returns a random integer in `[0, n)`.
      * - When `limit` is a positive float `f`, returns a random float in `[0, f)`.
-     * - When `limit` is a Range-like object (`{ getBegin, getEnd, isExcludeEnd }` or
+     * - When `limit` is a Range-like object (`{ getBegin, getEnd, excludesEnd }` or
      *   `{ begin, end, excludeEnd }`), returns a random integer or float within the range.
      *
      * @example
@@ -9137,8 +9137,8 @@ class SecureRandom {
             const begin = has_ruby_range_methods ? limit.getBegin() : limit.begin;
             const end = has_ruby_range_methods ? limit.getEnd() : limit.end;
             let exclude_end = false;
-            if (has_ruby_range_methods && typeof limit.isExcludeEnd === 'function') {
-                exclude_end = Boolean(limit.isExcludeEnd());
+            if (has_ruby_range_methods && typeof limit.excludesEnd === 'function') {
+                exclude_end = Boolean(limit.excludesEnd());
             } else if (Object.prototype.hasOwnProperty.call(limit, 'excludeEnd')) {
                 exclude_end = Boolean(limit.excludeEnd);
             } else if (Object.prototype.hasOwnProperty.call(limit, 'exclude_end')) {
@@ -10206,13 +10206,13 @@ class RubyNiceRange {
      *
      * @example
      *
-     * RubyNice.Range.new(1, 5).isExcludeEnd(); // => false
-     * RubyNice.Range.new(1, 5, true).isExcludeEnd(); // => true
+     * RubyNice.Range.new(1, 5).excludesEnd(); // => false
+     * RubyNice.Range.new(1, 5, true).excludesEnd(); // => true
      *
      * @returns {boolean}
      * @see https://docs.ruby-lang.org/en/4.0/Range.html#method-i-exclude_end-3F
      */
-    isExcludeEnd() {
+    excludesEnd() {
         return this._exclude_end;
     }
 
@@ -10592,14 +10592,14 @@ class RubyNiceRange {
      *
      * @example
      *
-     * RubyNice.Range.new(1, 5).isInclude(3); // => true
-     * RubyNice.Range.new('a', 'e').isInclude('cc'); // => false
+     * RubyNice.Range.new(1, 5).includes(3); // => true
+     * RubyNice.Range.new('a', 'e').includes('cc'); // => false
      *
      * @param {*} val
      * @returns {boolean}
      * @see https://docs.ruby-lang.org/en/4.0/Range.html#method-i-include-3F
      */
-    isInclude(val) {
+    includes(val) {
         if (this._kind !== 'string') {
             return this._coverSingleValue(val);
         }
@@ -10628,18 +10628,18 @@ class RubyNiceRange {
     }
 
     /**
-     * Alias of {@link RubyNiceRange#isInclude}.
+     * Alias of {@link RubyNiceRange#includes}.
      *
      * @example
      *
-     * RubyNice.Range.new(1, 5).isMember(3); // => true
+     * RubyNice.Range.new(1, 5).hasMember(3); // => true
      *
      * @param {*} val
      * @returns {boolean}
      * @see https://docs.ruby-lang.org/en/4.0/Range.html#method-i-member-3F
      */
-    isMember(val) {
-        return this.isInclude(val);
+    hasMember(val) {
+        return this.includes(val);
     }
 
     /**
@@ -10647,14 +10647,14 @@ class RubyNiceRange {
      *
      * @example
      *
-     * RubyNice.Range.new('a', 'e').isCover('cc'); // => true
-     * RubyNice.Range.new(1, 5).isCover(RubyNice.Range.new(2, 4)); // => true
+     * RubyNice.Range.new('a', 'e').covers('cc'); // => true
+     * RubyNice.Range.new(1, 5).covers(RubyNice.Range.new(2, 4)); // => true
      *
      * @param {number|string|Date|RubyNiceRange} val
      * @returns {boolean}
      * @see https://docs.ruby-lang.org/en/4.0/Range.html#method-i-cover-3F
      */
-    isCover(val) {
+    covers(val) {
         if (val instanceof RubyNiceRange) {
             if (this._isEmpty() || val._isEmpty()) {
                 return false;
@@ -10689,14 +10689,14 @@ class RubyNiceRange {
      *
      * @example
      *
-     * RubyNice.Range.new(1, 5).isOverlap(RubyNice.Range.new(5, 10)); // => true
-     * RubyNice.Range.new(1, 5, true).isOverlap(RubyNice.Range.new(5, 10)); // => false
+     * RubyNice.Range.new(1, 5).overlaps(RubyNice.Range.new(5, 10)); // => true
+     * RubyNice.Range.new(1, 5, true).overlaps(RubyNice.Range.new(5, 10)); // => false
      *
      * @param {RubyNiceRange} other
      * @returns {boolean}
      * @see https://docs.ruby-lang.org/en/4.0/Range.html#method-i-overlap-3F
      */
-    isOverlap(other) {
+    overlaps(other) {
         if (!(other instanceof RubyNiceRange)) {
             throw new Error(`TypeError (wrong argument type ${Typifier.getType(other)} (expected Range))`);
         }
@@ -12505,12 +12505,12 @@ class CSV {
      *
      * @example
      *
-     * CSV.new('', { return_headers: true }).isReturnHeaders(); // => true
+     * CSV.new('', { return_headers: true }).returnsHeaders(); // => true
      *
      * @returns {boolean}
      * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-i-return_headers-3F
      */
-    isReturnHeaders() {
+    returnsHeaders() {
         return this._options.return_headers;
     }
 
@@ -12519,12 +12519,12 @@ class CSV {
      *
      * @example
      *
-     * CSV.new('', { write_headers: true }).isWriteHeaders(); // => true
+     * CSV.new('', { write_headers: true }).writesHeaders(); // => true
      *
      * @returns {boolean}
      * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-i-write_headers-3F
      */
-    isWriteHeaders() {
+    writesHeaders() {
         return this._options.write_headers;
     }
 
@@ -12533,12 +12533,12 @@ class CSV {
      *
      * @example
      *
-     * CSV.new('', { skip_blanks: true }).isSkipBlanks(); // => true
+     * CSV.new('', { skip_blanks: true }).skipsBlanks(); // => true
      *
      * @returns {boolean}
      * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-i-skip_blanks-3F
      */
-    isSkipBlanks() {
+    skipsBlanks() {
         return this._options.skip_blanks;
     }
 
@@ -12547,12 +12547,12 @@ class CSV {
      *
      * @example
      *
-     * CSV.new('', { liberal_parsing: true }).isLiberalParsing(); // => true
+     * CSV.new('', { liberal_parsing: true }).usesLiberalParsing(); // => true
      *
      * @returns {boolean}
      * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-i-liberal_parsing-3F
      */
-    isLiberalParsing() {
+    usesLiberalParsing() {
         return this._options.liberal_parsing;
     }
 
@@ -12561,12 +12561,12 @@ class CSV {
      *
      * @example
      *
-     * CSV.new('', { force_quotes: true }).isForceQuotes(); // => true
+     * CSV.new('', { force_quotes: true }).forcesQuotes(); // => true
      *
      * @returns {boolean}
      * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-i-force_quotes-3F
      */
-    isForceQuotes() {
+    forcesQuotes() {
         return this._options.force_quotes;
     }
 
@@ -12575,12 +12575,12 @@ class CSV {
      *
      * @example
      *
-     * CSV.new('', { unconverted_fields: true }).isUnconvertedFields(); // => true
+     * CSV.new('', { unconverted_fields: true }).hasUnconvertedFields(); // => true
      *
      * @returns {boolean}
      * @see https://docs.ruby-lang.org/en/4.0/CSV.html#method-i-unconverted_fields-3F
      */
-    isUnconvertedFields() {
+    hasUnconvertedFields() {
         return this._options.unconverted_fields;
     }
 
@@ -14724,7 +14724,7 @@ class IPAddr {
      * @example
      *
      * const net = new RubyNice.IPAddr('192.168.1.0/24');
-     * net.isInclude('192.168.1.42'); // => true
+     * net.includes('192.168.1.42'); // => true
      *
      * @param {string|number|bigint|IPAddr} [addr]
      * @param {string|number} [family]
@@ -14930,7 +14930,7 @@ class IPAddr {
      * @returns {boolean}
      * @see https://docs.ruby-lang.org/en/4.0/IPAddr.html#method-i-include-3F
      */
-    isInclude(other) {
+    includes(other) {
         const target = other instanceof IPAddr ? other : new IPAddr(other);
         if (this._family !== target._family) {
             return false;
@@ -15698,7 +15698,7 @@ class StringIO {
     /** @returns {boolean} @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-i-tty-3F */
     isTty() { return false; }
     /** @returns {boolean} @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-i-isatty */
-    isIsatty() { return false; }
+    isatty() { return false; }
     /** @returns {null} @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-i-fileno */
     fileno() { return null; }
     /** @returns {null} @see https://docs.ruby-lang.org/en/4.0/StringIO.html#method-i-pid */
@@ -17102,7 +17102,7 @@ class StringScanner {
     /** @returns {boolean} @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-beginning_of_line-3F */
     isBeginningOfLine() { return this.isBol(); }
     /** @returns {boolean} @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-rest-3F */
-    isRest() { return !this.isEos(); }
+    hasRest() { return !this.isEos(); }
     /** @returns {string} @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-rest */
     getRest() { return this._string.slice(this._pos); }
     /** @returns {number} @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-rest_size */
@@ -17202,7 +17202,7 @@ class StringScanner {
     }
 
     /** @returns {boolean} @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-fixed_anchor-3F */
-    isFixedAnchor() { return this._fixed_anchor; }
+    hasFixedAnchor() { return this._fixed_anchor; }
 
     /** @returns {string} @see https://docs.ruby-lang.org/en/4.0/StringScanner.html#method-i-inspect */
     inspect() {

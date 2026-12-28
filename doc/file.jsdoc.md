@@ -55,7 +55,6 @@ For Node.js only, does not work inside a browser.
     * [.truncate(file_name, length)](#File.truncate) &rarr; <code>number</code>
     * [.foreach(file_name, sep_or_opt_or_fn, [opt_or_fn], [loop_function])](#File.foreach) &rarr; <code>null</code>
     * [.fnmatch(pattern, path, [flags])](#File.fnmatch) &rarr; <code>boolean</code>
-    * [.isFnmatch(pattern, path, [flags])](#File.isFnmatch) &rarr; <code>boolean</code>
     * [.getRealDirpath(pathname, [dir_string])](#File.getRealDirpath) &rarr; <code>string</code>
     * [.stat(file_name)](#File.stat) &rarr; <code>Fs.Stats</code>
     * [.lstat(file_name)](#File.lstat) &rarr; <code>Fs.Stats</code>
@@ -970,7 +969,11 @@ Returns `true` if `path` matches against `pattern`, `false` otherwise.
 Supports `*`, `?`, `[...]` (including `[!...]` / `[^...]`), `\` escaping,
 `{a,b}` alternation (`File.FNM_EXTGLOB`), `**\/` recursive segments (`File.FNM_PATHNAME`),
 `File.FNM_NOESCAPE`, `File.FNM_DOTMATCH`, and `File.FNM_CASEFOLD`.
-**See**: https://docs.ruby-lang.org/en/4.0/File.html#method-c-fnmatch  
+**See**
+
+- https://docs.ruby-lang.org/en/4.0/File.html#method-c-fnmatch
+- https://docs.ruby-lang.org/en/4.0/File.html#method-c-fnmatch-3F
+
 
 | Param | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -988,25 +991,6 @@ File.fnmatch('cat', 'cat');
  // => true
 
  File.fnmatch('**' + '/*.js', 'src/a/b.js', File.FNM_PATHNAME);
- // => true
-```
-<a name="File.isFnmatch"></a>
-
-### File.isFnmatch(pattern, path, [flags]) &rarr; <code>boolean</code>
-Returns `true` if `path` matches against `pattern`, `false` otherwise.
-Alias of [fnmatch](#File.fnmatch).
-**See**: https://docs.ruby-lang.org/en/4.0/File.html#method-c-fnmatch-3F  
-
-| Param | Type | Default | Description |
-| --- | --- | --- | --- |
-| pattern | <code>string</code> |  | glob pattern |
-| path | <code>string</code> |  | path string to test |
-| [flags] | <code>number</code> | <code>0</code> | bitmask of `File.FNM_*` flags |
-
-
-**Example**
-```js
-File.isFnmatch('*.txt', 'notes.txt');
  // => true
 ```
 <a name="File.getRealDirpath"></a>

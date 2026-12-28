@@ -39,7 +39,6 @@ For Node.js only, does not work inside a browser.
         * [.isWritable()](#Pathname+isWritable) &rarr; <code>boolean</code>
         * [.isExecutable()](#Pathname+isExecutable) &rarr; <code>boolean</code>
         * [.isZero()](#Pathname+isZero) &rarr; <code>boolean</code>
-        * [.isFnmatch(pattern, [flags])](#Pathname+isFnmatch) &rarr; <code>boolean</code>
         * [.fnmatch(pattern, [flags])](#Pathname+fnmatch) &rarr; <code>boolean</code>
         * [.read([length_or_opt], [offset], [opt])](#Pathname+read) &rarr; <code>string</code> \| <code>Buffer</code>
         * [.binread([length], [offset])](#Pathname+binread) &rarr; <code>Buffer</code> \| <code>null</code>
@@ -496,27 +495,15 @@ Returns `true` if the path exists and has zero size (and is not a directory).
 ```js
 new Pathname('empty.txt').isZero();
 ```
-<a name="Pathname+isFnmatch"></a>
-
-### pathname.isFnmatch(pattern, [flags]) &rarr; <code>boolean</code>
-Returns `true` if `this` matches `pattern` according to `File.fnmatch`.
-**See**: https://docs.ruby-lang.org/en/4.0/Pathname.html#method-i-fnmatch-3F  
-
-| Param | Type | Default |
-| --- | --- | --- |
-| pattern | <code>string</code> |  | 
-| [flags] | <code>number</code> | <code>0</code> | 
-
-
-**Example**
-```js
-new Pathname('notes.txt').isFnmatch('*.txt'); // => true
-```
 <a name="Pathname+fnmatch"></a>
 
 ### pathname.fnmatch(pattern, [flags]) &rarr; <code>boolean</code>
-Returns `true` if `this` matches `pattern` (alias of [isFnmatch](#Pathname+isFnmatch)).
-**See**: https://docs.ruby-lang.org/en/4.0/Pathname.html#method-i-fnmatch  
+Returns `true` if `this` matches `pattern` according to `File.fnmatch`.
+**See**
+
+- https://docs.ruby-lang.org/en/4.0/Pathname.html#method-i-fnmatch
+- https://docs.ruby-lang.org/en/4.0/Pathname.html#method-i-fnmatch-3F
+
 
 | Param | Type | Default |
 | --- | --- | --- |

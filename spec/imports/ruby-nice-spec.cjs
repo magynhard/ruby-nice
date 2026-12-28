@@ -87,7 +87,7 @@ describe('Ported classes', function () {
         assert.equal(RProcess.pid(), process.pid);
         assert.equal(CGI.escapeHTML('<b>'), '&lt;b&gt;');
         assert.equal(URI.join('https://example.com/a', 'b').toS(), 'https://example.com/b');
-        assert.equal(IPAddr.new('192.168.1.0/24').isInclude('192.168.1.9'), true);
+        assert.equal(IPAddr.new('192.168.1.0/24').includes('192.168.1.9'), true);
         assert.equal(Zlib.crc32('hello'), 907060870);
         assert.equal(StringIO.new('hi').read(), 'hi');
         assert.equal(typeof Benchmark.realtime(() => 1), 'number');
@@ -95,7 +95,7 @@ describe('Ported classes', function () {
         assert.equal(StringScanner.new('abc').scan(/\w+/), 'abc');
         assert.equal(new Date(0).utc().isThursday(), true);
         assert.equal(new Set([1, 2]).isSuperset(new Set([1])), true);
-        assert.equal(/abc/.isMatch('abc'), true);
+        assert.equal(/abc/.matches('abc'), true);
     });
 
     it('resolves all explicit package.json subpath exports', function () {
@@ -140,7 +140,7 @@ describe('Ported classes', function () {
         assert.deepEqual(browser_bundle.CSV.parse('a,b\n1,2'), [['a', 'b'], ['1', '2']]);
         assert.equal(browser_bundle.CGI.escapeHTML('<b>'), '&lt;b&gt;');
         assert.equal(browser_bundle.URI.join('https://example.com/a', 'b').toS(), 'https://example.com/b');
-        assert.equal(browser_bundle.IPAddr.new('192.168.1.0/24').isInclude('192.168.1.9'), true);
+        assert.equal(browser_bundle.IPAddr.new('192.168.1.0/24').includes('192.168.1.9'), true);
         assert.equal(browser_bundle.StringIO.new('hi').read(), 'hi');
         assert.equal(typeof browser_bundle.Benchmark.realtime(() => 1), 'number');
         assert.equal(browser_bundle.Logger.new(null).getLevel(), 0);
