@@ -26,8 +26,8 @@ Every ported Ruby 4.0 method in World 1 exposes up to two entry points sharing a
 ### World 2: Own `RubyNice.*` Static & Instantiable Classes
 
 Targets:
-- **Static-only**: `File`, `Dir`, `FileUtils`, `Env`, `System`, `RubyNice.Math` (`RubyNiceMath`), `SecureRandom`, `Shellwords`, `Base64`, `Process`.
-- **Instantiable**: `RubyNice.Range` (`RubyNiceRange`), `Pathname`, `CSV`, `Tempfile`, `Digest` (`Digest.SHA256`, `Digest.SHA512`, `Digest.SHA384`, `Digest.SHA1`, `Digest.MD5`).
+- **Static-only**: `File`, `Dir`, `FileUtils`, `Env`, `System`, `RubyNice.Math` (`RubyNiceMath`), `SecureRandom`, `Shellwords`, `Base64`, `Process`, `CGI`, `Zlib`.
+- **Instantiable**: `RubyNice.Range` (`RubyNiceRange`), `Pathname`, `CSV`, `Tempfile`, `Digest` (`Digest.SHA256`, `Digest.SHA512`, `Digest.SHA384`, `Digest.SHA1`, `Digest.MD5`), `URI`, `IPAddr`, `StringIO`, `Benchmark` (`Benchmark.Tms`), `Logger`, `StringScanner`.
 - **Hybrid static class**: `RubyNice.Regexp` (`RubyNiceRegexp`, paired with World 1 `RegExp.prototype` and hybrid `globalThis.RegExp`).
 
 Contracts:
@@ -36,8 +36,35 @@ Contracts:
 - Do **not** patch colliding `globalThis` constructors/objects (`File`, `Range`, `CSV`, `Base64`, `Process`, `Pathname`, `Tempfile`, `Digest`, `SecureRandom`, `Shellwords`).
 - **Browser bundle global-collision naming rule**: Classes whose names shadow browser/DOM/JS globals (`Math` → `RubyNiceMath`, `Regexp` → `RubyNiceRegexp`, `Range` → `RubyNiceRange`) declare `class RubyNice<Name>` (never top-level `class Math`, `class RegExp`, or `class Range`), and every browser-safe World 2 file attaches `RubyNice.<Name> = <ClassName>;` outside `//<!-- MODULE -->//`.
 - **Runtime environments**:
-  - `File`, `Dir`, `FileUtils`, `Env`, `System`, `Digest`, `Pathname`, `Tempfile`, and `Process` are **Node-only**: constructors and every public static/instance method call `RubyNice.ensureRunningInNodeJs()`, and they are excluded from browser `dist/` bundles.
-  - `RubyNice.Math`, `RubyNice.Regexp`, `SecureRandom`, `Shellwords`, `Base64`, `RubyNice.Range`, and in-memory `CSV` work identically in Node.js (CJS/ESM) and browser `dist/` bundles (`CSV` file-I/O methods guard with `RubyNice.ensureRunningInNodeJs()` and keep `require('fs')` inside `//<!-- MODULE -->//`).
+  - `File`, `Dir`, `FileUtils`, `Env`, `System`, `Digest`, `Pathname`, `Tempfile`, `Process`, and `Zlib` are **Node-only**: constructors and every public static/instance method call `RubyNice.ensureRunningInNodeJs()`, and they are excluded from browser `dist/` bundles.
+  - `RubyNice.Math`, `RubyNice.Regexp`, `SecureRandom`, `Shellwords`, `Base64`, `RubyNice.Range`, in-memory `CSV`, `CGI`, `URI`, `IPAddr`, `StringIO`, `Benchmark`, console/stream `Logger`, and `StringScanner` work identically in Node.js (CJS/ESM) and browser `dist/` bundles (`CSV` file-I/O methods and `Logger` file-path destinations guard with `RubyNice.ensureRunningInNodeJs()` and keep `require('fs')` inside `//<!-- MODULE -->//`).
+
+---
+
+## 1.1 Predicate Naming Rules (Ruby `?` Methods — Option A)
+
+Direct `camelCase` predicate methods follow a **3-way grammatical rule** instead of blindly prepending `is`:
+
+1. **State / adjective / type / role** (*"is it X?"*) → **`isX()`**:
+   `empty?` → `isEmpty()`, `directory?` → `isDirectory()`, `even?` → `isEven()`, `subset?` → `isSubset()`, `closed?` → `isClosed()`, `loopback?` → `isLoopback()`.
+2. **Possession / presence** (*"does it have X?"*) → **`hasX()`**:
+   `key?` → `hasKey()`, `value?` → `hasValue()`, `any?` → `hasAnyObject()`, `member?` → `hasMember()` (`Range`), `rest?` → `hasRest()` (`StringScanner`), `fixed_encoding?` → `hasFixedEncoding()` (`RegExp`), `fixed_anchor?` → `hasFixedAnchor()` (`StringScanner`), `unconverted_fields?` → `hasUnconvertedFields()` (`CSV`).
+3. **Transitive verb / behavioral option** (*"does it do X?"*) → **3rd-person singular `<verb>s()`** (matching native JS `Array#includes()`, `String#startsWith()`, `String#endsWith()`):
+   - `include?` → `includes()` (`Range`, `IPAddr`)
+   - `cover?` → `covers()` (`Range`)
+   - `overlap?` → `overlaps()` (`Range`)
+   - `exclude_end?` → `excludesEnd()` (`Range`)
+   - `intersect?` → `intersects()` (`Array`, `Set` — unified across both classes)
+   - `compare_by_identity?` → `comparesByIdentity()` (`Set`)
+   - `match?` → `matches()` (`RegExp`)
+   - `casecmp?` → `equalsIgnoreCase()` (`String`)
+   - `return_headers?` → `returnsHeaders()`, `write_headers?` → `writesHeaders()`, `skip_blanks?` → `skipsBlanks()`, `force_quotes?` → `forcesQuotes()`, `liberal_parsing?` → `usesLiberalParsing()` (`CSV`)
+
+Additional predicate hygiene rules:
+- **Alias deduplication**: When a non-`?` Ruby method already exists as the same predicate behavior (e.g., `File.fnmatch` / `File.fnmatch?`, `Pathname#fnmatch` / `Pathname#fnmatch?`), keep only the single `fnmatch()` method with both `@see` tags instead of adding a redundant `isFnmatch()` alias.
+- **No double `is` prefix**: Methods without `?` that already start with `is` (such as `StringIO#isatty`) never receive a second `is` prefix (`isatty()`, not `isIsatty()`). Enforced across World 1 and World 2 surfaces by `spec/ruby-nice-spec.js`.
+- **Grandfathered pre-0.5.0 exceptions**: `File.isExisting()`, `Dir.isExisting()`, and `Pathname.isExisting()` remain unchanged for backward compatibility.
+- **World 1 `rb_*` mirrors stay mechanical**: `rb_*` mirrors are never altered by this rule (`rb_intersect__q`, `rb_match__q`, `rb_casecmp__q`, `rb_fixed_encoding__q`, `rb_compare_by_identity__q`).
 
 ---
 

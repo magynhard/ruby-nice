@@ -37,7 +37,7 @@ Each public method is documented **exactly once**:
    - JSDoc for static constants and static methods lives directly on `class RubyNiceMath` / `class RubyNiceRegexp` (never on the `globalThis.Math` / `globalThis.RegExp` `definePatchMethod` loops).
    - Each static method includes `@see https://docs.ruby-lang.org/en/4.0/...#method-c-<name>` and notes `**Ruby alias:** \`Math.rb_<name>()\`` or `**Ruby alias:** \`RegExp.rb_<name>()\`` (plus whether the native JS property is untouched or patched on `globalThis`).
 
-3. **World 2 static & instantiable classes (`file.js`, `dir.js`, `file-utils.js`, `env.js`, `system.js`, `secure-random.js`, `shellwords.js`, `base64.js`, `digest.js`, `range.js`, `pathname.js`, `csv.js`, `tempfile.js`, `process.js`)**:
+3. **World 2 static & instantiable classes (`file.js`, `dir.js`, `file-utils.js`, `env.js`, `system.js`, `secure-random.js`, `shellwords.js`, `base64.js`, `digest.js`, `range.js`, `pathname.js`, `csv.js`, `tempfile.js`, `process.js`, `cgi.js`, `uri.js`, `ipaddr.js`, `zlib.js`, `stringio.js`, `benchmark.js`, `logger.js`, `string-scanner.js`)**:
    - JSDoc lives directly on each constructor, static method, and instance method, with zero `rb_` aliases.
    - Global-colliding classes (`RubyNiceRange` → `RubyNice.Range`, `RubyNiceRegexp` → `RubyNice.Regexp`, `RubyNiceMath` → `RubyNice.Math`) are rewritten to `RubyNice.<Name>` in `scripts/doc.js`.
 
@@ -51,12 +51,12 @@ Each public method is documented **exactly once**:
 
 ## 3. Coverage Matrix Rules (`scripts/coverage-matrix.js`)
 
-The Ruby 4.0 coverage matrix under `doc/coverage/` tracks porting progress across **24 Ruby 4.0 classes/modules**:
+The Ruby 4.0 coverage matrix under `doc/coverage/` tracks porting progress across **32 Ruby 4.0 classes/modules**:
 
 1. **World 1 (`WORLD_1_CLASSES`)**: `String`, `Array`, `Hash`, `Enumerable`, `Integer`, `Float`, `Math`, `Time`, `Date`, `Set`, `Regexp`.
-2. **World 2**: `File`, `Dir`, `FileUtils`, `ENV`, `SecureRandom`, `Shellwords`, `Base64`, `Digest`, `Range`, `Pathname`, `CSV`, `Tempfile`, `Process`.
+2. **World 2**: `File`, `Dir`, `FileUtils`, `ENV`, `SecureRandom`, `Shellwords`, `Base64`, `Digest`, `Range`, `Pathname`, `CSV`, `Tempfile`, `Process`, `CGI`, `URI`, `IPAddr`, `Zlib`, `StringIO`, `Benchmark`, `Logger`, `StringScanner`.
 
-Dual-surface classes (`Regexp`, `Digest`, `Pathname`, `CSV`, `Tempfile`) store `{ singleton: [...], instance: [...] }` in `ruby-4.0-methods.json` and track both `.` (singleton) and `#` (instance) rows in a single matrix table, supporting kind-qualified keys (`.name` / `#name`) in `doc/coverage/overrides.json`.
+Dual-surface classes (`Regexp`, `Digest`, `Pathname`, `CSV`, `Tempfile`, `URI`, `IPAddr`, `StringIO`, `Benchmark`, `Logger`, `StringScanner`) store `{ singleton: [...], instance: [...] }` in `ruby-4.0-methods.json` and track both `.` (singleton) and `#` (instance) rows in a single matrix table, supporting kind-qualified keys (`.name` / `#name`) in `doc/coverage/overrides.json`.
 
 ### 3.1 Table Format
 
@@ -72,7 +72,7 @@ Every class matrix (`doc/coverage/<class>.md`) uses a 5-column Markdown table:
   - For World 1 prototype classes (`String`, `Array`, `Hash`, `Enumerable`, `Integer`, `Float`, `Time`, `Date`, `Set`, and `Regexp#`): `` `<js_name>()` `` when `ported`, `ported_differs`, or `open`; `–` when `native` or `not_portable`.
   - For `Math`: `` `RubyNice.Math.<name>()` `` for the 22 native JS `Math` methods, or `` `RubyNice.Math.<name>()` / `Math.<name>()` `` for the 6 methods missing from native JS `Math` (`erf`, `erfc`, `frexp`, `gamma`, `ldexp`, `lgamma`).
   - For `Regexp.` (singleton): `` `RubyNice.Regexp.<js_name>()` `` when native on `globalThis.RegExp`, or `` `RubyNice.Regexp.<js_name>()` / `RegExp.<js_name>()` `` when patched on `globalThis.RegExp`.
-  - For World 2 classes (`File`, `Dir`, `FileUtils`, `ENV`, `SecureRandom`, `Shellwords`, `Base64`, `Digest`, `Range`, `Pathname`, `CSV`, `Tempfile`, `Process`): `` `<js_name>()` `` when `ported`, `ported_differs`, or `open`; `–` when `native` or `not_portable`.
+  - For World 2 classes (`File`, `Dir`, `FileUtils`, `ENV`, `SecureRandom`, `Shellwords`, `Base64`, `Digest`, `Range`, `Pathname`, `CSV`, `Tempfile`, `Process`, `CGI`, `URI`, `IPAddr`, `Zlib`, `StringIO`, `Benchmark`, `Logger`, `StringScanner`): `` `<js_name>()` `` when `ported`, `ported_differs`, or `open`; `–` when `native` or `not_portable`.
 - **Ruby mirror**:
   - For World 1 classes when `ported` or `ported_differs`:
     - Prototype classes (`String`, `Array`, `Hash`, `Enumerable`, `Integer`, `Float`, `Time`, `Date`, `Set`, `Regexp#`): `` `rb_<snake_case>()` `` (`?` → `__q`, `!` → `__b`).
@@ -87,6 +87,6 @@ Every class matrix (`doc/coverage/<class>.md`) uses a 5-column Markdown table:
 
 ### 3.2 Data Files
 
-- `doc/coverage/ruby-4.0-methods.json`: Snapshot of Ruby 4.0 method lists for all 24 classes (refreshed via `node scripts/coverage-matrix.js --refresh` using Docker `ruby:4.0`).
-- `doc/coverage/overrides.json`: Hand-maintained `native`, `not_portable`, and `planned_names` entries for all 24 classes (including `"Math": { "native": {}, "not_portable": {}, "planned_names": {} }`).
-- `doc/coverage/README.md`: Summary table linking all 24 class coverage pages and total portable coverage percentage (`Ported / (Ported + Open)`).
+- `doc/coverage/ruby-4.0-methods.json`: Snapshot of Ruby 4.0 method lists for all 32 classes (refreshed via `node scripts/coverage-matrix.js --refresh` using Docker `ruby:4.0`).
+- `doc/coverage/overrides.json`: Hand-maintained `native`, `not_portable`, and `planned_names` entries for all 32 classes (including `"Math": { "native": {}, "not_portable": {}, "planned_names": {} }`).
+- `doc/coverage/README.md`: Summary table linking all 32 class coverage pages and total portable coverage percentage (`Ported / (Ported + Open)`).

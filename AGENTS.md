@@ -173,13 +173,25 @@ Public API names are `camelCase`. The mapping is documented in the README and is
 
 | Ruby | JS rule | Example |
 |---|---|---|
-| `foo?` | `isFoo()` | `exist?` → `isExisting()`, `directory?` → `isDirectory()` |
+| `foo?` (state / adjective / type) | `isFoo()` | `empty?` → `isEmpty()`, `directory?` → `isDirectory()` |
+| `foo?` (possession / presence) | `hasFoo()` | `key?` → `hasKey()`, `member?` → `hasMember()`, `rest?` → `hasRest()` |
+| `foo?` (transitive verb / option) | `<verb>s()` (Option A, 3rd-person singular) | `include?` → `includes()`, `cover?` → `covers()`, `overlap?` → `overlaps()`, `intersect?` → `intersects()`, `match?` → `matches()` |
 | accessor / property-like (`basename`, `size`) | `getFoo()` | `getBasename()`, `getSize()` |
 | verbs / `to_x` | plain camelCase | `expandPath()`, `toUpCase()` |
 | loops (`each`, `times`) | keep Ruby name unless it collides with JS | `eachWithIndex()`, `timesWithIndex()` |
 | `foo!` | `fooBang()` (Arrays and plain Objects only; not ported for immutable Strings) | `compact!` → `compactBang()` |
 
 Additional naming rules:
+- **3-way predicate rule (Option A)** — see [`docs/spec/architecture.md`](docs/spec/architecture.md) §1.1:
+  use `isX()` for states/adjectives/types, `hasX()` for possession/presence, and `<verb>s()` (3rd-person singular) for
+  transitive verbs and behavioral options (`includes()`, `covers()`, `overlaps()`, `excludesEnd()`, `intersects()`,
+  `comparesByIdentity()`, `matches()`, `equalsIgnoreCase()`, `returnsHeaders()`, `writesHeaders()`, `skipsBlanks()`,
+  `forcesQuotes()`, `usesLiberalParsing()`).
+- **Alias deduplication & no double `is` prefix**: do not add redundant `isFnmatch()` aliases when `fnmatch()` already
+  covers both `fnmatch` and `fnmatch?`, and never add `is` to non-`?` methods already starting with `is` (`isatty()` →
+  `isatty()`, not `isIsatty()`). Enforced by `spec/ruby-nice-spec.js`.
+- **Grandfathered pre-0.5.0 exceptions**: `File.isExisting()`, `Dir.isExisting()`, and `Pathname.isExisting()` remain
+  unchanged for backward compatibility.
 - Split names **only at Ruby underscores**, camelCasing each part; single letters count as words:
   `mkdir_p` → `mkdirP`, `rm_rf` → `rmRf`, `cp_r` → `cpR`.
 - Never invent word boundaries: `basename` → `getBasename` (not `getBaseName`).

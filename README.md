@@ -48,7 +48,9 @@ in `camelCase`:
 
 | Description                                                                                                                                                                                            | Ruby code                                     | JavaScript code                                 |
 |--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------|-------------------------------------------------|
-| Question mark methods are ported to `isMethod`                                                                                                                                                         | `File.exist?`<br>`File.directory?`            | `File.isExisting()`<br>`File.isDirectory()`     | 
+| Question mark methods (state / adjective / type) are ported to `isMethod` | `File.directory?`<br>`Array#empty?` | `File.isDirectory()`<br>`Array#isEmpty()` |
+| Question mark methods (possession / presence) are ported to `hasMethod` | `ENV.key?`<br>`Range#member?` | `Env.hasKey()`<br>`Range#hasMember()` |
+| Question mark methods (transitive verb / option) use 3rd-person singular `<verb>s()` | `IPAddr#include?`<br>`Range#cover?`<br>`Regexp#match?` | `IPAddr#includes()`<br>`Range#covers()`<br>`Regexp#matches()` | 
 | Getters are ported to getMethod `getMethod`                                                                                                                                                            | `File.basename`                               | `File.getBasename()`                            | 
 | Verbs and transformation methods starting with 'to' are only ported to `camelCase`                                                                                                                     | `MyClass.destroy_object`<br>`MyClass.to_hash` | `MyClass.destroyObject()`<br>`MyClass.toHash()` | 
 | Loops should start with `for`, but they would collide with java script methods, e.g. forEach()<br>In cases of collissions, the orignal ruby name remains if possible. Some other cases have new names. | `[].each` / `[].each_with_index`              | `[1,2,3].eachWithIndex()`                       | 
@@ -145,7 +147,7 @@ File.write("/home/user/document.txt", "some content");
 CGI.escapeHTML('<a href="x">hi</a>');           // => '&lt;a href=&quot;x&quot;&gt;hi&lt;/a&gt;'
 URI.join('https://example.com/a/b', '../c').toS(); // => 'https://example.com/c'
 URI.encodeWwwForm({ q: 'ruby nice', tag: ['a', 'b'] }); // => 'q=ruby+nice&tag=a&tag=b'
-IPAddr.new('192.168.1.0/24').isInclude('192.168.1.42'); // => true
+IPAddr.new('192.168.1.0/24').includes('192.168.1.42'); // => true
 const gz = Zlib.gzip('hello world');            // Node.js only
 Zlib.gunzip(gz);                                // => 'hello world'
 const sio = StringIO.new('line1\nline2\n');
